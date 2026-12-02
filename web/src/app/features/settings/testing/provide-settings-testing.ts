@@ -14,6 +14,10 @@ import { EmployeeRepository } from '../domain/employee-repository';
 import { NewPaymentPolicy } from '../domain/payment-policy';
 import { PaymentPolicyRepository } from '../domain/payment-policy-repository';
 import { ProfileRepository } from '../domain/profile-repository';
+import { GetGatewayStatus } from '../application/get-gateway-status';
+import { SaveGateway } from '../application/save-gateway';
+import { PaymentGatewayRepository } from '../domain/payment-gateway-repository';
+import { FakePaymentGatewayRepository } from './fake-payment-gateway-repository';
 import { FakeAgentTokenRepository } from './fake-agent-token-repository';
 import { FakeCatalogRepository } from './fake-catalog-repository';
 import { FakeProfileRepository } from './fake-profile-repository';
@@ -45,6 +49,9 @@ export function provideSettingsTesting(
   return [
     provideNzIconsTesting(),
     CourtsState,
+    GetGatewayStatus,
+    SaveGateway,
+    { provide: PaymentGatewayRepository, useClass: FakePaymentGatewayRepository },
     EmployeesState,
     PaymentPoliciesState,
     UpdateProfile,

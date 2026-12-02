@@ -14,17 +14,19 @@ public interface IJobHandler
 
 public interface IJobQueue
 {
-    void Enqueue<T>(string type, T payload);
+    void Enqueue<T>(string type, T payload, TimeSpan delay, int maxAttempts);
 }
 
 public class JobQueue(AppDbContext db, ITenantContext tenant) : IJobQueue
 {
-    public void Enqueue<T>(string type, T payload) =>
+    public void Enqueue<T>(string type, T payload, TimeSpan delay, int maxAttempts) =>
         db.BackgroundJobs.Add(new BackgroundJob
         {
             BusinessId = tenant.BusinessId,
             Type = type,
-            Payload = JsonSerializer.Serialize(payload)
+            Payload = JsonSerializer.Serialize(payload),
+            RunAt = DateTimeOffset.UtcNow.Add(delay),
+            MaxAttempts = maxAttempts
         });
 }
 

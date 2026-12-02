@@ -140,6 +140,17 @@ public class CashMovementConfiguration : IEntityTypeConfiguration<CashMovement>
     }
 }
 
+public class PaymentGatewayConfigConfiguration : IEntityTypeConfiguration<PaymentGatewayConfig>
+{
+    public void Configure(EntityTypeBuilder<PaymentGatewayConfig> builder)
+    {
+        builder.Property(c => c.Email).HasMaxLength(200);
+        builder.Property(c => c.EncryptedPassword).HasMaxLength(600);
+        builder.Property(c => c.WebhookKeyHash).HasMaxLength(64);
+        builder.HasIndex(c => c.BusinessId).IsUnique();
+    }
+}
+
 public class IdempotencyRecordConfiguration : IEntityTypeConfiguration<IdempotencyRecord>
 {
     public void Configure(EntityTypeBuilder<IdempotencyRecord> builder)

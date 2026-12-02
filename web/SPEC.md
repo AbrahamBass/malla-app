@@ -240,6 +240,10 @@ Bookings are whole hours inside the weekly schedule, outside blocked ranges, fro
 
 The page loads the movements of the filtered period from the API. Manual booking payments arrive as automatic incomes. Voiding keeps the movement with its reason and booking incomes cannot be voided.
 
+### 7.12 Factus Pay
+
+Configuración has a **Factus Pay** card with the account email and password. Saving shows the webhook URL and key once. Payments requested by the agent are described in `api/AGENT.md`; the manual booking dialog does not generate QR codes.
+
 ## 8. Quality requirements
 
 ### 8.1 Testing (mandatory)

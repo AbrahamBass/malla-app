@@ -16,6 +16,7 @@ public interface IBookingRepository
     void Add(Booking booking);
     void Add(Customer customer);
     void Add(BookingPayment payment, CashMovement movement);
+    void Add(CashMovement movement);
     Task SaveAsync(CancellationToken token);
 }
 
@@ -59,6 +60,8 @@ public class BookingRepository(AppDbContext db) : IBookingRepository
     public void Add(Booking booking) => db.Bookings.Add(booking);
 
     public void Add(Customer customer) => db.Customers.Add(customer);
+
+    public void Add(CashMovement movement) => db.CashMovements.Add(movement);
 
     public void Add(BookingPayment payment, CashMovement movement)
     {

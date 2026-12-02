@@ -95,6 +95,13 @@ public class Rate : TenantEntity
     public int PricePerHour { get; set; }
 }
 
+public class PaymentGatewayConfig : TenantEntity
+{
+    public required string Email { get; set; }
+    public required string EncryptedPassword { get; set; }
+    public required string WebhookKeyHash { get; set; }
+}
+
 public class CashMovement : TenantEntity
 {
     public DateOnly Date { get; set; }

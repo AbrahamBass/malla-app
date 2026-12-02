@@ -577,6 +577,45 @@ namespace Sportta.Api.Data.Migrations
                     b.ToTable("idempotency_records", (string)null);
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.PaymentGatewayConfig", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("EncryptedPassword")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("encrypted_password");
+
+                    b.Property<string>("WebhookKeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("webhook_key_hash");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_gateway_configs");
+
+                    b.HasIndex("BusinessId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_gateway_configs_business_id");
+
+                    b.ToTable("payment_gateway_configs", (string)null);
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.PaymentPolicy", b =>
                 {
                     b.Property<Guid>("Id")
@@ -813,6 +852,16 @@ namespace Sportta.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_employees_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.PaymentGatewayConfig", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_gateway_configs_businesses_business_id");
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.PaymentPolicy", b =>

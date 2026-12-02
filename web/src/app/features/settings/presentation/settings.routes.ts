@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { CourtsState } from '../application/courts-state';
 import { EmployeesState } from '../application/employees-state';
+import { GetGatewayStatus } from '../application/get-gateway-status';
+import { SaveGateway } from '../application/save-gateway';
+import { PaymentGatewayRepository } from '../domain/payment-gateway-repository';
+import { PaymentGatewayHttpRepository } from '../infrastructure/payment-gateway-http-repository';
 import { GetAgentTokenPrefix } from '../application/get-agent-token-prefix';
 import { PaymentPoliciesState } from '../application/payment-policies-state';
 import { RegenerateAgentToken } from '../application/regenerate-agent-token';
@@ -24,6 +28,9 @@ export const settingsRoutes: Routes = [
     component: SettingsPage,
     providers: [
       CatalogHttp,
+      GetGatewayStatus,
+      SaveGateway,
+      { provide: PaymentGatewayRepository, useClass: PaymentGatewayHttpRepository },
       CourtsState,
       EmployeesState,
       PaymentPoliciesState,

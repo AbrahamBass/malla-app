@@ -11,6 +11,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
+using Sportta.Api.Infrastructure.Payments;
 
 namespace Sportta.Api.Tests;
 
@@ -21,6 +22,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     private readonly string _database = Guid.NewGuid().ToString();
     private readonly string _logs = Directory.CreateTempSubdirectory("sportta-logs").FullName;
 
+    public FakeFactus Factus { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -29,11 +32,15 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Auth:AttemptsPerMinute", "1000");
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("Logs:Directory", _logs);
+        builder.UseSetting("Secrets:EncryptionKey", Convert.ToBase64String(new byte[32]));
+        builder.UseSetting("App:PublicUrl", "https://api.test");
         builder.ConfigureServices(services =>
         {
             services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
             services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_database));
+            services.RemoveAll<IFactusPayClient>();
+            services.AddSingleton<IFactusPayClient>(Factus);
         });
     }
 

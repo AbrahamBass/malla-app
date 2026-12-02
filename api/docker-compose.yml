@@ -22,6 +22,9 @@ services:
       Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
       Logs__MongoConnectionString: mongodb://mongo:27017
       Platform__SignupKey: ${SIGNUP_KEY:?set SIGNUP_KEY in .env}
+      Secrets__EncryptionKey: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      App__PublicUrl: ${PUBLIC_URL:?set PUBLIC_URL in .env}
+      Factus__BaseUrl: ${FACTUS_URL:-https://pay-api-sandbox.factus.com.co}
       Database__MigrateOnStartup: "true"
     ports: ["8080:8080"]
     volumes: ["./logs:/app/logs"]

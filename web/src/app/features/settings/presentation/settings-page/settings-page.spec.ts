@@ -26,6 +26,7 @@ describe('SettingsPage', () => {
       'Canchas',
       'Empleados',
       'Token del agente',
+      'Factus Pay',
     ]);
   });
 });

@@ -1,0 +1,54 @@
+<nz-card nzTitle="Factus Pay">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="save()">
+    <nz-form-item>
+      <nz-form-label nzFor="gateway-email" nzRequired>Correo de la cuenta</nz-form-label>
+      <nz-form-control>
+        <input
+          nz-input
+          id="gateway-email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="gateway-password" nzRequired>Contraseña de la cuenta</nz-form-label>
+      <nz-form-control nzExtra="Se guarda cifrada y no se vuelve a mostrar.">
+        <input
+          nz-input
+          id="gateway-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    @if (webhook(); as setup) {
+      <nz-form-item>
+        <nz-form-label nzFor="gateway-webhook">URL del webhook</nz-form-label>
+        <nz-form-control nzExtra="Cópiala en el panel de Factus Pay: no se volverá a mostrar.">
+          <input nz-input id="gateway-webhook" readonly [value]="setup.webhookUrl" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="gateway-key">Llave del webhook</nz-form-label>
+        <nz-form-control>
+          <input nz-input id="gateway-key" readonly [value]="setup.webhookKey" />
+        </nz-form-control>
+      </nz-form-item>
+    }
+    @if (failure(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="form.invalid"
+      [nzLoading]="isSaving()"
+    >
+      Guardar cuenta
+    </button>
+  </form>
+</nz-card>

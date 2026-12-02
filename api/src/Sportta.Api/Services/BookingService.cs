@@ -42,7 +42,7 @@ public class DayPlanner(
         booking.Status == BookingStatus.Pending && booking.HoldExpiresAt < clock.GetUtcNow();
 }
 
-public partial class BookingService(
+public class BookingService(
     IBookingRepository bookings,
     DayPlanner planner,
     TimeProvider clock,
@@ -72,7 +72,7 @@ public partial class BookingService(
 
     public async Task<BookingResponse> CreateAsync(BookingRequest request, CancellationToken token)
     {
-        var phone = NormalizePhone(request.CustomerPhone);
+        var phone = Phones.Normalize(request.CustomerPhone);
         var plan = await planner.PlanAsync(request.Date, token);
         var court = plan.Courts.FirstOrDefault(c => c.Id == request.CourtId)
             ?? throw DomainException.NotFound("COURT_NOT_FOUND", "La cancha no existe.");
@@ -169,20 +169,23 @@ public partial class BookingService(
         });
     }
 
-    private static string NormalizePhone(string phone)
+    private static BookingResponse Describe(Booking booking, Customer customer) =>
+        new(booking.Id, booking.CourtId, booking.Date, booking.StartHour, booking.EndHour, booking.Status, booking.TotalPrice, customer.FullName);
+}
+
+public static partial class Phones
+{
+    public static string Normalize(string phone)
     {
         var digits = Separators().Replace(phone, "");
-        return Phone().IsMatch(digits)
+        return Number().IsMatch(digits)
             ? digits
             : throw new DomainException("INVALID_PHONE", "El teléfono no es válido.");
     }
-
-    private static BookingResponse Describe(Booking booking, Customer customer) =>
-        new(booking.Id, booking.CourtId, booking.Date, booking.StartHour, booking.EndHour, booking.Status, booking.TotalPrice, customer.FullName);
 
     [GeneratedRegex(@"[\s\-()]")]
     private static partial Regex Separators();
 
     [GeneratedRegex(@"^\+?\d{7,15}$")]
-    private static partial Regex Phone();
+    private static partial Regex Number();
 }
