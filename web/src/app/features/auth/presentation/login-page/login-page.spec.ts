@@ -1,11 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
+import { Component } from '@angular/core';
+import { Session } from '../../../../core/session/session';
+import { SignIn } from '../../application/sign-in';
+import { AuthRepository } from '../../domain/auth-repository';
+import { FakeAuthRepository } from '../../testing/fake-auth-repository';
 import { LoginPage } from './login-page';
+
+@Component({ template: '' })
+class BlankPage {}
 
 describe('LoginPage', () => {
   let fixture: ComponentFixture<LoginPage>;
   let element: HTMLElement;
+  let repository: FakeAuthRepository;
 
   const usernameInput = (): HTMLInputElement => element.querySelector('#login-username')!;
   const passwordInput = (): HTMLInputElement => element.querySelector('#login-password')!;
@@ -35,9 +44,16 @@ describe('LoginPage', () => {
   }
 
   beforeEach(async () => {
+    sessionStorage.clear();
+    repository = new FakeAuthRepository();
     TestBed.configureTestingModule({
       imports: [LoginPage],
-      providers: [provideRouter([]), provideNzIconsTesting()],
+      providers: [
+        provideRouter([{ path: 'calendar', component: BlankPage }]),
+        provideNzIconsTesting(),
+        SignIn,
+        { provide: AuthRepository, useValue: repository },
+      ],
     });
     fixture = TestBed.createComponent(LoginPage);
     element = fixture.nativeElement;
@@ -144,12 +160,24 @@ describe('LoginPage', () => {
     expect(submitButton().classList.contains('ant-btn-block')).toBe(true);
   });
 
-  it('does not navigate anywhere when submitting valid values', async () => {
+  it('signs in and opens the calendar', async () => {
     await type(usernameInput(), 'cperez');
     await type(passwordInput(), 'secreto');
 
     await submit();
 
+    expect(TestBed.inject(Session).user()?.username).toBe('agomez');
+    expect(TestBed.inject(Router).url).toBe('/calendar');
+  });
+
+  it('explains why the sign in failed and stays on the page', async () => {
+    repository.failure = 'invalid_credentials';
+    await type(usernameInput(), 'cperez');
+    await type(passwordInput(), 'secreto');
+
+    await submit();
+
+    expect(alerts()).toEqual(['Usuario o contraseña incorrectos']);
     expect(TestBed.inject(Router).url).toBe('/');
   });
 });

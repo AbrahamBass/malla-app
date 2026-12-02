@@ -2,12 +2,18 @@ export interface NavItem {
   readonly label: string;
   readonly path: string;
   readonly icon: string;
+  readonly adminOnly?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Calendario', path: '/calendar', icon: 'nav-calendar' },
-  { label: 'Disponibilidad', path: '/availability', icon: 'nav-availability' },
-  { label: 'Tarifas dinámicas', path: '/dynamic-rates', icon: 'nav-dynamic-rates' },
+  { label: 'Disponibilidad', path: '/availability', icon: 'nav-availability', adminOnly: true },
+  {
+    label: 'Tarifas dinámicas',
+    path: '/dynamic-rates',
+    icon: 'nav-dynamic-rates',
+    adminOnly: true,
+  },
   { label: 'Reporte de caja', path: '/cash-report', icon: 'nav-cash-report' },
-  { label: 'Configuración', path: '/settings', icon: 'nav-settings' },
+  { label: 'Configuración', path: '/settings', icon: 'nav-settings', adminOnly: true },
 ];

@@ -1,0 +1,40 @@
+<nz-card nzTitle="Token del agente">
+  <form nz-form nzLayout="vertical">
+    @if (newToken(); as token) {
+      <nz-form-item>
+        <nz-form-label nzFor="agent-token-new">Token nuevo</nz-form-label>
+        <nz-form-control nzExtra="Cópialo ahora: no se volverá a mostrar.">
+          <input nz-input id="agent-token-new" readonly [value]="token" />
+        </nz-form-control>
+      </nz-form-item>
+    } @else {
+      <nz-form-item>
+        <nz-form-label nzFor="agent-token-current">Token actual</nz-form-label>
+        <nz-form-control nzExtra="Configura tu agente con este token.">
+          <input
+            nz-input
+            id="agent-token-current"
+            readonly
+            [value]="prefix() ? prefix() + '…' : ''"
+          />
+        </nz-form-control>
+      </nz-form-item>
+    }
+    @if (hasFailed()) {
+      <p role="alert">No fue posible consultar el token. Intenta de nuevo.</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="button"
+      nz-popconfirm
+      nzPopconfirmTitle="El token anterior dejará de funcionar. ¿Generar uno nuevo?"
+      nzOkText="Generar"
+      nzCancelText="Cancelar"
+      [nzLoading]="isWorking()"
+      (nzOnConfirm)="regenerate()"
+    >
+      Generar nuevo token
+    </button>
+  </form>
+</nz-card>

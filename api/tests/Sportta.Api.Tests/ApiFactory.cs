@@ -16,6 +16,7 @@ namespace Sportta.Api.Tests;
 
 public class ApiFactory : WebApplicationFactory<Program>
 {
+    public const string PlatformKey = "testing-platform-key";
     private const string Key = "testing-only-signing-key-with-32-characters";
     private readonly string _database = Guid.NewGuid().ToString();
     private readonly string _logs = Directory.CreateTempSubdirectory("sportta-logs").FullName;
@@ -24,6 +25,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Jwt:Key", Key);
+        builder.UseSetting("Platform:SignupKey", PlatformKey);
+        builder.UseSetting("Auth:AttemptsPerMinute", "1000");
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("Logs:Directory", _logs);
         builder.ConfigureServices(services =>

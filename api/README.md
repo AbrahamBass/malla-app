@@ -24,6 +24,13 @@ On Linux, before the first run: `mkdir -p logs && sudo chown 1654 logs`.
 
 Without Docker: PostgreSQL matching `appsettings.Development.json`, then `dotnet run --project src/Sportta.Api`.
 
+## Accounts
+
+- `POST /api/auth/signup` with header `X-Platform-Key` (setting `Platform:SignupKey`) creates a business, its administrator and the agent token.
+- Staff send `Authorization: Bearer <token>` from `POST /api/auth/login`.
+- The agent sends `X-Agent-Token`; it only reaches endpoints marked with the `Agent` policy.
+- With Docker also set `SIGNUP_KEY` in `.env`.
+
 ## Test
 
 `dotnet test`. Set `SPORTTA_TEST_DB` to a disposable PostgreSQL connection string to run the database tests.

@@ -149,7 +149,7 @@ presentation → application → domain ← infrastructure
 
 ### 7.1 App shell and UI design tokens
 
-SaaS app: every page lives inside the shell (`layout/shell`): brand header on top, white sidebar on the left, page content on the right. The login page (`/login`) lives outside the shell; the header shows a simulated user until real authentication exists, and its logout icon is a plain link to `/login` (navigation only).
+SaaS app: every page lives inside the shell (`layout/shell`): brand header on top, white sidebar on the left, page content on the right. The login page (`/login`) lives outside the shell; the header shows the signed in employee and its logout icon ends the session and opens `/login`.
 
 **Sidebar** (`layout/sidebar`): white, 240 px, flat list of links (Disponibilidad, Configuración). The active link has a light brand-tint background, a 3 px brand bar on the left and bold text. The header menu button opens and closes it with a slide animation.
 
@@ -222,7 +222,11 @@ Route `/login`, outside the shell (no header or sidebar). A deliberately simple,
 - **Usuario** and **Contraseña** fields (placeholders only; real labels and the "Iniciar sesión" heading are visually hidden for assistive technology; `autocomplete` values set; show/hide eye on the password) and a full width **Ingresar** button. Empty fields show "Ingresa tu usuario" / "Ingresa tu contraseña" after the field is touched or the form is submitted.
 - Footer line "funciona en **Software de reserva Malla**" under a thin divider.
 
-There is no authentication, session or guard: submitting valid values does nothing yet. Credentials are username + password, matching the employee username used elsewhere.
+Submitting signs in against `POST /api/auth/login` and opens the calendar; failures show a message under the fields. The session lives in `sessionStorage` for the browser tab and lasts 8 hours (`core/session`). Every page inside the shell requires a session; Disponibilidad, Tarifas dinámicas and Configuración require the administrator role. Credentials are username + password.
+
+### 7.8 Agent token
+
+Each business gets a token for its agent when it signs up. Configuración has a **Token del agente** card: it shows only the start of the current token and can generate a new one, shown once, which revokes the previous one.
 
 ## 8. Quality requirements
 
@@ -286,6 +290,7 @@ Legacy behavior that differs from this spec must be recorded here (section 10) w
 | 2026-10-08 | Availability page works with local state first (no persistence); sidebar still pending | Validate the interactions before wiring use cases and API |
 | 2026-10-08 | Dates use ng-zorro's native adapter (`provideNzNativeDateAdapter`, locale `es`, Monday first) instead of date-fns | No extra dependency; Spanish weekday names |
 | 2026-10-08 | ng-zorro themed through Less variables with per-component style imports (no prebuilt CSS) | Brand colors need Less variables; full CSS was 557 kB, per-component is 299 kB |
+| 2026-12-02 | Backend is the new API in `api/`; username + password sign in, roles Administrator and Receptionist, session in `sessionStorage` | MVP authentication |
 
 ## 11. Open questions (owner to answer)
 

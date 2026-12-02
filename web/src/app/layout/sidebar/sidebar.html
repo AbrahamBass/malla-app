@@ -1,7 +1,7 @@
 <aside class="sidebar" [attr.inert]="isOpen() ? null : ''">
   <nav aria-label="Navegación principal">
     <ul nz-menu nzMode="inline">
-      @for (item of items; track item.path) {
+      @for (item of items(); track item.path) {
         <li nz-menu-item nzMatchRouter>
           <a [routerLink]="item.path">
             <nz-icon [nzType]="item.icon" nzTheme="fill" class="sidebar__icon" />

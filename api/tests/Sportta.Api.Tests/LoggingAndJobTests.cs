@@ -17,6 +17,7 @@ public class LoggingAndJobTests
     [InlineData("Authorization: Bearer abc.def-123", "abc.def-123")]
     [InlineData("GET /hook?key=s3cr3t&x=1", "s3cr3t")]
     [InlineData("Password=hunter2;Host=db", "hunter2")]
+    [InlineData("agent spk_Ab12-cd_34 rejected", "spk_Ab12-cd_34")]
     public void Removes_sensitive_values(string text, string secret) =>
         Assert.DoesNotContain(secret, SensitiveData.Redact(text));
 

@@ -2,6 +2,8 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { Session } from '../../core/session/session';
+import { aSession } from '../../core/session/testing';
 import { NAV_ICONS } from './nav-icons';
 import { Sidebar } from './sidebar';
 
@@ -40,6 +42,15 @@ describe('Sidebar', () => {
         provideNzIcons(NAV_ICONS),
       ],
     }).compileComponents();
+  });
+
+  it('hides the administration pages from a receptionist', async () => {
+    TestBed.inject(Session).start(aSession('receptionist'));
+
+    await render();
+
+    expect(labels()).toEqual(['Calendario', 'Reporte de caja']);
+    TestBed.inject(Session).end();
   });
 
   it('exposes a navigation landmark with an accessible name', async () => {

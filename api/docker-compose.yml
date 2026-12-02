@@ -21,6 +21,7 @@ services:
       ConnectionStrings__Default: Host=postgres;Database=sportta;Username=sportta;Password=${POSTGRES_PASSWORD}
       Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
       Logs__MongoConnectionString: mongodb://mongo:27017
+      Platform__SignupKey: ${SIGNUP_KEY:?set SIGNUP_KEY in .env}
       Database__MigrateOnStartup: "true"
     ports: ["8080:8080"]
     volumes: ["./logs:/app/logs"]

@@ -1,3 +1,5 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './core/session/auth-interceptor';
 import { registerLocaleData } from '@angular/common';
 import es from '@angular/common/locales/es';
 import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
@@ -28,6 +30,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'es' },
     provideRouter(routes),
+    provideHttpClient(withInterceptors([authInterceptor])),
     { provide: OpeningHours, useExisting: WeeklyScheduleState },
     provideNzI18n(es_ES),
     provideNzNativeDateAdapter({ locale: 'es', firstDayOfWeek: 1 }),

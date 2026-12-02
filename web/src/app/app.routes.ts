@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard, authGuard } from './core/session/auth-guard';
 import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
@@ -10,6 +11,7 @@ export const routes: Routes = [
   {
     path: '',
     component: Shell,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'calendar' },
       {
@@ -21,6 +23,7 @@ export const routes: Routes = [
       },
       {
         path: 'availability',
+        canActivate: [adminGuard],
         loadChildren: () =>
           import('./features/availability/presentation/availability.routes').then(
             (module) => module.availabilityRoutes,
@@ -28,6 +31,7 @@ export const routes: Routes = [
       },
       {
         path: 'dynamic-rates',
+        canActivate: [adminGuard],
         loadChildren: () =>
           import('./features/dynamic-rates/presentation/dynamic-rates.routes').then(
             (module) => module.dynamicRatesRoutes,
@@ -42,6 +46,7 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
+        canActivate: [adminGuard],
         loadChildren: () =>
           import('./features/settings/presentation/settings.routes').then(
             (module) => module.settingsRoutes,

@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
 import { Header } from './header';
-import { SIMULATED_USER } from './simulated-user';
+import { Session } from '../../core/session/session';
+import { aSession } from '../../core/session/testing';
 
 describe('Header', () => {
   let fixture: ComponentFixture<Header>;
@@ -16,6 +17,7 @@ describe('Header', () => {
       imports: [Header],
       providers: [provideRouter([]), provideNzIconsTesting()],
     }).compileComponents();
+    TestBed.inject(Session).start(aSession());
     fixture = TestBed.createComponent(Header);
     fixture.detectChanges();
     element = fixture.nativeElement;
@@ -28,8 +30,8 @@ describe('Header', () => {
   it('shows the logged user full name and username', () => {
     const user = element.querySelector('.header__user')?.textContent;
 
-    expect(user).toContain(SIMULATED_USER.fullName);
-    expect(user).toContain(`@${SIMULATED_USER.username}`);
+    expect(user).toContain('Ana Gómez');
+    expect(user).toContain('@agomez');
   });
 
   it('stays fixed at the top of the viewport while the page scrolls', () => {
@@ -48,6 +50,14 @@ describe('Header', () => {
 
     expect(logout).not.toBeNull();
     expect(logout?.getAttribute('href')).toBe('/login');
+  });
+
+  it('ends the session when logging out', () => {
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    element.querySelector<HTMLAnchorElement>('a[aria-label="Cerrar sesión"]')?.click();
+
+    expect(TestBed.inject(Session).user()).toBeNull();
   });
 
   it('starts with the menu open', () => {

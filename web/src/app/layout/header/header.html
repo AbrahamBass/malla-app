@@ -14,15 +14,18 @@
     <span class="header__brand">Cloud</span>
   </div>
   <div class="header__end">
-    <span class="header__user">
-      <span class="header__name">{{ user.fullName }}</span>
-      <span class="header__username">&#64;{{ user.username }}</span>
-    </span>
+    @if (user(); as signedIn) {
+      <span class="header__user">
+        <span class="header__name">{{ signedIn.fullName }}</span>
+        <span class="header__username">&#64;{{ signedIn.username }}</span>
+      </span>
+    }
     <a
       nz-button
       nzType="text"
       class="header__button"
       routerLink="/login"
+      (click)="signOut()"
       aria-label="Cerrar sesión"
     >
       <nz-icon nzType="logout" />

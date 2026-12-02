@@ -42,7 +42,13 @@
       }
     </div>
 
-    <button nz-button nzType="primary" nzBlock type="submit">Ingresar</button>
+    @if (failure(); as message) {
+      <span class="field__error" role="alert">{{ message }}</span>
+    }
+
+    <button nz-button nzType="primary" nzBlock type="submit" [nzLoading]="isSending()">
+      Ingresar
+    </button>
 
     <p class="powered">
       <span>funciona en</span>

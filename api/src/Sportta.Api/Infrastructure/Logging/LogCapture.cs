@@ -24,11 +24,15 @@ public static partial class SensitiveData
         text = Jwt().Replace(text, Mask);
         text = SecretPair().Replace(text, $"$1{Mask}");
         text = Email().Replace(text, Mask);
+        text = AgentToken().Replace(text, Mask);
         return LongNumber().Replace(text, Mask);
     }
 
     [GeneratedRegex("""((?:password|pwd|token|secret|key|apikey|authorization)["']?\s*[=:]\s*["']?)(?!Bearer)[^\s&;,"'}]+""", RegexOptions.IgnoreCase)]
     private static partial Regex SecretPair();
+
+    [GeneratedRegex("spk_[A-Za-z0-9_-]+")]
+    private static partial Regex AgentToken();
 
     [GeneratedRegex(@"Bearer\s+[A-Za-z0-9._\-]+", RegexOptions.IgnoreCase)]
     private static partial Regex Bearer();
