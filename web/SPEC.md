@@ -244,6 +244,10 @@ The page loads the movements of the filtered period from the API. Manual booking
 
 Configuración has a **Factus Pay** card with the account email and password. Saving shows the webhook URL and key once. Payments requested by the agent are described in `api/AGENT.md`; the manual booking dialog does not generate QR codes.
 
+### 7.13 Delivery
+
+The shell is loaded on demand; the initial bundle is about 825 kB. The API logs database commands slower than 300 ms and its tests require the main reads to answer within 500 ms. Deployment is described in `DEPLOY.md`.
+
 ## 8. Quality requirements
 
 ### 8.1 Testing (mandatory)

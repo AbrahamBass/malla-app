@@ -24,13 +24,19 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     public FakeFactus Factus { get; } = new();
 
+    protected virtual bool RunsJobs => false;
+
+    protected virtual void ConfigureDatabase(IServiceCollection services) =>
+        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_database));
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("Database:MigrateOnStartup", RunsJobs ? "true" : "false");
         builder.UseSetting("Jwt:Key", Key);
         builder.UseSetting("Platform:SignupKey", PlatformKey);
         builder.UseSetting("Auth:AttemptsPerMinute", "1000");
-        builder.UseSetting("Jobs:Enabled", "false");
+        builder.UseSetting("Jobs:Enabled", RunsJobs ? "true" : "false");
         builder.UseSetting("Logs:Directory", _logs);
         builder.UseSetting("Secrets:EncryptionKey", Convert.ToBase64String(new byte[32]));
         builder.UseSetting("App:PublicUrl", "https://api.test");
@@ -38,7 +44,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         {
             services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_database));
+            ConfigureDatabase(services);
             services.RemoveAll<IFactusPayClient>();
             services.AddSingleton<IFactusPayClient>(Factus);
         });

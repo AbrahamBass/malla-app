@@ -1,0 +1,53 @@
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api]
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Default: Host=postgres;Database=sportta;Username=sportta;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
+      Platform__SignupKey: ${SIGNUP_KEY:?set SIGNUP_KEY in .env}
+      Secrets__EncryptionKey: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
+      App__PublicUrl: https://${DOMAIN}
+      Factus__BaseUrl: ${FACTUS_URL:-https://pay-api-sandbox.factus.com.co}
+      Logs__MongoConnectionString: mongodb://mongo:27017
+      Database__MigrateOnStartup: "true"
+      Proxy__Enabled: "true"
+    volumes: ["./logs:/app/logs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_started }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sportta
+      POSTGRES_USER: sportta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sportta"]
+      interval: 5s
+      retries: 10
+
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes: ["mongo-data:/data/db"]
+
+volumes:
+  caddy-data:
+  caddy-config:
+  postgres-data:
+  mongo-data:

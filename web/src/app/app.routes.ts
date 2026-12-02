@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { adminGuard, authGuard } from './core/session/auth-guard';
-import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
   {
@@ -10,7 +9,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: Shell,
+    loadComponent: () => import('./layout/shell/shell').then((module) => module.Shell),
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'calendar' },
