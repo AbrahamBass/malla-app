@@ -20,6 +20,7 @@ Courts is the reference slice.
 
 With Docker: copy `.env.example` to `.env`, set both values, then `docker compose up --build`.
 The compose MongoDB is published on port 27018.
+On Linux, before the first run: `mkdir -p logs && sudo chown 1654 logs`.
 
 Without Docker: PostgreSQL matching `appsettings.Development.json`, then `dotnet run --project src/Sportta.Api`.
 

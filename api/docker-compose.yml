@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sportta
+      POSTGRES_USER: sportta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sportta"]
+      interval: 5s
+      retries: 10
+  mongo:
+    image: mongo:8
+    ports: ["127.0.0.1:27018:27017"]
+    volumes: ["mongo-data:/data/db"]
+  api:
+    build: .
+    environment:
+      ConnectionStrings__Default: Host=postgres;Database=sportta;Username=sportta;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
+      Logs__MongoConnectionString: mongodb://mongo:27017
+      Database__MigrateOnStartup: "true"
+    ports: ["8080:8080"]
+    volumes: ["./logs:/app/logs"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mongo: { condition: service_started }
+volumes:
+  postgres-data:
+  mongo-data:
