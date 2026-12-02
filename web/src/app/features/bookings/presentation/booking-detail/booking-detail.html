@@ -1,0 +1,29 @@
+<nz-modal
+  nzTitle="Detalle de la reserva"
+  nzOkText="Cerrar"
+  [nzVisible]="booking() !== null"
+  [nzCancelText]="null"
+  [nzClosable]="true"
+  (nzOnOk)="close()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    @if (booking(); as current) {
+      <nz-descriptions nzBordered nzSize="small" [nzColumn]="1">
+        <nz-descriptions-item nzTitle="Cliente">{{ current.customerName }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Cancha">
+          <span class="court-dot" [style.background-color]="courtColor()"></span>
+          {{ court()?.name }} · {{ court()?.category }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Fecha">
+          {{ date() | date: "EEEE d 'de' MMMM 'de' y" }}
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Horario">{{ times() }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Total">{{ total() }}</nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Estado">
+          <nz-tag>{{ statusLabel() }}</nz-tag>
+        </nz-descriptions-item>
+      </nz-descriptions>
+    }
+  </ng-container>
+</nz-modal>

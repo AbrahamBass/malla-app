@@ -1,0 +1,11 @@
+<span role="group" [attr.aria-label]="label()">
+  <nz-time-picker
+    [ngModel]="value() | timeToDate"
+    (ngModelChange)="change($event)"
+    [nzFormat]="format"
+    [nzMinuteStep]="minuteStep"
+    [nzAllowEmpty]="false"
+    [nzDisabled]="isDisabled()"
+    [nzStatus]="isInvalid() ? 'error' : ''"
+  />
+</span>

@@ -1,0 +1,70 @@
+<nz-card nzTitle="Disponibilidad semanal">
+  <div class="setting">
+    <label class="setting__label" for="max-days-ahead">Días máximos de anticipación</label>
+    <nz-input-number
+      nzId="max-days-ahead"
+      class="setting__input"
+      nzAddonAfter="días"
+      [ngModel]="maxDaysAhead()"
+      (ngModelChange)="maxDaysAhead.set($event)"
+      [nzMin]="minDaysAhead"
+      [nzMax]="maxDaysAheadLimit"
+      [nzStep]="1"
+      [nzPrecision]="0"
+    />
+    <span class="setting__hint">
+      Nadie podrá reservar más allá de este número de días a partir de hoy.
+    </span>
+  </div>
+  <nz-divider />
+  @for (day of week(); track day.weekday) {
+    <div class="day" [class.day--off]="!day.isActive">
+      <div class="day__main">
+        <nz-switch
+          [nzId]="'switch-' + day.weekday"
+          [ngModel]="day.isActive"
+          (ngModelChange)="setActive(day.weekday, $event)"
+        />
+        <label class="day__name" [for]="'switch-' + day.weekday">{{ labels[day.weekday] }}</label>
+        <div class="day__times">
+          <app-time-field
+            [label]="'Hora de apertura del ' + labels[day.weekday]"
+            [value]="day.opensAt"
+            (valueChange)="setOpensAt(day.weekday, $event)"
+            [isDisabled]="!day.isActive"
+            [isInvalid]="!isDayValid(day)"
+          />
+          <span>a</span>
+          <app-time-field
+            [label]="'Hora de cierre del ' + labels[day.weekday]"
+            [value]="day.closesAt"
+            (valueChange)="setClosesAt(day.weekday, $event)"
+            [isDisabled]="!day.isActive"
+            [isInvalid]="!isDayValid(day)"
+          />
+        </div>
+        <button
+          nz-button
+          nzType="text"
+          nzSize="small"
+          class="day__replicate"
+          type="button"
+          title="Replicar a los demás días"
+          [attr.aria-label]="'Replicar ' + labels[day.weekday] + ' a los demás días'"
+          (click)="replicate(day.weekday)"
+        >
+          <nz-icon nzType="copy" />
+        </button>
+      </div>
+      @if (!isDayValid(day)) {
+        <div class="day__error" role="alert">
+          La hora de cierre debe ser posterior a la de apertura
+        </div>
+      }
+    </div>
+  }
+  <nz-divider />
+  <button nz-button nzType="primary" type="button" [disabled]="!canSave()">
+    Guardar disponibilidad
+  </button>
+</nz-card>

@@ -1,0 +1,107 @@
+<nz-card nzTitle="Excepciones horarias">
+  <nz-calendar
+    class="multi-select-calendar"
+    [nzFullscreen]="false"
+    [nzDisabledDate]="isPastDate"
+    [nzDateFullCell]="dayCell"
+    (nzSelectChange)="toggle($event)"
+  />
+  <ng-template #dayCell let-date>
+    <div
+      class="day"
+      [class.day--selected]="isSelected(date)"
+      [class.day--exception]="hasException(date)"
+      [class.day--past]="isPastDate(date)"
+    >
+      {{ date.getDate() }}
+    </div>
+  </ng-template>
+  <div class="selection">
+    @if (selectedDates().length === 0) {
+      <span class="selection__empty">Selecciona uno o más días en el calendario</span>
+    } @else {
+      <div class="selection__header">
+        <span>
+          {{ selectedDates().length }}
+          {{ selectedDates().length === 1 ? 'día seleccionado' : 'días seleccionados' }}
+        </span>
+        <button nz-button nzType="link" nzSize="small" type="button" (click)="clearSelection()">
+          Limpiar
+        </button>
+      </div>
+      <div class="selection__tags">
+        @for (date of selectedDates(); track date) {
+          <nz-tag nzMode="closeable" (nzOnClose)="$event.preventDefault(); unselect(date)">
+            {{ toDate(date) | date: 'EEE d MMM' }}
+          </nz-tag>
+        }
+      </div>
+    }
+  </div>
+  <div class="block">
+    <label nz-checkbox [ngModel]="isFullDay()" (ngModelChange)="isFullDay.set($event)">
+      Bloquear todo el día
+    </label>
+    @if (!isFullDay()) {
+      <div class="block__range">
+        <span>No se podrá reservar desde</span>
+        <app-time-field
+          label="Hora de inicio del bloqueo"
+          [(value)]="from"
+          [isInvalid]="!isRangeValid()"
+        />
+        <span>hasta</span>
+        <app-time-field
+          label="Hora de fin del bloqueo"
+          [(value)]="to"
+          [isInvalid]="!isRangeValid()"
+        />
+      </div>
+      @if (!isRangeValid()) {
+        <div class="block__error" role="alert">
+          La hora de fin debe ser posterior a la de inicio
+        </div>
+      }
+    }
+    <button nz-button nzType="primary" type="button" [disabled]="!canAdd()" (click)="add()">
+      <nz-icon nzType="plus" />
+      Agregar excepción
+    </button>
+  </div>
+  <nz-divider />
+  <nz-table
+    #table
+    [nzData]="exceptions()"
+    nzSize="small"
+    [nzShowPagination]="false"
+    nzNoResult="Aún no hay excepciones"
+  >
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Bloqueo</th>
+        <th nzWidth="64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.data; track row.date + row.kind + describe(row)) {
+        <tr>
+          <td>{{ toDate(row.date) | date: 'EEE d MMM y' }}</td>
+          <td>{{ describe(row) }}</td>
+          <td>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              type="button"
+              [attr.aria-label]="'Eliminar excepción del ' + (toDate(row.date) | date: 'd MMM y')"
+              (click)="remove(row)"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>

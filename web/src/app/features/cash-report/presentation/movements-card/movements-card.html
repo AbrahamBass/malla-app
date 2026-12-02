@@ -1,0 +1,117 @@
+<nz-card nzTitle="Movimientos">
+  <div class="filters">
+    <nz-range-picker
+      class="filters__range"
+      nzFormat="dd/MM/yyyy"
+      [nzRanges]="presets"
+      [ngModel]="range()"
+      (ngModelChange)="setRange($event)"
+    />
+    <nz-select
+      class="filters__select"
+      nzAllowClear
+      nzPlaceHolder="Tipo"
+      [ngModel]="state.filter().type"
+      (ngModelChange)="state.updateFilter({ type: $event ?? null })"
+    >
+      @for (type of types; track type) {
+        <nz-option [nzValue]="type" [nzLabel]="typeLabels[type]" />
+      }
+    </nz-select>
+    <nz-select
+      class="filters__select"
+      nzAllowClear
+      nzPlaceHolder="Forma de pago"
+      [ngModel]="state.filter().method"
+      (ngModelChange)="state.updateFilter({ method: $event ?? null })"
+    >
+      @for (method of methods; track method) {
+        <nz-option [nzValue]="method" [nzLabel]="methodLabels[method]" />
+      }
+    </nz-select>
+    <nz-select
+      class="filters__select"
+      nzAllowClear
+      nzPlaceHolder="Categoría"
+      [ngModel]="state.filter().category"
+      (ngModelChange)="state.updateFilter({ category: $event ?? null })"
+    >
+      @for (category of categories; track category) {
+        <nz-option [nzValue]="category" [nzLabel]="categoryLabels[category]" />
+      }
+    </nz-select>
+    <input
+      nz-input
+      class="filters__search"
+      type="search"
+      placeholder="Buscar concepto"
+      aria-label="Buscar concepto"
+      [ngModel]="state.filter().search"
+      (ngModelChange)="state.updateFilter({ search: $event })"
+    />
+    <button nz-button nzType="link" type="button" (click)="state.clearFilter()">
+      Limpiar filtros
+    </button>
+  </div>
+  <nz-table
+    #table
+    nzSize="small"
+    [nzData]="state.filtered()"
+    [nzPageSize]="pageSize"
+    nzNoResult="No hay movimientos para los filtros seleccionados"
+  >
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Concepto</th>
+        <th>Categoría</th>
+        <th>Forma de pago</th>
+        <th class="amount">Monto</th>
+        <th>Origen</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (movement of table.data; track movement.id) {
+        <tr [class.row--voided]="movement.status === 'voided'">
+          <td>{{ toDate(movement.date) | date: 'dd MMM y' }}</td>
+          <td>
+            <span class="concept">{{ movement.concept }}</span>
+            @if (voidReasonOf(movement); as reason) {
+              <span class="reason">Motivo: {{ reason }}</span>
+            }
+          </td>
+          <td>{{ categoryLabels[movement.category] }}</td>
+          <td>{{ methodLabels[movement.method] }}</td>
+          <td
+            class="amount"
+            [class.amount--income]="movement.type === 'income'"
+            [class.amount--expense]="movement.type === 'expense'"
+          >
+            {{ formatAmount(movement) }}
+          </td>
+          <td>
+            <nz-tag>{{ sourceLabels[movement.source] }}</nz-tag>
+          </td>
+          <td>
+            @if (canVoid(movement)) {
+              <button
+                nz-button
+                nzType="link"
+                nzDanger
+                nzSize="small"
+                type="button"
+                [attr.aria-label]="'Anular ' + movement.concept"
+                (click)="state.startVoiding(movement)"
+              >
+                Anular
+              </button>
+            } @else if (movement.status === 'voided') {
+              <nz-tag nzColor="default">Anulado</nz-tag>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>

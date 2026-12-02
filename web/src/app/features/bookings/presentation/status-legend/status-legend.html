@@ -1,0 +1,10 @@
+<nz-card nzTitle="Estados">
+  <ul class="legend">
+    @for (status of statuses; track status) {
+      <li class="legend__item">
+        <span class="swatch" [class]="'swatch--' + status" aria-hidden="true"></span>
+        {{ labels[status] }}
+      </li>
+    }
+  </ul>
+</nz-card>

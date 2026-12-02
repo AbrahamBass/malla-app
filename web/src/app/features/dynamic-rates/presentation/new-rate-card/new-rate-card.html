@@ -1,0 +1,86 @@
+<nz-card nzTitle="Nueva tarifa">
+  <div class="form">
+    <label
+      nz-checkbox
+      [nzChecked]="isSpecificDate()"
+      (nzCheckedChange)="isSpecificDate.set($event)"
+    >
+      Aplicar solo a una fecha específica
+    </label>
+
+    @if (isSpecificDate()) {
+      <div class="field">
+        <label class="field__label" for="rate-date">Fecha</label>
+        <nz-date-picker
+          nzId="rate-date"
+          nzPlaceHolder="Selecciona una fecha"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event)"
+          [nzDisabledDate]="isPastDate"
+        />
+      </div>
+    } @else {
+      <div class="field" role="group" aria-labelledby="rate-weekdays-label">
+        <span class="field__label" id="rate-weekdays-label">Días de la semana</span>
+        <div class="weekdays">
+          @for (weekday of weekdays; track weekday) {
+            <label
+              nz-checkbox
+              [nzChecked]="isSelected(weekday)"
+              (nzCheckedChange)="toggleWeekday(weekday, $event)"
+            >
+              {{ shortLabels[weekday] }}
+            </label>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="field">
+      <label class="field__label" for="rate-price">Precio por hora</label>
+      <nz-input-number
+        nzId="rate-price"
+        class="field__price"
+        nzPrefix="$"
+        [ngModel]="price()"
+        (ngModelChange)="price.set($event)"
+        [nzMin]="0"
+        [nzStep]="priceStep"
+        [nzPrecision]="0"
+      />
+    </div>
+
+    <label nz-checkbox [nzChecked]="isFullDay()" (nzCheckedChange)="isFullDay.set($event)">
+      Todo el día
+    </label>
+
+    @if (!isFullDay()) {
+      <div class="range">
+        <span>Desde</span>
+        <app-time-field
+          label="Hora de inicio de la tarifa"
+          [(value)]="from"
+          [isInvalid]="!isSpanValid()"
+        />
+        <span>hasta</span>
+        <app-time-field
+          label="Hora de fin de la tarifa"
+          [(value)]="to"
+          [isInvalid]="!isSpanValid()"
+        />
+      </div>
+      @if (!isSpanValid()) {
+        <div class="message" role="alert">La hora de fin debe ser posterior a la de inicio</div>
+      }
+    }
+
+    @for (conflict of conflictMessages(); track conflict) {
+      <div class="message" role="alert">Se cruza con una tarifa existente: {{ conflict }}</div>
+    }
+
+    <button nz-button nzType="primary" type="button" [disabled]="!canAdd()" (click)="add()">
+      <nz-icon nzType="plus" />
+      Agregar tarifa
+    </button>
+  </div>
+</nz-card>

@@ -1,0 +1,12 @@
+<nz-layout class="shell">
+  <app-header [(menuOpen)]="menuOpen" />
+  <nz-layout class="shell__body">
+    <app-sidebar [isOpen]="menuOpen()" [isOverlay]="isCompact()" />
+    @if (isCompact() && menuOpen()) {
+      <div class="shell__backdrop" (click)="closeMenu()"></div>
+    }
+    <nz-content class="shell__content">
+      <router-outlet />
+    </nz-content>
+  </nz-layout>
+</nz-layout>

@@ -1,0 +1,98 @@
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/notosans-regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./assets/fonts/notosans-bold.woff2') format('woff2');
+}
+
+@import '../node_modules/ng-zorro-antd/style/default.less';
+@import '../node_modules/ng-zorro-antd/style/patch.less';
+@import '../node_modules/ng-zorro-antd/icon/style/entry.less';
+@import '../node_modules/ng-zorro-antd/button/style/entry.less';
+@import '../node_modules/ng-zorro-antd/calendar/style/entry.less';
+@import '../node_modules/ng-zorro-antd/card/style/entry.less';
+@import '../node_modules/ng-zorro-antd/checkbox/style/entry.less';
+@import '../node_modules/ng-zorro-antd/date-picker/style/entry.less';
+@import '../node_modules/ng-zorro-antd/descriptions/style/entry.less';
+@import '../node_modules/ng-zorro-antd/divider/style/entry.less';
+@import '../node_modules/ng-zorro-antd/form/style/entry.less';
+@import '../node_modules/ng-zorro-antd/grid/style/entry.less';
+@import '../node_modules/ng-zorro-antd/input/style/entry.less';
+@import '../node_modules/ng-zorro-antd/input-number/style/entry.less';
+@import '../node_modules/ng-zorro-antd/layout/style/entry.less';
+@import '../node_modules/ng-zorro-antd/menu/style/entry.less';
+@import '../node_modules/ng-zorro-antd/modal/style/entry.less';
+@import '../node_modules/ng-zorro-antd/radio/style/entry.less';
+@import '../node_modules/ng-zorro-antd/select/style/entry.less';
+@import '../node_modules/ng-zorro-antd/switch/style/entry.less';
+@import '../node_modules/ng-zorro-antd/table/style/entry.less';
+@import '../node_modules/ng-zorro-antd/tag/style/entry.less';
+@import '../node_modules/ng-zorro-antd/time-picker/style/entry.less';
+
+@brand-color: #001f61;
+@brand-tint: #eaeef8;
+@page-background: #e4e8f2;
+
+@primary-color: @brand-color;
+@font-family: 'Noto Sans', sans-serif;
+@body-background: @page-background;
+@layout-body-background: @page-background;
+@layout-header-background: @brand-color;
+@layout-header-height: 48px;
+@layout-header-padding: 0 16px;
+@layout-header-color: #fff;
+@card-radius: 8px;
+@card-head-background: @brand-color;
+@card-head-color: #fff;
+@card-head-height: 40px;
+@card-head-padding: 8px;
+@card-head-font-size: 16px;
+@card-padding-base: 16px;
+@menu-bg: #fff;
+@menu-item-active-bg: @brand-tint;
+@menu-item-height: 44px;
+@menu-inline-toplevel-item-height: 44px;
+@menu-item-font-size: 16px;
+@menu-icon-size: 22px;
+@menu-icon-size-lg: 22px;
+@menu-item-active-border-width: 3px;
+
+:root {
+  --brand-color: @brand-color;
+  --brand-tint: @brand-tint;
+  --page-background: @page-background;
+  --income-color: #15803d;
+  --expense-color: #b91c1c;
+  --court-color-1: #1d4ed8;
+  --court-color-2: #0f766e;
+  --court-color-3: #b45309;
+  --court-color-4: #6d28d9;
+  --court-color-5: #be185d;
+  --court-color-6: #4d7c0f;
+}
+
+.multi-select-calendar .ant-picker-cell-selected .ant-picker-cell-inner {
+  color: inherit;
+  background: transparent;
+}
+
+.ant-form-vertical nz-select,
+.ant-form-vertical nz-input-number {
+  width: 100%;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: @page-background;
+}

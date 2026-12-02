@@ -1,0 +1,34 @@
+<nz-card nzTitle="Canchas">
+  <label
+    nz-checkbox
+    [nzChecked]="state.allCourtsVisible()"
+    [nzIndeterminate]="isPartial()"
+    (nzCheckedChange)="toggleAll($event)"
+  >
+    Todas las canchas
+  </label>
+  <ul class="courts">
+    @for (court of state.courts; track court.id) {
+      <li class="court">
+        <label
+          nz-checkbox
+          [nzChecked]="isVisible(court)"
+          (nzCheckedChange)="state.toggleCourt(court.id)"
+        >
+          <span class="court__color" [style.background-color]="colorOf(court)"></span>
+          {{ court.name }}
+        </label>
+        <button
+          nz-button
+          nzType="link"
+          nzSize="small"
+          type="button"
+          [attr.aria-label]="'Ver solo ' + court.name"
+          (click)="state.showOnlyCourt(court.id)"
+        >
+          Solo
+        </button>
+      </li>
+    }
+  </ul>
+</nz-card>

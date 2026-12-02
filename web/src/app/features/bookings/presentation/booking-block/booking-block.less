@@ -1,0 +1,45 @@
+@import (reference) '../status-markers.less';
+
+:host {
+  position: absolute;
+  display: block;
+  padding: 1px 2px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 4px 6px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.12);
+  }
+
+  &__time {
+    font-weight: 700;
+  }
+
+  &__customer,
+  &__court {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__court {
+    opacity: 0.85;
+  }
+
+  .status-markers();
+}

@@ -1,0 +1,70 @@
+@sidebar-width: 240px;
+@header-height: 48px;
+@slide-duration: 250ms;
+
+:host {
+  position: sticky;
+  top: @header-height;
+  display: block;
+  flex: none;
+  align-self: flex-start;
+  width: 0;
+  height: calc(100vh - @header-height);
+  overflow: hidden;
+  transition: width @slide-duration ease;
+}
+
+:host(.sidebar-host--open) {
+  width: @sidebar-width;
+}
+
+:host(.sidebar-host--overlay) {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  width: @sidebar-width;
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.16);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform @slide-duration ease,
+    visibility 0s linear @slide-duration;
+}
+
+:host(.sidebar-host--overlay.sidebar-host--open) {
+  visibility: visible;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host,
+  :host(.sidebar-host--overlay) {
+    transition: none;
+  }
+}
+
+.sidebar {
+  width: @sidebar-width;
+  height: 100%;
+  padding: 8px 0;
+  overflow-y: auto;
+  background: #fff;
+
+  &__icon {
+    color: var(--brand-color);
+  }
+}
+
+li[nz-menu-item] {
+  &::after {
+    inset-inline: 0 auto;
+    border-inline-end: 0;
+    border-inline-start: 3px solid var(--brand-color);
+  }
+
+  &.ant-menu-item-selected {
+    font-weight: 700;
+  }
+}

@@ -1,0 +1,64 @@
+<nz-card nzTitle="Empleados">
+  <form nz-form nzLayout="vertical" [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label nzFor="employee-full-name" nzRequired>Nombre completo</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="employee-full-name" formControlName="fullName" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="employee-username" nzRequired>Usuario</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="employee-username" formControlName="username" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="employee-role" nzRequired>Rol</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="employee-role"
+          formControlName="roleName"
+          nzPlaceHolder="Selecciona un rol"
+        >
+          @for (role of roles; track role) {
+            <nz-option [nzValue]="role" [nzLabel]="role" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <button nz-button nzType="primary" type="submit">
+      <nz-icon nzType="plus" />
+      Crear empleado
+    </button>
+  </form>
+  <nz-divider />
+  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+    <thead>
+      <tr>
+        <th>Empleado</th>
+        <th>Usuario</th>
+        <th>Rol</th>
+        <th nzWidth="64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.data; track row.username) {
+        <tr>
+          <td>{{ row.fullName }}</td>
+          <td>&#64;{{ row.username }}</td>
+          <td>{{ row.roleName }}</td>
+          <td>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              [attr.aria-label]="'Eliminar ' + row.fullName"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>

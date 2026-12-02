@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sportta.Api/Sportta.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sportta.Api.Tests/Sportta.Api.Tests.csproj" />
+  </Folder>
+</Solution>

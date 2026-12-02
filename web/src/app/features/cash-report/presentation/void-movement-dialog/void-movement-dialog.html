@@ -1,0 +1,27 @@
+<nz-modal
+  nzTitle="Anular movimiento"
+  nzOkText="Anular movimiento"
+  nzCancelText="Cancelar"
+  nzOkDanger
+  [nzVisible]="movement() !== null"
+  [nzOkDisabled]="!hasReason()"
+  (nzOnOk)="confirm()"
+  (nzOnCancel)="cancel()"
+>
+  <ng-container *nzModalContent>
+    @if (movement(); as current) {
+      <p class="summary">
+        <strong>{{ current.concept }}</strong> · {{ formatAmount(current) }}
+      </p>
+    }
+    <label class="label" for="void-reason">Motivo de la anulación</label>
+    <textarea
+      nz-input
+      id="void-reason"
+      rows="3"
+      placeholder="Ej: Se registró dos veces"
+      [ngModel]="reason()"
+      (ngModelChange)="reason.set($event)"
+    ></textarea>
+  </ng-container>
+</nz-modal>

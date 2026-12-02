@@ -1,0 +1,39 @@
+@header-height: 48px;
+
+.shell {
+  min-height: 100vh;
+
+  &__body {
+    flex-direction: row;
+  }
+
+  &__content {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+  }
+
+  &__backdrop {
+    position: fixed;
+    inset: @header-height 0 0;
+    z-index: 999;
+    background: rgba(0, 0, 0, 0.45);
+    animation: backdrop-fade-in 250ms ease;
+  }
+}
+
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__backdrop {
+    animation: none;
+  }
+}

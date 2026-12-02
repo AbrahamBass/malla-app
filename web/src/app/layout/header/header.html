@@ -1,0 +1,31 @@
+<nz-header class="header">
+  <div class="header__start">
+    <button
+      nz-button
+      nzType="text"
+      class="header__button"
+      aria-label="Abrir o cerrar el menú"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      <nz-icon [nzType]="menuOpen() ? 'menu-fold' : 'menu-unfold'" />
+    </button>
+    <nz-icon nzType="cloud" nzTheme="fill" class="header__logo" />
+    <span class="header__brand">Cloud</span>
+  </div>
+  <div class="header__end">
+    <span class="header__user">
+      <span class="header__name">{{ user.fullName }}</span>
+      <span class="header__username">&#64;{{ user.username }}</span>
+    </span>
+    <a
+      nz-button
+      nzType="text"
+      class="header__button"
+      routerLink="/login"
+      aria-label="Cerrar sesión"
+    >
+      <nz-icon nzType="logout" />
+    </a>
+  </div>
+</nz-header>

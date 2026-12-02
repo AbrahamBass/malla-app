@@ -1,0 +1,14 @@
+<button
+  type="button"
+  class="block"
+  [class]="statusClass()"
+  [style.background-color]="color()"
+  [attr.aria-label]="label()"
+  (click)="opened.emit(booking())"
+>
+  <span class="block__time">{{ times() }}</span>
+  <span class="block__customer">{{ booking().customerName }}</span>
+  @if (showCourt()) {
+    <span class="block__court">{{ court().name }}</span>
+  }
+</button>

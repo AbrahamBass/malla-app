@@ -1,0 +1,112 @@
+namespace Sportta.Api.Models;
+
+public interface ITenantOwned
+{
+    Guid BusinessId { get; set; }
+}
+
+public abstract class TenantEntity : ITenantOwned
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid BusinessId { get; set; }
+}
+
+public class Employee : TenantEntity
+{
+    public required string FullName { get; set; }
+    public required string Username { get; set; }
+    public required string PasswordHash { get; set; }
+    public EmployeeRole Role { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class PaymentPolicy : TenantEntity
+{
+    public required string Name { get; set; }
+    public int AdvancePercentage { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class Court : TenantEntity
+{
+    public required string Name { get; set; }
+    public required string Category { get; set; }
+    public int PricePerHour { get; set; }
+    public Guid? PaymentPolicyId { get; set; }
+    public PaymentPolicy? PaymentPolicy { get; set; }
+    public bool IsActive { get; set; } = true;
+}
+
+public class Customer : TenantEntity
+{
+    public required string FullName { get; set; }
+    public required string Phone { get; set; }
+}
+
+public class Booking : TenantEntity
+{
+    public Guid CourtId { get; set; }
+    public Court? Court { get; set; }
+    public Guid CustomerId { get; set; }
+    public Customer? Customer { get; set; }
+    public DateOnly Date { get; set; }
+    public int StartHour { get; set; }
+    public int EndHour { get; set; }
+    public BookingStatus Status { get; set; } = BookingStatus.Pending;
+    public BookingSource Source { get; set; }
+    public int TotalPrice { get; set; }
+    public DateTimeOffset? HoldExpiresAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class BookingPayment : TenantEntity
+{
+    public Guid BookingId { get; set; }
+    public Booking? Booking { get; set; }
+    public required string Reference { get; set; }
+    public int Amount { get; set; }
+    public PaymentMethod Method { get; set; }
+    public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
+    public DateTimeOffset? PaidAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
+public class WeeklySchedule : TenantEntity
+{
+    public DayOfWeek Weekday { get; set; }
+    public bool IsActive { get; set; }
+    public TimeOnly OpensAt { get; set; }
+    public TimeOnly ClosesAt { get; set; }
+}
+
+public class AvailabilityException : TenantEntity
+{
+    public DateOnly Date { get; set; }
+    public TimeOnly? StartsAt { get; set; }
+    public TimeOnly? EndsAt { get; set; }
+}
+
+public class Rate : TenantEntity
+{
+    public DayOfWeek? Weekday { get; set; }
+    public DateOnly? Date { get; set; }
+    public TimeOnly? StartsAt { get; set; }
+    public TimeOnly? EndsAt { get; set; }
+    public int PricePerHour { get; set; }
+}
+
+public class CashMovement : TenantEntity
+{
+    public DateOnly Date { get; set; }
+    public required string Concept { get; set; }
+    public MovementType Type { get; set; }
+    public MovementCategory Category { get; set; }
+    public PaymentMethod Method { get; set; }
+    public int Amount { get; set; }
+    public MovementSource Source { get; set; }
+    public Guid? BookingPaymentId { get; set; }
+    public BookingPayment? BookingPayment { get; set; }
+    public DateTimeOffset? VoidedAt { get; set; }
+    public string? VoidReason { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

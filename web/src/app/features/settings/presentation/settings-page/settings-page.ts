@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { NzGridModule } from 'ng-zorro-antd/grid';
+import { CourtCard } from '../court-card/court-card';
+import { EmployeeCard } from '../employee-card/employee-card';
+import { PaymentPolicyCard } from '../payment-policy-card/payment-policy-card';
+import { ProfileCard } from '../profile-card/profile-card';
+
+@Component({
+  selector: 'app-settings-page',
+  imports: [NzGridModule, ProfileCard, PaymentPolicyCard, CourtCard, EmployeeCard],
+  templateUrl: './settings-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SettingsPage {}

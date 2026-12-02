@@ -1,0 +1,13 @@
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col [nzXs]="{ span: 24, order: 2 }" [nzLg]="{ span: 6, order: 1 }">
+    <div class="side">
+      <app-mini-calendar />
+      <app-court-filter />
+      <app-status-legend />
+    </div>
+  </div>
+  <div nz-col [nzXs]="{ span: 24, order: 1 }" [nzLg]="{ span: 18, order: 2 }">
+    <app-calendar-board />
+  </div>
+</div>
+<app-booking-detail />

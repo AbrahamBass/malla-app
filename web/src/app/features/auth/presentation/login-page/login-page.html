@@ -1,0 +1,52 @@
+<main class="login">
+  <form class="login__form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    <h1 class="sr-only">Iniciar sesión</h1>
+
+    <div class="logo">
+      <nz-icon nzType="cloud" nzTheme="fill" class="logo__icon" />
+      <span class="logo__name">Cloud</span>
+    </div>
+
+    <div class="field">
+      <label class="sr-only" for="login-username">Usuario</label>
+      <input
+        nz-input
+        nzSize="large"
+        class="field__input"
+        id="login-username"
+        formControlName="username"
+        autocomplete="username"
+        placeholder="Usuario"
+        [attr.aria-invalid]="hasError('username')"
+      />
+      @if (hasError('username')) {
+        <span class="field__error" role="alert">Ingresa tu usuario</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="sr-only" for="login-password">Contraseña</label>
+      <nz-input-password nzSize="large">
+        <input
+          nz-input
+          nzSize="large"
+          id="login-password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="Contraseña"
+          [attr.aria-invalid]="hasError('password')"
+        />
+      </nz-input-password>
+      @if (hasError('password')) {
+        <span class="field__error" role="alert">Ingresa tu contraseña</span>
+      }
+    </div>
+
+    <button nz-button nzType="primary" nzBlock type="submit">Ingresar</button>
+
+    <p class="powered">
+      <span>funciona en</span>
+      <strong>Software de reserva Malla</strong>
+    </p>
+  </form>
+</main>

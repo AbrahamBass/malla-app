@@ -1,0 +1,88 @@
+<nz-card nzTitle="Registrar movimiento">
+  <div class="form">
+    <div class="field">
+      <label class="field__label" for="movement-date">Fecha</label>
+      <nz-date-picker
+        nzId="movement-date"
+        nzFormat="dd/MM/yyyy"
+        [ngModel]="date()"
+        (ngModelChange)="date.set($event)"
+        [nzDisabledDate]="isFuture"
+        [nzAllowClear]="false"
+      />
+    </div>
+
+    <div class="field">
+      <span class="field__label" id="movement-type-label">Tipo de movimiento</span>
+      <nz-radio-group
+        nzButtonStyle="solid"
+        aria-labelledby="movement-type-label"
+        [ngModel]="type()"
+        (ngModelChange)="setType($event)"
+      >
+        @for (option of types; track option) {
+          <label nz-radio-button [nzValue]="option">{{ typeLabels[option] }}</label>
+        }
+      </nz-radio-group>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="movement-concept">Concepto</label>
+      <input
+        nz-input
+        id="movement-concept"
+        placeholder="Ej: Bolsas de agua"
+        [maxLength]="maxConceptLength"
+        [ngModel]="concept()"
+        (ngModelChange)="concept.set($event)"
+      />
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="movement-category">Categoría</label>
+      <nz-select
+        nzId="movement-category"
+        nzPlaceHolder="Selecciona una categoría"
+        [ngModel]="category()"
+        (ngModelChange)="category.set($event)"
+      >
+        @for (option of categories(); track option) {
+          <nz-option [nzValue]="option" [nzLabel]="categoryLabels[option]" />
+        }
+      </nz-select>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="movement-method">Forma de pago</label>
+      <nz-select nzId="movement-method" [ngModel]="method()" (ngModelChange)="method.set($event)">
+        @for (option of methods; track option) {
+          <nz-option [nzValue]="option" [nzLabel]="methodLabels[option]" />
+        }
+      </nz-select>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="movement-amount">Monto</label>
+      <nz-input-number
+        nzId="movement-amount"
+        nzPrefix="$"
+        [ngModel]="amount()"
+        (ngModelChange)="amount.set($event)"
+        [nzMin]="0"
+        [nzStep]="priceStep"
+        [nzPrecision]="0"
+      />
+    </div>
+
+    <button
+      nz-button
+      nzType="primary"
+      type="button"
+      [disabled]="!canRegister()"
+      (click)="register()"
+    >
+      <nz-icon nzType="plus" />
+      Registrar movimiento
+    </button>
+  </div>
+</nz-card>

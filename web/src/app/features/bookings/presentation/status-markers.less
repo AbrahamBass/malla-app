@@ -1,0 +1,25 @@
+.status-markers() {
+  &--pending {
+    outline: 2px dashed rgba(255, 255, 255, 0.9);
+    outline-offset: -4px;
+  }
+
+  &--completed::before {
+    content: '\2713\00a0';
+    font-weight: 700;
+  }
+
+  &--cancelled {
+    text-decoration: line-through;
+    opacity: 0.45;
+  }
+
+  &--no_show {
+    background-image: repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.35) 0 6px,
+      transparent 6px 12px
+    );
+    opacity: 0.55;
+  }
+}

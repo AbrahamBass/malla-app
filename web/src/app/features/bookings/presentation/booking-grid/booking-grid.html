@@ -1,0 +1,48 @@
+@if (state.visibleCourts().length === 0) {
+  <p class="empty">Selecciona al menos una cancha para ver sus reservas</p>
+} @else {
+  <div class="scroller">
+    <div class="grid" [style.--columns]="columns().length" [style.--hour-height.px]="hourHeight">
+      <div class="corner"></div>
+      @for (column of columns(); track column.key) {
+        <div class="head" [class.head--today]="column.isToday">
+          @if (column.color) {
+            <span class="head__color" [style.background-color]="column.color"></span>
+          }
+          <span class="head__title">{{ column.title }}</span>
+          <span class="head__subtitle">{{ column.subtitle }}</span>
+        </div>
+      }
+      <div class="gutter" [style.height.px]="bodyHeight()">
+        @for (hour of hours(); track hour) {
+          <span class="gutter__label">{{ hour < 10 ? '0' + hour : hour }}:00</span>
+        }
+      </div>
+      @for (column of columns(); track column.key) {
+        <div
+          class="column"
+          role="group"
+          [attr.aria-label]="column.title + ' ' + column.subtitle"
+          [style.height.px]="bodyHeight()"
+        >
+          @for (part of column.closed; track $index) {
+            <div
+              class="column__closed"
+              [style.top.%]="part.topPercent"
+              [style.height.%]="part.heightPercent"
+            ></div>
+          }
+          @for (block of column.blocks; track block.booking.id) {
+            <app-booking-block
+              [booking]="block.booking"
+              [court]="block.court"
+              [layout]="block.layout"
+              [showCourt]="state.mode() === 'week'"
+              (opened)="open($event)"
+            />
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

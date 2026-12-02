@@ -1,0 +1,17 @@
+<div nz-row [nzGutter]="[16, 16]">
+  <div nz-col nzXs="24" nzLg="8">
+    <app-new-rate-card />
+  </div>
+  <div nz-col nzXs="24" nzLg="16">
+    <div nz-row [nzGutter]="[16, 16]">
+      @for (weekday of weekdays; track weekday) {
+        <div nz-col nzXs="24" nzMd="12">
+          <app-day-rates-card [weekday]="weekday" />
+        </div>
+      }
+      <div nz-col nzXs="24">
+        <app-specific-dates-card />
+      </div>
+    </div>
+  </div>
+</div>

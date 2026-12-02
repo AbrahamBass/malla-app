@@ -1,0 +1,23 @@
+<nz-card nzTitle="Perfil">
+  <form nz-form nzLayout="vertical" [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label nzFor="profile-full-name" nzRequired>Nombre completo</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="profile-full-name" formControlName="fullName" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="profile-role">Rol</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="profile-role" formControlName="roleName" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="profile-username" nzRequired>Usuario</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="profile-username" formControlName="username" />
+      </nz-form-control>
+    </nz-form-item>
+    <button nz-button nzType="primary" type="submit">Guardar</button>
+  </form>
+</nz-card>

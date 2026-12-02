@@ -1,0 +1,87 @@
+<nz-card nzTitle="Canchas">
+  <form nz-form nzLayout="vertical" [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label nzFor="court-name" nzRequired>Nombre de la cancha</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="court-name" formControlName="name" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="court-hourly-price" nzRequired>Precio por hora</nz-form-label>
+      <nz-form-control>
+        <nz-input-number
+          nzId="court-hourly-price"
+          formControlName="hourlyPrice"
+          nzPrefix="$"
+          [nzMin]="0"
+          [nzStep]="1000"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="court-category" nzRequired>Categoría</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="court-category"
+          formControlName="category"
+          nzPlaceHolder="Selecciona una categoría"
+        >
+          @for (category of categories; track category) {
+            <nz-option [nzValue]="category" [nzLabel]="category" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="court-policy">Política de pago</nz-form-label>
+      <nz-form-control>
+        <nz-select
+          nzId="court-policy"
+          formControlName="policyName"
+          nzPlaceHolder="Sin política"
+          nzAllowClear
+        >
+          @for (policy of policies; track policy.name) {
+            <nz-option [nzValue]="policy.name" [nzLabel]="policy.name" />
+          }
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <button nz-button nzType="primary" type="submit">
+      <nz-icon nzType="plus" />
+      Crear cancha
+    </button>
+  </form>
+  <nz-divider />
+  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+    <thead>
+      <tr>
+        <th>Cancha</th>
+        <th>Categoría</th>
+        <th>Precio por hora</th>
+        <th>Política</th>
+        <th nzWidth="64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.data; track row.name) {
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>{{ row.category }}</td>
+          <td>$ {{ row.hourlyPrice | number }}</td>
+          <td>{{ row.policyName }}</td>
+          <td>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              [attr.aria-label]="'Eliminar ' + row.name"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>

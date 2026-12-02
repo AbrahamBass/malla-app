@@ -1,0 +1,48 @@
+<nz-card nzTitle="Calendario">
+  <nz-calendar
+    class="multi-select-calendar"
+    [nzFullscreen]="false"
+    [nzValue]="panelDate()"
+    [nzCustomHeader]="header"
+    [nzDateFullCell]="dayCell"
+    (nzSelectChange)="select($event)"
+  />
+  <ng-template #header>
+    <div class="header">
+      <button
+        nz-button
+        nzType="text"
+        nzSize="small"
+        type="button"
+        aria-label="Mes anterior"
+        (click)="previousMonth()"
+      >
+        <nz-icon nzType="left" />
+      </button>
+      <span class="header__title">{{ monthTitle() }}</span>
+      <button
+        nz-button
+        nzType="text"
+        nzSize="small"
+        type="button"
+        aria-label="Mes siguiente"
+        (click)="nextMonth()"
+      >
+        <nz-icon nzType="right" />
+      </button>
+    </div>
+  </ng-template>
+  <ng-template #dayCell let-date>
+    <div
+      class="day"
+      [class.day--selected]="isSelected(date)"
+      [class.day--start]="isRangeStart(date)"
+      [class.day--end]="isRangeEnd(date)"
+      [class.day--today]="isToday(date)"
+      [class.day--outside]="isOutsideMonth(date)"
+      [class.day--booked]="hasBookings(date)"
+    >
+      {{ date.getDate() }}
+    </div>
+  </ng-template>
+</nz-card>

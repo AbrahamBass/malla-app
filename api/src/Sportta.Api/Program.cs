@@ -1,0 +1,60 @@
+using Microsoft.AspNetCore.Http.Timeouts;
+using Microsoft.EntityFrameworkCore;
+using Sportta.Api.Data;
+using Sportta.Api.Infrastructure.Auth;
+using Sportta.Api.Infrastructure.Errors;
+using Sportta.Api.Infrastructure.Idempotency;
+using Sportta.Api.Infrastructure.Jobs;
+using Sportta.Api.Infrastructure.Logging;
+using Sportta.Api.Infrastructure.Tenancy;
+using Sportta.Api.Repositories;
+using Sportta.Api.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+var services = builder.Services;
+var configuration = builder.Configuration;
+
+services.AddControllers();
+services.AddHttpContextAccessor();
+services.AddSingleton(TimeProvider.System);
+services.AddScoped<ITenantContext, TenantContext>();
+services.AddDatabase();
+services.AddJwtAuth();
+services.AddPersistentLogging(configuration);
+services.AddBackgroundJobs(configuration);
+services.AddSingleton<IIdempotencyStore, IdempotencyStore>();
+services.AddScoped<IdempotencyFilter>();
+services.AddScoped<ICourtRepository, CourtRepository>();
+services.AddScoped<CourtService>();
+services.AddExceptionHandler<ApiExceptionHandler>();
+services.AddProblemDetails();
+services.AddRequestTimeouts(options =>
+    options.DefaultPolicy = new RequestTimeoutPolicy { Timeout = TimeSpan.FromSeconds(10) });
+services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithExposedHeaders(RequestLogging.Header, IdempotencyFilter.ReplayHeader)));
+
+var app = builder.Build();
+
+if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
+
+app.UseMiddleware<RequestLogging>();
+app.UseExceptionHandler();
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseRequestTimeouts();
+app.MapControllers();
+app.MapGet("/health", async (AppDbContext db, CancellationToken token) =>
+    await db.Database.CanConnectAsync(token) ? Results.Ok() : Results.StatusCode(StatusCodes.Status503ServiceUnavailable))
+    .AllowAnonymous();
+
+app.Run();
+
+public partial class Program;

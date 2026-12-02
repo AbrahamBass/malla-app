@@ -1,0 +1,12 @@
+/malla/
+/sportta/
+node_modules/
+dist/
+.angular/
+bin/
+obj/
+.vs/
+*.user
+logs/
+.env
+appsettings.Local.json

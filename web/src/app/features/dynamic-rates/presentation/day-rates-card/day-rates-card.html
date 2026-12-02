@@ -1,0 +1,33 @@
+<nz-card [nzTitle]="label()">
+  <div class="timeline" aria-hidden="true">
+    @for (segment of segments(); track $index) {
+      <span
+        class="timeline__segment"
+        [style.left.%]="segment.left"
+        [style.width.%]="segment.width"
+      ></span>
+    }
+  </div>
+  @if (rates().length === 0) {
+    <p class="empty">Sin tarifas dinámicas; se usa el precio base de la cancha</p>
+  } @else {
+    <ul class="rates">
+      @for (rate of rates(); track describeSpan(rate.span)) {
+        <li class="rate">
+          <span class="rate__span">{{ describeSpan(rate.span) }}</span>
+          <span class="rate__price">$ {{ rate.pricePerHour | number }}</span>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'Eliminar tarifa del ' + label() + ' ' + describeSpan(rate.span)"
+            (click)="remove(rate)"
+          >
+            <nz-icon nzType="delete" />
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</nz-card>

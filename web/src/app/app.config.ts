@@ -1,0 +1,47 @@
+import { registerLocaleData } from '@angular/common';
+import es from '@angular/common/locales/es';
+import { ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import {
+  CloudFill,
+  CopyOutline,
+  DeleteOutline,
+  LockOutline,
+  LogoutOutline,
+  MenuFoldOutline,
+  MenuUnfoldOutline,
+  PlusOutline,
+  UserOutline,
+} from '@ant-design/icons-angular/icons';
+import { provideNzNativeDateAdapter } from 'ng-zorro-antd/core/time';
+import { es_ES, provideNzI18n } from 'ng-zorro-antd/i18n';
+import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { routes } from './app.routes';
+import { OpeningHours } from './core/opening-hours';
+import { WeeklyScheduleState } from './features/availability/application/weekly-schedule-state';
+import { NAV_ICONS } from './layout/sidebar/nav-icons';
+
+registerLocaleData(es);
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    { provide: LOCALE_ID, useValue: 'es' },
+    provideRouter(routes),
+    { provide: OpeningHours, useExisting: WeeklyScheduleState },
+    provideNzI18n(es_ES),
+    provideNzNativeDateAdapter({ locale: 'es', firstDayOfWeek: 1 }),
+    provideNzIcons([
+      CloudFill,
+      CopyOutline,
+      DeleteOutline,
+      LockOutline,
+      LogoutOutline,
+      MenuFoldOutline,
+      MenuUnfoldOutline,
+      PlusOutline,
+      UserOutline,
+      ...NAV_ICONS,
+    ]),
+  ],
+};

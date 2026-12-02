@@ -1,0 +1,55 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  &__range {
+    width: 260px;
+  }
+
+  &__select {
+    width: 150px;
+  }
+
+  &__search {
+    width: 180px;
+  }
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
+
+  &--income {
+    color: var(--income-color);
+    font-weight: 700;
+  }
+
+  &--expense {
+    color: var(--expense-color);
+    font-weight: 700;
+  }
+}
+
+.concept {
+  display: block;
+}
+
+.reason {
+  display: block;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+}
+
+.row--voided {
+  .concept,
+  .amount {
+    text-decoration: line-through;
+  }
+
+  td {
+    color: rgba(0, 0, 0, 0.45);
+  }
+}

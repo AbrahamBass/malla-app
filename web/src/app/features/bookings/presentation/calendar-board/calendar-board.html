@@ -1,0 +1,36 @@
+<nz-card nzTitle="Reservas">
+  <div class="toolbar">
+    <div class="toolbar__navigation">
+      <button
+        nz-button
+        nzSize="small"
+        type="button"
+        aria-label="Anterior"
+        (click)="state.shift('previous')"
+      >
+        <nz-icon nzType="left" />
+      </button>
+      <button nz-button nzSize="small" type="button" (click)="state.goToToday()">Hoy</button>
+      <button
+        nz-button
+        nzSize="small"
+        type="button"
+        aria-label="Siguiente"
+        (click)="state.shift('next')"
+      >
+        <nz-icon nzType="right" />
+      </button>
+      <h2 class="toolbar__title">{{ title() }}</h2>
+    </div>
+    <nz-radio-group
+      nzButtonStyle="solid"
+      nzSize="small"
+      [ngModel]="state.mode()"
+      (ngModelChange)="setMode($event)"
+    >
+      <label nz-radio-button nzValue="week">Semana</label>
+      <label nz-radio-button nzValue="day">Día</label>
+    </nz-radio-group>
+  </div>
+  <app-booking-grid />
+</nz-card>

@@ -1,0 +1,54 @@
+<nz-card nzTitle="Políticas de pago">
+  <form nz-form nzLayout="vertical" [formGroup]="form">
+    <nz-form-item>
+      <nz-form-label nzFor="policy-name" nzRequired>Nombre de la política</nz-form-label>
+      <nz-form-control>
+        <input nz-input id="policy-name" formControlName="name" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="policy-percentage" nzRequired>Porcentaje de pago</nz-form-label>
+      <nz-form-control>
+        <nz-input-number
+          nzId="policy-percentage"
+          formControlName="percentage"
+          nzAddonAfter="%"
+          [nzMin]="0"
+          [nzMax]="100"
+        />
+      </nz-form-control>
+    </nz-form-item>
+    <button nz-button nzType="primary" type="submit">
+      <nz-icon nzType="plus" />
+      Crear política
+    </button>
+  </form>
+  <nz-divider />
+  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+    <thead>
+      <tr>
+        <th>Política</th>
+        <th>Porcentaje</th>
+        <th nzWidth="64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of table.data; track row.name) {
+        <tr>
+          <td>{{ row.name }}</td>
+          <td>{{ row.percentage }}%</td>
+          <td>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              [attr.aria-label]="'Eliminar ' + row.name"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </nz-table>
+</nz-card>
