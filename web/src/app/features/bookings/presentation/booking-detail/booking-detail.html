@@ -24,6 +24,21 @@
           <nz-tag>{{ statusLabel() }}</nz-tag>
         </nz-descriptions-item>
       </nz-descriptions>
+      @if (canCancel()) {
+        <button
+          nz-button
+          nzDanger
+          type="button"
+          class="cancel"
+          nz-popconfirm
+          nzPopconfirmTitle="¿Cancelar esta reserva?"
+          nzOkText="Sí, cancelar"
+          nzCancelText="No"
+          (nzOnConfirm)="cancel()"
+        >
+          Cancelar reserva
+        </button>
+      }
     }
   </ng-container>
 </nz-modal>

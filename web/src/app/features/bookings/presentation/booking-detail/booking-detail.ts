@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzDescriptionsModule } from 'ng-zorro-antd/descriptions';
+import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzModalModule } from 'ng-zorro-antd/modal';
 import { NzTagModule } from 'ng-zorro-antd/tag';
 import { fromIsoDate } from '../../../../shared/domain/iso-date';
@@ -10,7 +12,14 @@ import { courtColor, describeTimes, STATUS_LABELS } from '../booking-format';
 
 @Component({
   selector: 'app-booking-detail',
-  imports: [DatePipe, NzModalModule, NzDescriptionsModule, NzTagModule],
+  imports: [
+    DatePipe,
+    NzButtonModule,
+    NzDescriptionsModule,
+    NzModalModule,
+    NzPopconfirmModule,
+    NzTagModule,
+  ],
   templateUrl: './booking-detail.html',
   styleUrl: './booking-detail.less',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +51,15 @@ export class BookingDetail {
     const booking = this.booking();
     return booking ? STATUS_LABELS[booking.status] : '';
   });
+
+  protected readonly canCancel = computed(() => {
+    const status = this.booking()?.status;
+    return status === 'pending' || status === 'confirmed';
+  });
+
+  protected cancel(): void {
+    void this.state.cancelOpenedBooking();
+  }
 
   protected close(): void {
     this.state.closeBooking();

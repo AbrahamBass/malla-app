@@ -32,15 +32,29 @@
               [style.height.%]="part.heightPercent"
             ></div>
           }
-          @for (block of column.blocks; track block.booking.id) {
-            <app-booking-block
-              [booking]="block.booking"
-              [court]="block.court"
-              [layout]="block.layout"
-              [showCourt]="state.mode() === 'week'"
-              (opened)="open($event)"
-            />
+          @for (hour of column.slots; track hour) {
+            <button
+              type="button"
+              class="column__slot"
+              [style.top.px]="(hour - state.hourRange().startHour) * hourHeight"
+              [style.height.px]="hourHeight"
+              [attr.aria-label]="
+                'Crear reserva ' + column.title + ' ' + column.subtitle + ' ' + hour + ':00'
+              "
+              (click)="book(column, hour)"
+            ></button>
           }
+          <div class="column__bookings">
+            @for (block of column.blocks; track block.booking.id) {
+              <app-booking-block
+                [booking]="block.booking"
+                [court]="block.court"
+                [layout]="block.layout"
+                [showCourt]="state.mode() === 'week'"
+                (opened)="open($event)"
+              />
+            }
+          </div>
         </div>
       }
     </div>

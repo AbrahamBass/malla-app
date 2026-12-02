@@ -1,0 +1,57 @@
+import { RejectedChangeError } from '../../../core/http/rejected-change-error';
+import { Booking } from '../domain/booking';
+import { BookingRepository } from '../domain/booking-repository';
+import { Court } from '../domain/court';
+import { CourtHours } from '../domain/free-hours';
+import { NewBooking } from '../domain/new-booking';
+
+export class FakeBookingRepository extends BookingRepository {
+  rejection: string | null = null;
+  readonly created: NewBooking[] = [];
+  readonly cancelled: string[] = [];
+  courtHours: readonly CourtHours[] = [
+    {
+      courtId: 'court-1',
+      courtName: 'Cancha 1',
+      hours: [
+        { hour: 10, price: 80000 },
+        { hour: 11, price: 90000 },
+      ],
+    },
+  ];
+
+  constructor(
+    private readonly courts: readonly Court[] = [],
+    private readonly bookings: readonly Booking[] = [],
+  ) {
+    super();
+  }
+
+  async listCourts(): Promise<readonly Court[]> {
+    return this.courts;
+  }
+
+  async list(): Promise<readonly Booking[]> {
+    return this.bookings;
+  }
+
+  async freeHours(): Promise<readonly CourtHours[]> {
+    return this.courtHours;
+  }
+
+  async create(booking: NewBooking): Promise<void> {
+    this.ensureAccepted();
+    this.created.push(booking);
+  }
+
+  async cancel(id: string): Promise<void> {
+    this.ensureAccepted();
+    this.cancelled.push(id);
+  }
+
+  private ensureAccepted(): void {
+    if (this.rejection) {
+      throw new RejectedChangeError(this.rejection);
+    }
+  }
+}

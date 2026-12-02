@@ -39,6 +39,9 @@ services.AddScoped<EmployeeService>();
 services.AddSingleton<BusinessCalendar>();
 services.AddScoped<AvailabilityService>();
 services.AddScoped<RateService>();
+services.AddScoped<IBookingRepository, BookingRepository>();
+services.AddScoped<DayPlanner>();
+services.AddScoped<BookingService>();
 services.AddExceptionHandler<ApiExceptionHandler>();
 services.AddProblemDetails();
 services.AddRequestTimeouts(options =>

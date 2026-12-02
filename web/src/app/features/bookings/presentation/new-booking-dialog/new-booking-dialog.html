@@ -1,0 +1,87 @@
+<nz-modal
+  nzTitle="Nueva reserva"
+  nzOkText="Crear reserva"
+  nzCancelText="Cerrar"
+  [nzVisible]="slot() !== null"
+  [nzOkDisabled]="!canSave()"
+  [nzOkLoading]="state.isSaving()"
+  (nzOnOk)="save()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <p class="when">{{ date() | date: "EEEE d 'de' MMMM" }} · {{ startTime() }}</p>
+    @if (hasNoCourts()) {
+      <p role="status">No hay canchas disponibles en este horario.</p>
+    } @else {
+      <label class="field">
+        <span>Cancha</span>
+        <nz-select nzId="booking-court" [ngModel]="courtId()" (ngModelChange)="courtId.set($event)">
+          @for (court of courts(); track court.courtId) {
+            <nz-option [nzValue]="court.courtId" [nzLabel]="court.courtName" />
+          }
+        </nz-select>
+      </label>
+      <label class="field">
+        <span>Duración</span>
+        <nz-select
+          nzId="booking-duration"
+          [ngModel]="duration()"
+          (ngModelChange)="duration.set($event)"
+        >
+          @for (hours of durations(); track hours) {
+            <nz-option [nzValue]="hours" [nzLabel]="hours + ' h'" />
+          }
+        </nz-select>
+      </label>
+      <label class="field">
+        <span>Cliente</span>
+        <input
+          nz-input
+          id="booking-name"
+          maxlength="120"
+          [ngModel]="customerName()"
+          (ngModelChange)="customerName.set($event)"
+        />
+      </label>
+      <label class="field">
+        <span>Teléfono</span>
+        <input
+          nz-input
+          id="booking-phone"
+          type="tel"
+          maxlength="20"
+          [ngModel]="customerPhone()"
+          (ngModelChange)="customerPhone.set($event)"
+        />
+      </label>
+      <label class="field">
+        <span>Pago</span>
+        <nz-select nzId="booking-method" [ngModel]="method()" (ngModelChange)="method.set($event)">
+          @for (option of paymentOptions; track option.label) {
+            <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+          }
+        </nz-select>
+      </label>
+      @if (method() !== 'pending') {
+        <label class="field">
+          <span>Valor pagado</span>
+          <nz-input-number
+            nzId="booking-amount"
+            nzPrefix="$"
+            [nzMin]="1"
+            [nzStep]="1000"
+            [nzPrecision]="0"
+            [ngModel]="amount()"
+            (ngModelChange)="amount.set($event)"
+          />
+        </label>
+      }
+      <p class="total">
+        Total: <strong>{{ totalLabel() }}</strong>
+      </p>
+    }
+    @if (failure(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+  </ng-container>
+</nz-modal>

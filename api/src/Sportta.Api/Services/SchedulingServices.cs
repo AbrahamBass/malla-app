@@ -7,11 +7,10 @@ namespace Sportta.Api.Services;
 
 public class BusinessCalendar(TimeProvider clock)
 {
-    public DateOnly Today(Business business)
-    {
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(business.TimeZone);
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
-    }
+    public DateTime Now(Business business) =>
+        TimeZoneInfo.ConvertTime(clock.GetUtcNow(), TimeZoneInfo.FindSystemTimeZoneById(business.TimeZone)).DateTime;
+
+    public DateOnly Today(Business business) => DateOnly.FromDateTime(Now(business));
 }
 
 public class AvailabilityService(IAvailabilityRepository availability, BusinessCalendar calendar)

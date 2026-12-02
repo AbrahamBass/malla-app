@@ -3,7 +3,9 @@ const MESSAGES: Readonly<Record<string, string>> = {
   DUPLICATE: 'Ya existe un registro con ese nombre.',
   PAST_DATE: 'No se permiten fechas pasadas.',
   POLICY_IN_USE: 'Hay canchas que usan esta política.',
+  PAYMENT_TOO_HIGH: 'El pago supera el total de la reserva.',
   RATE_OVERLAP: 'Ya existe una tarifa en ese horario.',
+  TIME_CONFLICT: 'Ese horario ya no está disponible.',
   USERNAME_TAKEN: 'El usuario ya existe.',
 };
 

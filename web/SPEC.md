@@ -193,7 +193,7 @@ Route `/dynamic-rates`, sidebar link **Tarifas dinámicas**. One shared state (`
 
 Rules live as pure functions in `features/dynamic-rates/domain` (overlap, conflicts, add/remove, ordering); use cases and persistence come later.
 
-### 7.5 Calendar page (view only, sample data)
+### 7.5 Calendar page
 
 Route `/calendar` (home), sidebar link **Calendario**. One shared state (`BookingCalendarState`, provided by the route) feeds every card:
 
@@ -202,7 +202,7 @@ Route `/calendar` (home), sidebar link **Calendario**. One shared state (`Bookin
 - **Estados (legend):** the marker of each status (pending dashed, confirmed solid, completed with a check, cancelled struck through and faded, no-show hatched).
 - **Reservas (big calendar):** toolbar with ‹ Hoy › and the range title, plus a **Semana | Día** switch. Week mode = 7 day columns with simultaneous bookings side by side; day mode = one column per visible court. Bookings are colored by court; hours and shaded closed time follow Availability. Clicking a booking opens a detail dialog (customer, court, date, hours, total, status).
 
-Creating, editing and cancelling bookings is out of scope for now. On phones the big calendar is shown first and scrolls horizontally inside its card.
+Tapping a free hour opens **Nueva reserva** (court, duration in whole hours, customer name and phone, payment pending, cash, card terminal or transfer); a paid amount appears in the cash report as an automatic income. The detail dialog can cancel a pending or confirmed booking. Editing a booking is out of scope. On phones the big calendar is shown first and scrolls horizontally inside its card.
 
 ### 7.6 Cash report page (local interactions, sample data)
 
@@ -231,6 +231,10 @@ Each business gets a token for its agent when it signs up. Configuración has a 
 ### 7.9 Persistence
 
 Configuración, Disponibilidad and Tarifas dinámicas read and write through the API. Pages start empty and load on open. Availability exceptions and dynamic rates update on screen at once and reload from the API if it rejects the change. Creating an employee requires a password of at least 8 characters. A payment policy used by an active court cannot be deleted, and nobody can delete their own user.
+
+### 7.10 Booking rules enforced by the API
+
+Bookings are whole hours inside the weekly schedule, outside blocked ranges, from the current hour up to the maximum days ahead. The database rejects overlapping bookings on a court. A pending booking whose hold expired frees its hours. Each hour is priced with the date rate, otherwise the weekday rate, otherwise the court price; a rate applies to an hour when it covers the start of that hour.
 
 ## 8. Quality requirements
 

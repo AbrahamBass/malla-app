@@ -10,3 +10,4 @@ obj/
 logs/
 .env
 appsettings.Local.json
+.claude/

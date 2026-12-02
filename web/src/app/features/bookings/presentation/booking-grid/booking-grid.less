@@ -107,3 +107,28 @@
     );
   }
 }
+
+.column__slot {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--brand-tint);
+  }
+}
+
+.column__bookings {
+  position: absolute;
+  inset: 0 12px 0 0;
+  pointer-events: none;
+
+  app-booking-block {
+    pointer-events: auto;
+  }
+}

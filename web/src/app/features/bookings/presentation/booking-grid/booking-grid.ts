@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { IsoDate, toIsoDate, weekdayOfIso } from '../../../../shared/domain/iso-date';
 import { WEEKDAY_SHORT_LABELS } from '../../../../shared/ui/weekday-labels';
 import { BookingCalendarState } from '../../application/booking-calendar-state';
+import { NewBookingState } from '../../application/new-booking-state';
+import { bookableHours } from '../../domain/bookable-hours';
 import { Booking } from '../../domain/booking';
 import { positionOf } from '../../domain/booking-position';
 import { Court } from '../../domain/court';
@@ -24,6 +26,9 @@ interface GridColumn {
   readonly isToday: boolean;
   readonly closed: readonly ClosedPart[];
   readonly blocks: readonly GridBlock[];
+  readonly date: IsoDate;
+  readonly courtId: string | null;
+  readonly slots: readonly number[];
 }
 
 const HOUR_HEIGHT = 56;
@@ -38,6 +43,7 @@ const DAY_NUMBER_START = 8;
 })
 export class BookingGrid {
   protected readonly state = inject(BookingCalendarState);
+  private readonly newBooking = inject(NewBookingState);
 
   private readonly today = toIsoDate(new Date());
   private readonly courtsById = computed(
@@ -58,6 +64,10 @@ export class BookingGrid {
     this.state.openBooking(booking);
   }
 
+  protected book(column: GridColumn, hour: number): void {
+    void this.newBooking.open({ date: column.date, courtId: column.courtId, hour });
+  }
+
   private weekColumns(): GridColumn[] {
     return this.state.dates().map((date) => ({
       key: date,
@@ -66,6 +76,9 @@ export class BookingGrid {
       color: null,
       isToday: date === this.today,
       closed: this.closedOn(date),
+      date,
+      courtId: null,
+      slots: this.slotsOn(date),
       blocks: this.blocksOf(
         this.state.visibleBookings().filter((booking) => booking.date === date),
       ),
@@ -81,6 +94,9 @@ export class BookingGrid {
       color: courtColor(court),
       isToday: false,
       closed,
+      date: this.state.selectedDate(),
+      courtId: court.id,
+      slots: this.slotsOn(this.state.selectedDate()),
       blocks: this.blocksOf(
         this.state.visibleBookings().filter((booking) => booking.courtId === court.id),
       ),
@@ -88,9 +104,17 @@ export class BookingGrid {
   }
 
   private closedOn(date: IsoDate): ClosedPart[] {
+    return closedParts(this.scheduleOn(date), this.state.hourRange());
+  }
+
+  private slotsOn(date: IsoDate): number[] {
+    const day = { date, schedule: this.scheduleOn(date) };
+    return bookableHours(day, this.state.hourRange(), new Date());
+  }
+
+  private scheduleOn(date: IsoDate) {
     const weekday = weekdayOfIso(date);
-    const day = this.state.schedule().find((candidate) => candidate.weekday === weekday);
-    return closedParts(day, this.state.hourRange());
+    return this.state.schedule().find((candidate) => candidate.weekday === weekday);
   }
 
   private blocksOf(bookings: readonly Booking[]): GridBlock[] {

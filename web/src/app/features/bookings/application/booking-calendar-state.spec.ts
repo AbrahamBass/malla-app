@@ -5,7 +5,9 @@ import { DaySchedule } from '../../../shared/domain/day-schedule';
 import { aBooking, aCourt } from '../testing/builders';
 import { aWeek, TEST_TODAY } from '../testing/provide-bookings-testing';
 import { BookingCalendarState } from './booking-calendar-state';
-import { INITIAL_BOOKINGS, INITIAL_COURTS } from './sample-data';
+import { INITIAL_BOOKINGS, INITIAL_COURTS } from './initial-calendar';
+import { BookingRepository } from '../domain/booking-repository';
+import { FakeBookingRepository } from '../testing/fake-booking-repository';
 
 describe('BookingCalendarState', () => {
   let state: BookingCalendarState;
@@ -23,6 +25,7 @@ describe('BookingCalendarState', () => {
     TestBed.configureTestingModule({
       providers: [
         BookingCalendarState,
+        { provide: BookingRepository, useValue: new FakeBookingRepository() },
         {
           provide: INITIAL_COURTS,
           useValue: [aCourt(), aCourt({ id: 'court-2', name: 'Cancha 2', colorIndex: 2 })],

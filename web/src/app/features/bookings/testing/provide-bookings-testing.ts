@@ -4,7 +4,10 @@ import { DaySchedule } from '../../../shared/domain/day-schedule';
 import { WEEKDAYS } from '../../../shared/domain/weekday';
 import { provideUiTesting } from '../../../shared/testing/provide-ui-testing';
 import { BookingCalendarState } from '../application/booking-calendar-state';
-import { INITIAL_BOOKINGS, INITIAL_COURTS } from '../application/sample-data';
+import { INITIAL_BOOKINGS, INITIAL_COURTS } from '../application/initial-calendar';
+import { NewBookingState } from '../application/new-booking-state';
+import { BookingRepository } from '../domain/booking-repository';
+import { FakeBookingRepository } from './fake-booking-repository';
 import { Booking } from '../domain/booking';
 import { Court } from '../domain/court';
 import { aCourt } from './builders';
@@ -35,8 +38,16 @@ export function provideBookingsTesting(
   return [
     ...provideUiTesting(),
     BookingCalendarState,
+    NewBookingState,
+    {
+      provide: BookingRepository,
+      useValue: new FakeBookingRepository(courts, options.bookings ?? []),
+    },
     { provide: INITIAL_COURTS, useValue: courts },
     { provide: INITIAL_BOOKINGS, useValue: options.bookings ?? [] },
-    { provide: OpeningHours, useValue: { week: signal(options.week ?? aWeek()) } },
+    {
+      provide: OpeningHours,
+      useValue: { week: signal(options.week ?? aWeek()), load: async () => undefined },
+    },
   ];
 }

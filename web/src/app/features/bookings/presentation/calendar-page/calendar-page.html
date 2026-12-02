@@ -1,3 +1,6 @@
+@if (failure(); as message) {
+  <p role="alert">{{ message }}</p>
+}
 <div nz-row [nzGutter]="[16, 16]">
   <div nz-col [nzXs]="{ span: 24, order: 2 }" [nzLg]="{ span: 6, order: 1 }">
     <div class="side">
@@ -11,3 +14,4 @@
   </div>
 </div>
 <app-booking-detail />
+<app-new-booking-dialog />
