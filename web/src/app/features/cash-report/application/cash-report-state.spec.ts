@@ -5,7 +5,9 @@ import { MovementNotVoidableError } from '../domain/movement-not-voidable-error'
 import { aBookingIncome, aMovement } from '../testing/a-movement';
 import { TEST_TODAY } from '../testing/provide-cash-report-testing';
 import { CashReportState } from './cash-report-state';
-import { INITIAL_MOVEMENTS } from './sample-data';
+import { INITIAL_MOVEMENTS } from './initial-movements';
+import { MovementRepository } from '../domain/movement-repository';
+import { FakeMovementRepository } from '../testing/fake-movement-repository';
 
 describe('CashReportState', () => {
   let state: CashReportState;
@@ -16,7 +18,11 @@ describe('CashReportState', () => {
 
   function create(movements: readonly CashMovement[]): void {
     TestBed.configureTestingModule({
-      providers: [CashReportState, { provide: INITIAL_MOVEMENTS, useValue: movements }],
+      providers: [
+        CashReportState,
+        { provide: INITIAL_MOVEMENTS, useValue: movements },
+        { provide: MovementRepository, useValue: new FakeMovementRepository(movements) },
+      ],
     });
     state = TestBed.inject(CashReportState);
   }
@@ -29,6 +35,12 @@ describe('CashReportState', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('loads only the movements of the filtered period', async () => {
+    await state.load();
+
+    expect(state.movements().map((movement) => movement.id)).toEqual(['movement-1', 'movement-2']);
   });
 
   it('starts filtering the last 30 days up to today', () => {

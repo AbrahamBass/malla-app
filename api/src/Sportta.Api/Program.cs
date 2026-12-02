@@ -42,6 +42,8 @@ services.AddScoped<RateService>();
 services.AddScoped<IBookingRepository, BookingRepository>();
 services.AddScoped<DayPlanner>();
 services.AddScoped<BookingService>();
+services.AddScoped<ICashRepository, CashRepository>();
+services.AddScoped<CashService>();
 services.AddExceptionHandler<ApiExceptionHandler>();
 services.AddProblemDetails();
 services.AddRequestTimeouts(options =>

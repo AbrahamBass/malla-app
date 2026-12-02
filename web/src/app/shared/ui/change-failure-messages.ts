@@ -1,4 +1,5 @@
 const MESSAGES: Readonly<Record<string, string>> = {
+  ALREADY_VOIDED: 'El movimiento ya estaba anulado.',
   CANNOT_REMOVE_YOURSELF: 'No puedes eliminar tu propio usuario.',
   DUPLICATE: 'Ya existe un registro con ese nombre.',
   PAST_DATE: 'No se permiten fechas pasadas.',

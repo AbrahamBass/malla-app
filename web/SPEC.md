@@ -204,7 +204,7 @@ Route `/calendar` (home), sidebar link **Calendario**. One shared state (`Bookin
 
 Tapping a free hour opens **Nueva reserva** (court, duration in whole hours, customer name and phone, payment pending, cash, card terminal or transfer); a paid amount appears in the cash report as an automatic income. The detail dialog can cancel a pending or confirmed booking. Editing a booking is out of scope. On phones the big calendar is shown first and scrolls horizontally inside its card.
 
-### 7.6 Cash report page (local interactions, sample data)
+### 7.6 Cash report page
 
 Route `/cash-report`, sidebar link **Reporte de caja**. One shared state (`CashReportState`, provided by the route) feeds every card:
 
@@ -235,6 +235,10 @@ Configuración, Disponibilidad and Tarifas dinámicas read and write through the
 ### 7.10 Booking rules enforced by the API
 
 Bookings are whole hours inside the weekly schedule, outside blocked ranges, from the current hour up to the maximum days ahead. The database rejects overlapping bookings on a court. A pending booking whose hold expired frees its hours. Each hour is priced with the date rate, otherwise the weekday rate, otherwise the court price; a rate applies to an hour when it covers the start of that hour.
+
+### 7.11 Cash report persistence
+
+The page loads the movements of the filtered period from the API. Manual booking payments arrive as automatic incomes. Voiding keeps the movement with its reason and booking incomes cannot be voided.
 
 ## 8. Quality requirements
 
