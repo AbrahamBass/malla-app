@@ -6,7 +6,7 @@
       class="setting__input"
       nzAddonAfter="días"
       [ngModel]="maxDaysAhead()"
-      (ngModelChange)="maxDaysAhead.set($event)"
+      (ngModelChange)="setMaxDaysAhead($event)"
       [nzMin]="minDaysAhead"
       [nzMax]="maxDaysAheadLimit"
       [nzStep]="1"
@@ -64,7 +64,10 @@
     </div>
   }
   <nz-divider />
-  <button nz-button nzType="primary" type="button" [disabled]="!canSave()">
+  @if (notice(); as text) {
+    <p role="status">{{ text }}</p>
+  }
+  <button nz-button nzType="primary" type="button" [disabled]="!canSave()" (click)="save()">
     Guardar disponibilidad
   </button>
 </nz-card>

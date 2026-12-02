@@ -1,7 +1,7 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideUiTesting } from '../../../../shared/testing/provide-ui-testing';
+import { provideAvailabilityTesting } from '../../testing/provide-availability-testing';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 import { WeeklyScheduleCard } from './weekly-schedule-card';
 
@@ -33,7 +33,7 @@ describe('WeeklyScheduleCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [WeeklyScheduleCard],
-      providers: [provideUiTesting()],
+      providers: [provideAvailabilityTesting()],
     }).compileComponents();
     fixture = TestBed.createComponent(WeeklyScheduleCard);
     element = fixture.nativeElement;

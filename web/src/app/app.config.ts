@@ -1,3 +1,5 @@
+import { AvailabilityRepository } from './features/availability/domain/availability-repository';
+import { AvailabilityHttpRepository } from './features/availability/infrastructure/availability-http-repository';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { authInterceptor } from './core/session/auth-interceptor';
 import { registerLocaleData } from '@angular/common';
@@ -32,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: OpeningHours, useExisting: WeeklyScheduleState },
+    { provide: AvailabilityRepository, useClass: AvailabilityHttpRepository },
     provideNzI18n(es_ES),
     provideNzNativeDateAdapter({ locale: 'es', firstDayOfWeek: 1 }),
     provideNzIcons([

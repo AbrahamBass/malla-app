@@ -1,58 +1,81 @@
 <nz-card nzTitle="Empleados">
-  <form nz-form nzLayout="vertical" [formGroup]="form">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="create()">
     <nz-form-item>
       <nz-form-label nzFor="employee-full-name" nzRequired>Nombre completo</nz-form-label>
       <nz-form-control>
-        <input nz-input id="employee-full-name" formControlName="fullName" />
+        <input nz-input id="employee-full-name" formControlName="fullName" maxlength="120" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
       <nz-form-label nzFor="employee-username" nzRequired>Usuario</nz-form-label>
-      <nz-form-control>
-        <input nz-input id="employee-username" formControlName="username" />
+      <nz-form-control nzExtra="De 3 a 60 caracteres, sin espacios.">
+        <input nz-input id="employee-username" formControlName="username" autocomplete="off" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label nzFor="employee-password" nzRequired>Contraseña</nz-form-label>
+      <nz-form-control nzExtra="Mínimo 8 caracteres.">
+        <input
+          nz-input
+          id="employee-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+        />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
       <nz-form-label nzFor="employee-role" nzRequired>Rol</nz-form-label>
       <nz-form-control>
-        <nz-select
-          nzId="employee-role"
-          formControlName="roleName"
-          nzPlaceHolder="Selecciona un rol"
-        >
-          @for (role of roles; track role) {
-            <nz-option [nzValue]="role" [nzLabel]="role" />
+        <nz-select nzId="employee-role" formControlName="role" nzPlaceHolder="Selecciona un rol">
+          @for (role of roles; track role.value) {
+            <nz-option [nzValue]="role.value" [nzLabel]="role.label" />
           }
         </nz-select>
       </nz-form-control>
     </nz-form-item>
-    <button nz-button nzType="primary" type="submit">
+    @if (failure(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="form.invalid"
+      [nzLoading]="state.isSaving()"
+    >
       <nz-icon nzType="plus" />
       Crear empleado
     </button>
   </form>
   <nz-divider />
-  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+  <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
     <thead>
       <tr>
-        <th>Empleado</th>
+        <th>Nombre</th>
         <th>Usuario</th>
         <th>Rol</th>
         <th nzWidth="64px"></th>
       </tr>
     </thead>
     <tbody>
-      @for (row of table.data; track row.username) {
+      @for (row of table.data; track row.id) {
         <tr>
           <td>{{ row.fullName }}</td>
-          <td>&#64;{{ row.username }}</td>
+          <td>{{ row.username }}</td>
           <td>{{ row.roleName }}</td>
           <td>
             <button
               nz-button
               nzType="text"
               nzSize="small"
+              type="button"
+              nz-popconfirm
+              nzPopconfirmTitle="¿Eliminar este registro?"
+              nzOkText="Eliminar"
+              nzCancelText="Cancelar"
               [attr.aria-label]="'Eliminar ' + row.fullName"
+              (nzOnConfirm)="remove(row.id)"
             >
               <nz-icon nzType="delete" />
             </button>

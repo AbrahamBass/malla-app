@@ -1,5 +1,5 @@
 <nz-card nzTitle="Perfil">
-  <form nz-form nzLayout="vertical" [formGroup]="form">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="save()">
     <nz-form-item>
       <nz-form-label nzFor="profile-full-name" nzRequired>Nombre completo</nz-form-label>
       <nz-form-control>
@@ -18,6 +18,17 @@
         <input nz-input id="profile-username" formControlName="username" />
       </nz-form-control>
     </nz-form-item>
-    <button nz-button nzType="primary" type="submit">Guardar</button>
+    @if (message(); as text) {
+      <p role="status">{{ text }}</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="form.invalid"
+      [nzLoading]="isSaving()"
+    >
+      Guardar
+    </button>
   </form>
 </nz-card>

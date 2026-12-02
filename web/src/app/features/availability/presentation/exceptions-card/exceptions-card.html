@@ -104,4 +104,7 @@
       }
     </tbody>
   </nz-table>
+  @if (failure(); as message) {
+    <p role="alert">{{ message }}</p>
+  }
 </nz-card>

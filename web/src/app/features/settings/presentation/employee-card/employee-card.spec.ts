@@ -1,40 +1,61 @@
-import { TestBed } from '@angular/core/testing';
-import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
-import { EMPLOYEE_ROWS } from '../settings-preview';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  createSettingsFakes,
+  provideSettingsTesting,
+} from '../../testing/provide-settings-testing';
 import { EmployeeCard } from './employee-card';
 
 describe('EmployeeCard', () => {
+  let fakes: ReturnType<typeof createSettingsFakes>;
+  let fixture: ComponentFixture<EmployeeCard>;
   let element: HTMLElement;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [EmployeeCard],
-      providers: [provideNzIconsTesting()],
-    }).compileComponents();
-    const fixture = TestBed.createComponent(EmployeeCard);
+  const rows = () => Array.from(element.querySelectorAll('tbody tr'));
+  const alert = () => element.querySelector('[role="alert"]')?.textContent?.trim();
+
+  async function settle(): Promise<void> {
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  async function type(id: string, value: string): Promise<void> {
+    const input = element.querySelector<HTMLInputElement>(`#${id}, #${id} input`);
+    if (input) {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+    }
+    await settle();
+  }
+
+  async function submit(): Promise<void> {
+    element.querySelector('form')?.dispatchEvent(new Event('submit'));
+    await settle();
+  }
+
+  beforeEach(async () => {
+    sessionStorage.clear();
+    fakes = createSettingsFakes();
+    TestBed.configureTestingModule({
+      imports: [EmployeeCard],
+      providers: provideSettingsTesting(fakes),
+    });
+    fixture = TestBed.createComponent(EmployeeCard);
     element = fixture.nativeElement;
+    await settle();
   });
 
-  it('renders the employee form fields', () => {
-    const labels = Array.from(element.querySelectorAll('nz-form-label')).map((label) =>
-      label.textContent?.trim(),
-    );
-
-    expect(labels).toEqual(['Nombre completo', 'Usuario', 'Rol']);
+  it('lists the existing employees with their role', () => {
+    expect(rows()[0].textContent).toContain('Laura Gómez');
+    expect(rows()[0].textContent).toContain('Recepcionista');
   });
 
-  it('offers a create button', () => {
-    expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe(
-      'Crear empleado',
-    );
+  it('asks for a password for the new employee', () => {
+    expect(element.querySelector<HTMLInputElement>('#employee-password')?.type).toBe('password');
   });
 
-  it('lists the existing employees', () => {
-    const rows = element.querySelectorAll('tbody tr');
-
-    expect(rows.length).toBe(EMPLOYEE_ROWS.length);
-    expect(rows[0].textContent).toContain(EMPLOYEE_ROWS[0].fullName);
-    expect(rows[0].textContent).toContain(`@${EMPLOYEE_ROWS[0].username}`);
+  it('disables creating until the form is complete', () => {
+    expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
   });
 });

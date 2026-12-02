@@ -228,6 +228,10 @@ Submitting signs in against `POST /api/auth/login` and opens the calendar; failu
 
 Each business gets a token for its agent when it signs up. Configuración has a **Token del agente** card: it shows only the start of the current token and can generate a new one, shown once, which revokes the previous one.
 
+### 7.9 Persistence
+
+Configuración, Disponibilidad and Tarifas dinámicas read and write through the API. Pages start empty and load on open. Availability exceptions and dynamic rates update on screen at once and reload from the API if it rejects the change. Creating an employee requires a password of at least 8 characters. A payment policy used by an active court cannot be deleted, and nobody can delete their own user.
+
 ## 8. Quality requirements
 
 ### 8.1 Testing (mandatory)

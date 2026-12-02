@@ -1,9 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
-import { GetAgentTokenPrefix } from '../../application/get-agent-token-prefix';
-import { RegenerateAgentToken } from '../../application/regenerate-agent-token';
-import { AgentTokenRepository } from '../../domain/agent-token-repository';
-import { FakeAgentTokenRepository } from '../../testing/fake-agent-token-repository';
+import { provideSettingsTesting } from '../../testing/provide-settings-testing';
 import { SettingsPage } from './settings-page';
 
 describe('SettingsPage', () => {
@@ -12,12 +8,7 @@ describe('SettingsPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SettingsPage],
-      providers: [
-        provideNzIconsTesting(),
-        GetAgentTokenPrefix,
-        RegenerateAgentToken,
-        { provide: AgentTokenRepository, useClass: FakeAgentTokenRepository },
-      ],
+      providers: provideSettingsTesting(),
     }).compileComponents();
     const fixture = TestBed.createComponent(SettingsPage);
     fixture.detectChanges();

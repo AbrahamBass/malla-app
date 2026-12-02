@@ -1,3 +1,6 @@
+@if (failure(); as message) {
+  <p role="alert">{{ message }}</p>
+}
 <div nz-row [nzGutter]="[16, 16]">
   <div nz-col nzXs="24" nzLg="8">
     <app-new-rate-card />

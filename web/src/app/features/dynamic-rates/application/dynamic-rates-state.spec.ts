@@ -2,24 +2,42 @@ import { TestBed } from '@angular/core/testing';
 import { RateOverlapError } from '../domain/rate-overlap-error';
 import { FULL_DAY } from '../domain/rate-span';
 import { DynamicRatesState } from './dynamic-rates-state';
+import { DynamicRatesRepository } from '../domain/dynamic-rates-repository';
+import { FakeDynamicRatesRepository } from '../testing/fake-dynamic-rates-repository';
 import { INITIAL_DYNAMIC_RATES } from './initial-rates';
+import { sampleRates } from '../testing/sample-rates';
 
 describe('DynamicRatesState', () => {
   let state: DynamicRatesState;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [DynamicRatesState] });
+    TestBed.configureTestingModule({
+      providers: [
+        DynamicRatesState,
+        { provide: INITIAL_DYNAMIC_RATES, useValue: sampleRates() },
+        {
+          provide: DynamicRatesRepository,
+          useValue: new FakeDynamicRatesRepository(sampleRates()),
+        },
+      ],
+    });
     state = TestBed.inject(DynamicRatesState);
   });
 
-  it('starts with sample rates', () => {
-    expect(state.rates().length).toBeGreaterThan(0);
+  it('shows the saved rates once loaded', async () => {
+    await state.load();
+
+    expect(state.rates()).toEqual(sampleRates());
   });
 
   it('starts with the rates it is given', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-      providers: [DynamicRatesState, { provide: INITIAL_DYNAMIC_RATES, useValue: [] }],
+      providers: [
+        DynamicRatesState,
+        { provide: INITIAL_DYNAMIC_RATES, useValue: [] },
+        { provide: DynamicRatesRepository, useValue: new FakeDynamicRatesRepository() },
+      ],
     });
 
     expect(TestBed.inject(DynamicRatesState).rates()).toEqual([]);

@@ -12,7 +12,7 @@ namespace Sportta.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(AuthService auth, IConfiguration configuration) : ControllerBase
+public class AuthController(AuthService auth, EmployeeService employees, IConfiguration configuration) : ControllerBase
 {
     public const string PlatformKeyHeader = "X-Platform-Key";
 
@@ -37,6 +37,15 @@ public class AuthController(AuthService auth, IConfiguration configuration) : Co
         Guid.TryParse(User.FindFirst(AppClaims.Subject)?.Value, out var id)
             ? await auth.ProfileAsync(id, token)
             : Unauthorized();
+
+    [HttpPut("me")]
+    public async Task<ActionResult<UserResponse>> UpdateProfile(ProfileRequest request, CancellationToken token)
+    {
+        if (!Guid.TryParse(User.FindFirst(AppClaims.Subject)?.Value, out var id))
+            return Unauthorized();
+        await employees.UpdateProfileAsync(id, request, token);
+        return await auth.ProfileAsync(id, token);
+    }
 
     private bool HasPlatformKey()
     {

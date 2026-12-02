@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
@@ -13,7 +13,7 @@ import { WEEKDAY_LABELS } from '../../../../shared/ui/weekday-labels';
 import { WeeklyScheduleState } from '../../application/weekly-schedule-state';
 import { isDayScheduleValid } from '../../domain/day-schedule';
 import { isValidMaxDaysAhead, MAX_DAYS_AHEAD, MIN_DAYS_AHEAD } from '../../domain/max-days-ahead';
-import { INITIAL_MAX_DAYS_AHEAD } from '../availability-preview';
+import { describeFailure } from '../../../../shared/ui/change-failure-messages';
 
 @Component({
   selector: 'app-weekly-schedule-card',
@@ -40,10 +40,25 @@ export class WeeklyScheduleCard {
   protected readonly isDayValid = isDayScheduleValid;
 
   protected readonly week = this.schedule.week;
-  protected readonly maxDaysAhead = signal<number | null>(INITIAL_MAX_DAYS_AHEAD);
+  protected readonly maxDaysAhead = this.schedule.maxDaysAhead;
+  protected readonly notice = computed(() => {
+    const outcome = this.schedule.outcome();
+    if (!outcome) {
+      return null;
+    }
+    return outcome.kind === 'saved' ? 'Cambios guardados.' : describeFailure(outcome.code);
+  });
   protected readonly canSave = computed(
     () => this.week().every(isDayScheduleValid) && isValidMaxDaysAhead(this.maxDaysAhead()),
   );
+
+  protected setMaxDaysAhead(maxDaysAhead: number | null): void {
+    this.schedule.setMaxDaysAhead(maxDaysAhead);
+  }
+
+  protected save(): void {
+    void this.schedule.save();
+  }
 
   protected setActive(weekday: Weekday, isActive: boolean): void {
     this.schedule.setActive(weekday, isActive);

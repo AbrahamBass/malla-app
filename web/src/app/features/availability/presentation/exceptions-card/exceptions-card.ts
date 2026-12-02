@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCalendarModule } from 'ng-zorro-antd/calendar';
@@ -9,7 +9,8 @@ import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTagModule } from 'ng-zorro-antd/tag';
-import { addExceptions } from '../../domain/add-exceptions';
+import { describeFailure } from '../../../../shared/ui/change-failure-messages';
+import { ExceptionsState } from '../../application/exceptions-state';
 import { AvailabilityException, ExceptionRule } from '../../domain/availability-exception';
 import {
   fromIsoDate,
@@ -18,9 +19,7 @@ import {
   toggleDate,
   toIsoDate,
 } from '../../../../shared/domain/iso-date';
-import { removeException } from '../../domain/remove-exception';
 import { isValidRange, TimeOfDay } from '../../../../shared/domain/time-of-day';
-import { createInitialExceptions } from '../availability-preview';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 
 const DEFAULT_FROM: TimeOfDay = '14:00';
@@ -49,8 +48,12 @@ export class ExceptionsCard {
   protected readonly toDate = fromIsoDate;
 
   protected readonly selectedDates = signal<readonly IsoDate[]>([]);
-  protected readonly exceptions =
-    signal<readonly AvailabilityException[]>(createInitialExceptions());
+  private readonly state = inject(ExceptionsState);
+  protected readonly exceptions = this.state.exceptions;
+  protected readonly failure = computed(() => {
+    const code = this.state.failure();
+    return code ? describeFailure(code) : null;
+  });
   protected readonly isFullDay = signal(true);
   protected readonly from = signal<TimeOfDay>(DEFAULT_FROM);
   protected readonly to = signal<TimeOfDay>(DEFAULT_TO);
@@ -92,12 +95,12 @@ export class ExceptionsCard {
     const rule: ExceptionRule = this.isFullDay()
       ? { kind: 'full_day' }
       : { kind: 'time_range', from: this.from(), to: this.to() };
-    this.exceptions.update((list) => addExceptions(list, this.selectedDates(), rule));
+    void this.state.add(this.selectedDates(), rule);
     this.resetForm();
   }
 
   protected remove(exception: AvailabilityException): void {
-    this.exceptions.update((list) => removeException(list, exception));
+    void this.state.remove(exception);
   }
 
   protected describe(exception: AvailabilityException): string {

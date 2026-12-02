@@ -1,9 +1,9 @@
 <nz-card nzTitle="Políticas de pago">
-  <form nz-form nzLayout="vertical" [formGroup]="form">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="create()">
     <nz-form-item>
       <nz-form-label nzFor="policy-name" nzRequired>Nombre de la política</nz-form-label>
       <nz-form-control>
-        <input nz-input id="policy-name" formControlName="name" />
+        <input nz-input id="policy-name" formControlName="name" maxlength="80" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
@@ -12,19 +12,28 @@
         <nz-input-number
           nzId="policy-percentage"
           formControlName="percentage"
-          nzAddonAfter="%"
-          [nzMin]="0"
+          nzSuffix="%"
+          [nzMin]="1"
           [nzMax]="100"
         />
       </nz-form-control>
     </nz-form-item>
-    <button nz-button nzType="primary" type="submit">
+    @if (failure(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="form.invalid"
+      [nzLoading]="state.isSaving()"
+    >
       <nz-icon nzType="plus" />
       Crear política
     </button>
   </form>
   <nz-divider />
-  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+  <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
     <thead>
       <tr>
         <th>Política</th>
@@ -33,16 +42,22 @@
       </tr>
     </thead>
     <tbody>
-      @for (row of table.data; track row.name) {
+      @for (row of table.data; track row.id) {
         <tr>
           <td>{{ row.name }}</td>
-          <td>{{ row.percentage }}%</td>
+          <td>{{ row.percentage }} %</td>
           <td>
             <button
               nz-button
               nzType="text"
               nzSize="small"
+              type="button"
+              nz-popconfirm
+              nzPopconfirmTitle="¿Eliminar este registro?"
+              nzOkText="Eliminar"
+              nzCancelText="Cancelar"
               [attr.aria-label]="'Eliminar ' + row.name"
+              (nzOnConfirm)="remove(row.id)"
             >
               <nz-icon nzType="delete" />
             </button>

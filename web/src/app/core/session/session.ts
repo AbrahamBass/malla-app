@@ -1,5 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { UserSession } from './user-session';
+import { SessionUser, UserSession } from './user-session';
 
 export const SESSION_KEY = 'sportta.session';
 
@@ -13,6 +13,13 @@ export class Session {
   start(session: UserSession): void {
     this.current.set(session);
     persist(() => sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)));
+  }
+
+  updateUser(user: SessionUser): void {
+    const session = this.current();
+    if (session) {
+      this.start({ ...session, user });
+    }
   }
 
   end(): void {

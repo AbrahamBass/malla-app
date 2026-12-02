@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using Sportta.Api.Repositories;
 
 namespace Sportta.Api.Infrastructure
 {
@@ -62,6 +63,15 @@ namespace Sportta.Api.Infrastructure.Auth
                     }));
             });
 
+        private static async Task RejectRemovedEmployees(TokenValidatedContext context)
+        {
+            if (!Guid.TryParse(context.Principal?.FindFirst(AppClaims.Subject)?.Value, out var id))
+                return;
+            var employees = context.HttpContext.RequestServices.GetRequiredService<IEmployeeRepository>();
+            if (await employees.IsDeactivatedAsync(id, context.HttpContext.RequestAborted))
+                context.Fail("The employee no longer has access.");
+        }
+
         private static void Configure(JwtBearerOptions options, IConfiguration configuration)
         {
             options.MapInboundClaims = false;
@@ -73,6 +83,7 @@ namespace Sportta.Api.Infrastructure.Auth
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = SigningKey(configuration)
             };
+            options.Events = new JwtBearerEvents { OnTokenValidated = RejectRemovedEmployees };
         }
     }
 }

@@ -1,7 +1,7 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideUiTesting } from '../../../../shared/testing/provide-ui-testing';
+import { provideAvailabilityTesting } from '../../testing/provide-availability-testing';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 import { ExceptionsCard } from './exceptions-card';
 
@@ -55,7 +55,7 @@ describe('ExceptionsCard', () => {
     vi.setSystemTime(new Date(2026, 9, 15, 10, 0));
     await TestBed.configureTestingModule({
       imports: [ExceptionsCard],
-      providers: [provideUiTesting()],
+      providers: [provideAvailabilityTesting()],
     }).compileComponents();
     fixture = TestBed.createComponent(ExceptionsCard);
     element = fixture.nativeElement;

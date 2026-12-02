@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { provideUiTesting } from '../../../../shared/testing/provide-ui-testing';
+import { provideAvailabilityTesting } from '../../testing/provide-availability-testing';
 import { AvailabilityPage } from './availability-page';
 
 describe('AvailabilityPage', () => {
   it('renders the weekly schedule and the exceptions cards', async () => {
     await TestBed.configureTestingModule({
       imports: [AvailabilityPage],
-      providers: [provideUiTesting()],
+      providers: [provideAvailabilityTesting()],
     }).compileComponents();
     const fixture = TestBed.createComponent(AvailabilityPage);
     fixture.detectChanges();

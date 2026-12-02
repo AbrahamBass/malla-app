@@ -1,9 +1,9 @@
 <nz-card nzTitle="Canchas">
-  <form nz-form nzLayout="vertical" [formGroup]="form">
+  <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="create()">
     <nz-form-item>
       <nz-form-label nzFor="court-name" nzRequired>Nombre de la cancha</nz-form-label>
       <nz-form-control>
-        <input nz-input id="court-name" formControlName="name" />
+        <input nz-input id="court-name" formControlName="name" maxlength="80" />
       </nz-form-control>
     </nz-form-item>
     <nz-form-item>
@@ -11,10 +11,11 @@
       <nz-form-control>
         <nz-input-number
           nzId="court-hourly-price"
-          formControlName="hourlyPrice"
+          formControlName="pricePerHour"
           nzPrefix="$"
-          [nzMin]="0"
+          [nzMin]="1"
           [nzStep]="1000"
+          [nzPrecision]="0"
         />
       </nz-form-control>
     </nz-form-item>
@@ -37,23 +38,32 @@
       <nz-form-control>
         <nz-select
           nzId="court-policy"
-          formControlName="policyName"
+          formControlName="paymentPolicyId"
           nzPlaceHolder="Sin política"
           nzAllowClear
         >
-          @for (policy of policies; track policy.name) {
-            <nz-option [nzValue]="policy.name" [nzLabel]="policy.name" />
+          @for (policy of policies(); track policy.id) {
+            <nz-option [nzValue]="policy.id" [nzLabel]="policy.name" />
           }
         </nz-select>
       </nz-form-control>
     </nz-form-item>
-    <button nz-button nzType="primary" type="submit">
+    @if (failure(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    <button
+      nz-button
+      nzType="primary"
+      type="submit"
+      [disabled]="form.invalid"
+      [nzLoading]="state.isSaving()"
+    >
       <nz-icon nzType="plus" />
       Crear cancha
     </button>
   </form>
   <nz-divider />
-  <nz-table #table [nzData]="rows" nzSize="small" [nzShowPagination]="false">
+  <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
     <thead>
       <tr>
         <th>Cancha</th>
@@ -64,18 +74,24 @@
       </tr>
     </thead>
     <tbody>
-      @for (row of table.data; track row.name) {
+      @for (row of table.data; track row.id) {
         <tr>
           <td>{{ row.name }}</td>
           <td>{{ row.category }}</td>
-          <td>$ {{ row.hourlyPrice | number }}</td>
+          <td>$ {{ row.pricePerHour | number }}</td>
           <td>{{ row.policyName }}</td>
           <td>
             <button
               nz-button
               nzType="text"
               nzSize="small"
+              type="button"
+              nz-popconfirm
+              nzPopconfirmTitle="¿Eliminar este registro?"
+              nzOkText="Eliminar"
+              nzCancelText="Cancelar"
               [attr.aria-label]="'Eliminar ' + row.name"
+              (nzOnConfirm)="remove(row.id)"
             >
               <nz-icon nzType="delete" />
             </button>
