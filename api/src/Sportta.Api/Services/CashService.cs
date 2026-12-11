@@ -22,8 +22,8 @@ public class CashService(
         ]
     };
 
-    public Task<List<CashMovementResponse>> ListAsync(DateOnly? from, DateOnly? to, CancellationToken token) =>
-        cash.ListAsync(from, to, token);
+    public Task<CashPageResponse> PageAsync(CashQuery query, CancellationToken token) =>
+        cash.PageAsync(query, token);
 
     public async Task<CashMovementResponse> RegisterAsync(CashMovementRequest request, CancellationToken token)
     {

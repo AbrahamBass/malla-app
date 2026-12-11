@@ -10,8 +10,8 @@ namespace Sportta.Api.Controllers;
 public class CashMovementsController(CashService cash) : ControllerBase
 {
     [HttpGet]
-    public Task<List<CashMovementResponse>> List([FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken token) =>
-        cash.ListAsync(from, to, token);
+    public Task<CashPageResponse> List([FromQuery] CashQuery query, CancellationToken token) =>
+        cash.PageAsync(query, token);
 
     [HttpPost]
     [Idempotent]

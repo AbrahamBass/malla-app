@@ -1,12 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { RejectedChangeError } from '../../../core/http/rejected-change-error';
 import { isoDateInDays, toIsoDate } from '../../../shared/domain/iso-date';
-import { summarize } from '../domain/cash-summary';
 import { CashMovement } from '../domain/cash-movement';
 import { nextMovementId } from '../domain/movement-id';
 import { MovementRepository } from '../domain/movement-repository';
-import { compareMovements } from '../domain/movement-order';
-import { EMPTY_FILTER, filterMovements, MovementFilter } from '../domain/movement-filter';
+import { EMPTY_FILTER, MovementFilter } from '../domain/movement-filter';
+import { MovementPage, pageOf } from '../domain/movement-page';
 import { NewMovementRequest, registerMovement } from '../domain/register-movement';
 import { voidMovement } from '../domain/void-movement';
 import { INITIAL_MOVEMENTS } from './initial-movements';
@@ -25,6 +24,8 @@ function defaultFilter(): MovementFilter {
 export class CashReportState {
   private readonly repository = inject(MovementRepository);
   private readonly failureCode = signal<string | null>(null);
+  private readonly pageState = signal(1);
+  private readonly savedPage = signal<MovementPage | null>(null);
   private isLoaded = false;
   private readonly movementsState = signal<readonly CashMovement[]>(inject(INITIAL_MOVEMENTS));
   private readonly filterState = signal<MovementFilter>(defaultFilter());
@@ -35,18 +36,25 @@ export class CashReportState {
   readonly failure = this.failureCode.asReadonly();
   readonly voiding = this.voidingState.asReadonly();
 
-  readonly filtered = computed(() =>
-    filterMovements(this.movements(), this.filter()).sort(compareMovements),
+  readonly page = this.pageState.asReadonly();
+
+  private readonly query = computed(() => ({ filter: this.filter(), page: this.page() }));
+  private readonly view = computed(
+    () => this.savedPage() ?? pageOf(this.movements(), this.query()),
   );
-  readonly summary = computed(() => summarize(this.filtered()));
+
+  readonly filtered = computed(() => this.view().movements);
+  readonly total = computed(() => this.view().total);
+  readonly summary = computed(() => this.view().summary);
 
   async load(): Promise<void> {
     this.isLoaded = true;
-    const { from, to } = this.filter();
+    const query = this.query();
     try {
-      const movements = await this.repository.list({ from, to });
-      if (from === this.filter().from && to === this.filter().to) {
-        this.movementsState.set(movements);
+      const page = await this.repository.list(query);
+      if (query === this.query()) {
+        this.movementsState.set(page.movements);
+        this.savedPage.set(page);
       }
     } catch (error) {
       this.fail(error);
@@ -72,14 +80,15 @@ export class CashReportState {
   }
 
   updateFilter(changes: Partial<MovementFilter>): void {
-    this.filterState.update((filter) => ({ ...filter, ...changes }));
-    if ('from' in changes || 'to' in changes) {
-      this.reloadIfLoaded();
-    }
+    this.showFirstPage({ ...this.filter(), ...changes });
   }
 
   clearFilter(): void {
-    this.filterState.set(EMPTY_FILTER);
+    this.showFirstPage(EMPTY_FILTER);
+  }
+
+  goToPage(page: number): void {
+    this.pageState.set(page);
     this.reloadIfLoaded();
   }
 
@@ -89,6 +98,12 @@ export class CashReportState {
 
   cancelVoiding(): void {
     this.voidingState.set(null);
+  }
+
+  private showFirstPage(filter: MovementFilter): void {
+    this.filterState.set(filter);
+    this.pageState.set(1);
+    this.reloadIfLoaded();
   }
 
   private reloadIfLoaded(): void {

@@ -40,7 +40,15 @@ describe('CashReportState', () => {
   it('loads only the movements of the filtered period', async () => {
     await state.load();
 
-    expect(state.movements().map((movement) => movement.id)).toEqual(['movement-1', 'movement-2']);
+    expect(state.movements().map((movement) => movement.id)).toEqual(['movement-2', 'movement-1']);
+  });
+
+  it('returns to the first page when the filter changes', () => {
+    state.goToPage(2);
+
+    state.updateFilter({ type: 'income' });
+
+    expect(state.page()).toBe(1);
   });
 
   it('starts filtering the last 30 days up to today', () => {

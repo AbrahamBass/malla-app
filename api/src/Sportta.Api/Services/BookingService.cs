@@ -45,6 +45,8 @@ public class DayPlanner(
 public class BookingService(
     IBookingRepository bookings,
     DayPlanner planner,
+    IAvailabilityRepository availability,
+    BusinessCalendar calendar,
     TimeProvider clock,
     ILogger<BookingService> logger)
 {
@@ -105,10 +107,19 @@ public class BookingService(
             ?? throw DomainException.NotFound("BOOKING_NOT_FOUND", "La reserva no existe.");
         if (!Transitions.GetValueOrDefault(booking.Status, []).Contains(status))
             throw DomainException.Conflict("INVALID_STATUS", "La reserva no permite ese cambio de estado.");
+        if (status is BookingStatus.Completed or BookingStatus.NoShow)
+            await EnsureStartedAsync(booking, token);
         booking.Status = status;
         booking.HoldExpiresAt = null;
         await bookings.SaveAsync(token);
         logger.LogInformation("Booking {BookingId} changed to {Status}", booking.Id, status);
+    }
+
+    private async Task EnsureStartedAsync(Booking booking, CancellationToken token)
+    {
+        var now = calendar.Now(await availability.BusinessAsync(token));
+        if (now < booking.Date.ToDateTime(TimeOnly.MinValue).AddHours(booking.StartHour))
+            throw DomainException.Conflict("BOOKING_NOT_STARTED", "La reserva todavía no ha empezado.");
     }
 
     private static int QuoteOrReject(Court court, DayPlan plan, BookingRequest request)

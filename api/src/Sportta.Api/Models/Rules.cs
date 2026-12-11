@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace Sportta.Api.Models;
 
 public readonly record struct DaySpan(TimeOnly? From, TimeOnly? To)
@@ -13,6 +16,14 @@ public readonly record struct DaySpan(TimeOnly? From, TimeOnly? To)
     public bool Overlaps(DaySpan other) => Start < other.End && other.Start < End;
 
     private static int Minutes(TimeOnly time) => time.Hour * 60 + time.Minute;
+}
+
+public static class TextNormalizer
+{
+    public static string Normalize(string text) =>
+        string.Concat(text.Trim().Normalize(NormalizationForm.FormD)
+                .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark))
+            .ToLowerInvariant();
 }
 
 public static class Weeks

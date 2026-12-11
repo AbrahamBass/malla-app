@@ -36,6 +36,12 @@ describe('BookingHttpRepository', () => {
     expect((await bookings)[0]).toMatchObject({ from: '09:00', to: '11:00', status: 'no_show' });
   });
 
+  it('records a customer who did not come', () => {
+    repository.changeStatus('1', 'no_show');
+
+    expect(server.expectOne('/api/bookings/1/status').request.body).toEqual({ status: 'noShow' });
+  });
+
   it('creates a booking with an idempotency key', () => {
     repository.create({
       courtId: 'c',

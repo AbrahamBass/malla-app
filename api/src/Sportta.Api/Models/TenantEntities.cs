@@ -105,7 +105,19 @@ public class PaymentGatewayConfig : TenantEntity
 public class CashMovement : TenantEntity
 {
     public DateOnly Date { get; set; }
-    public required string Concept { get; set; }
+    private string _concept = "";
+
+    public required string Concept
+    {
+        get => _concept;
+        set
+        {
+            _concept = value;
+            SearchText = TextNormalizer.Normalize(value);
+        }
+    }
+
+    public string SearchText { get; private set; } = "";
     public MovementType Type { get; set; }
     public MovementCategory Category { get; set; }
     public PaymentMethod Method { get; set; }

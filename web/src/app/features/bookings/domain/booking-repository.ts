@@ -1,5 +1,6 @@
 import { IsoDate } from '../../../shared/domain/iso-date';
 import { Booking } from './booking';
+import { StatusChange } from './booking-actions';
 import { BookingWindow } from './booking-window';
 import { Court } from './court';
 import { CourtHours } from './free-hours';
@@ -10,5 +11,5 @@ export abstract class BookingRepository {
   abstract list(window: BookingWindow): Promise<readonly Booking[]>;
   abstract freeHours(date: IsoDate): Promise<readonly CourtHours[]>;
   abstract create(booking: NewBooking): Promise<void>;
-  abstract cancel(id: string): Promise<void>;
+  abstract changeStatus(id: string, status: StatusChange): Promise<void>;
 }

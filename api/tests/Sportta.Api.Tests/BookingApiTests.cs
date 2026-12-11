@@ -2,9 +2,13 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Sportta.Api.Contracts;
 using Sportta.Api.Controllers;
+using Sportta.Api.Data;
 using Sportta.Api.Infrastructure.Idempotency;
+using Sportta.Api.Infrastructure.Tenancy;
 
 namespace Sportta.Api.Tests;
 
@@ -69,6 +73,39 @@ public class BookingApiTests : IClassFixture<ApiFactory>
         var (client, _) = await BusinessWithCourt();
 
         Assert.Empty(await FreeHours(client, daysAhead));
+    }
+
+    [Theory]
+    [InlineData("completed")]
+    [InlineData("noShow")]
+    public async Task Refuses_to_record_attendance_before_the_booking_starts(string status)
+    {
+        var (client, court) = await BusinessWithCourt();
+        var booking = await (await Book(client, court, 10, 11)).Content.ReadFromJsonAsync<JsonElement>();
+
+        var response = await client.PostAsJsonAsync($"/api/bookings/{booking.GetProperty("id").GetString()}/status", new { status });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Completes_a_confirmed_booking_that_already_started()
+    {
+        var (client, court) = await BusinessWithCourt();
+        var created = await (await Book(client, court, 10, 11)).Content.ReadFromJsonAsync<JsonElement>();
+        var id = created.GetProperty("id").GetGuid();
+        using (var scope = _api.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var booking = await db.Bookings.IgnoreQueryFilters().SingleAsync(b => b.Id == id);
+            scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(booking.BusinessId);
+            booking.Date = new DateOnly(2020, 1, 1);
+            await db.SaveChangesAsync();
+        }
+
+        var response = await client.PostAsJsonAsync($"/api/bookings/{id}/status", new { status = "completed" });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
     }
 
     private static string Day(int daysAhead) => DateTime.UtcNow.AddHours(-5).AddDays(daysAhead).ToString("yyyy-MM-dd");

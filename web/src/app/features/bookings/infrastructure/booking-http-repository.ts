@@ -5,13 +5,14 @@ import { IDEMPOTENCY_HEADER, IdempotencyKeys } from '../../../core/http/idempote
 import { rejectingChanges } from '../../../core/http/to-rejected-change';
 import { IsoDate } from '../../../shared/domain/iso-date';
 import { Booking } from '../domain/booking';
+import { StatusChange } from '../domain/booking-actions';
 import { BookingRepository } from '../domain/booking-repository';
 import { BookingWindow } from '../domain/booking-window';
 import { Court } from '../domain/court';
 import { CourtHours } from '../domain/free-hours';
 import { NewBooking } from '../domain/new-booking';
 import { BookingDto, CourtDto } from './booking-dto';
-import { toBooking, toCourt, toNewBookingDto } from './booking-mapper';
+import { toBooking, toCourt, toNewBookingDto, toStatusDto } from './booking-mapper';
 
 const URL = '/api/bookings';
 
@@ -40,8 +41,8 @@ export class BookingHttpRepository extends BookingRepository {
     this.keys.settle(body);
   }
 
-  async cancel(id: string): Promise<void> {
-    await this.send(this.http.post(`${URL}/${id}/status`, { status: 'cancelled' }));
+  async changeStatus(id: string, status: StatusChange): Promise<void> {
+    await this.send(this.http.post(`${URL}/${id}/status`, { status: toStatusDto(status) }));
   }
 
   private send<T>(response: Observable<T>): Promise<T> {

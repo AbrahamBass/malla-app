@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { EMPTY_FILTER } from '../domain/movement-filter';
 import { MovementHttpRepository } from './movement-http-repository';
 
 describe('MovementHttpRepository', () => {
@@ -16,27 +17,58 @@ describe('MovementHttpRepository', () => {
   });
 
   it('maps a movement with a reason to a voided one', async () => {
-    const movements = repository.list({ from: null, to: null });
+    const page = repository.list({ filter: EMPTY_FILTER, page: 1 });
 
-    server.expectOne('/api/cash-movements').flush([
-      {
-        id: '1',
-        date: '2026-10-08',
-        concept: 'Hielo',
-        type: 'expense',
-        category: 'otherExpense',
-        method: 'cardTerminal',
-        amount: 100,
-        source: 'manual',
-        voidReason: 'Duplicado',
-      },
-    ]);
+    server
+      .expectOne((request) => request.url === '/api/cash-movements')
+      .flush({
+        items: [
+          {
+            id: '1',
+            date: '2026-10-08',
+            concept: 'Hielo',
+            type: 'expense',
+            category: 'otherExpense',
+            method: 'cardTerminal',
+            amount: 100,
+            source: 'manual',
+            voidReason: 'Duplicado',
+          },
+        ],
+        total: 1,
+        totals: [],
+      });
 
-    expect((await movements)[0]).toMatchObject({
+    expect((await page).movements[0]).toMatchObject({
       status: 'voided',
       category: 'other_expense',
       method: 'card_terminal',
     });
+  });
+
+  it('asks for one page of the filtered movements', () => {
+    repository.list({ filter: { ...EMPTY_FILTER, category: 'other_income' }, page: 3 });
+
+    const { request } = server.expectOne((candidate) => candidate.url === '/api/cash-movements');
+
+    expect(request.params.toString()).toBe('category=otherIncome&page=3&pageSize=8');
+  });
+
+  it('adds QR income to the transfers of the summary', async () => {
+    const page = repository.list({ filter: EMPTY_FILTER, page: 1 });
+
+    server
+      .expectOne((request) => request.url === '/api/cash-movements')
+      .flush({
+        items: [],
+        total: 2,
+        totals: [
+          { type: 'income', method: 'qr', total: 300 },
+          { type: 'income', method: 'transfer', total: 200 },
+        ],
+      });
+
+    expect((await page).summary.byMethod.transfer).toBe(500);
   });
 
   it('registers a movement with the API names and an idempotency key', () => {

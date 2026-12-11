@@ -58,6 +58,10 @@
     nzSize="small"
     [nzData]="state.filtered()"
     [nzPageSize]="pageSize"
+    [nzFrontPagination]="false"
+    [nzTotal]="state.total()"
+    [nzPageIndex]="state.page()"
+    (nzPageIndexChange)="state.goToPage($event)"
     nzNoResult="No hay movimientos para los filtros seleccionados"
   >
     <thead>

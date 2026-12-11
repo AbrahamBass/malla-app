@@ -128,6 +128,7 @@ public class CashMovementConfiguration : IEntityTypeConfiguration<CashMovement>
     public void Configure(EntityTypeBuilder<CashMovement> builder)
     {
         builder.Property(m => m.Concept).HasMaxLength(80);
+        builder.Property(m => m.SearchText).HasMaxLength(80);
         builder.Property(m => m.VoidReason).HasMaxLength(200);
         builder.HasOne(m => m.BookingPayment).WithMany()
             .HasForeignKey(m => new { m.BusinessId, m.BookingPaymentId })

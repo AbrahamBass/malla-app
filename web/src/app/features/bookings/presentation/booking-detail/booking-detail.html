@@ -24,20 +24,23 @@
           <nz-tag>{{ statusLabel() }}</nz-tag>
         </nz-descriptions-item>
       </nz-descriptions>
-      @if (canCancel()) {
-        <button
-          nz-button
-          nzDanger
-          type="button"
-          class="cancel"
-          nz-popconfirm
-          nzPopconfirmTitle="¿Cancelar esta reserva?"
-          nzOkText="Sí, cancelar"
-          nzCancelText="No"
-          (nzOnConfirm)="cancel()"
-        >
-          Cancelar reserva
-        </button>
+      @if (actions().length > 0) {
+        <div class="actions">
+          @for (action of actions(); track action.status) {
+            <button
+              nz-button
+              type="button"
+              [nzDanger]="action.isDanger"
+              nz-popconfirm
+              [nzPopconfirmTitle]="action.question"
+              nzOkText="Sí"
+              nzCancelText="No"
+              (nzOnConfirm)="change(action.status)"
+            >
+              {{ action.label }}
+            </button>
+          }
+        </div>
       }
     }
   </ng-container>

@@ -356,6 +356,12 @@ namespace Sportta.Api.Data.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("method");
 
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("search_text");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(20)

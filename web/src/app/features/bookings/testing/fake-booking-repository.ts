@@ -1,5 +1,6 @@
 import { RejectedChangeError } from '../../../core/http/rejected-change-error';
 import { Booking } from '../domain/booking';
+import { StatusChange } from '../domain/booking-actions';
 import { BookingRepository } from '../domain/booking-repository';
 import { Court } from '../domain/court';
 import { CourtHours } from '../domain/free-hours';
@@ -8,7 +9,7 @@ import { NewBooking } from '../domain/new-booking';
 export class FakeBookingRepository extends BookingRepository {
   rejection: string | null = null;
   readonly created: NewBooking[] = [];
-  readonly cancelled: string[] = [];
+  readonly changes: { readonly id: string; readonly status: StatusChange }[] = [];
   courtHours: readonly CourtHours[] = [
     {
       courtId: 'court-1',
@@ -44,9 +45,9 @@ export class FakeBookingRepository extends BookingRepository {
     this.created.push(booking);
   }
 
-  async cancel(id: string): Promise<void> {
+  async changeStatus(id: string, status: StatusChange): Promise<void> {
     this.ensureAccepted();
-    this.cancelled.push(id);
+    this.changes.push({ id, status });
   }
 
   private ensureAccepted(): void {

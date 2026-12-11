@@ -1,8 +1,9 @@
 import { toTimeOfDay } from '../../../shared/domain/time-of-day';
 import { Booking } from '../domain/booking';
+import { StatusChange } from '../domain/booking-actions';
 import { Court } from '../domain/court';
 import { ManualPaymentMethod, NewBooking } from '../domain/new-booking';
-import { BookingDto, CourtDto } from './booking-dto';
+import { BookingDto, BookingStatusDto, CourtDto } from './booking-dto';
 
 const PAYMENT_METHODS: Record<ManualPaymentMethod, string> = {
   cash: 'cash',
@@ -32,4 +33,8 @@ export function toNewBookingDto({ payment, ...booking }: NewBooking) {
     ...booking,
     payment: payment && { ...payment, method: PAYMENT_METHODS[payment.method] },
   };
+}
+
+export function toStatusDto(status: StatusChange): BookingStatusDto {
+  return status === 'no_show' ? 'noShow' : status;
 }

@@ -12,12 +12,12 @@ import { fromIsoDate, isoDateInDays, toIsoDate } from '../../../../shared/domain
 import { CashReportState } from '../../application/cash-report-state';
 import { CashMovement } from '../../domain/cash-movement';
 import { MOVEMENT_CATEGORIES } from '../../domain/movement-category';
+import { PAGE_SIZE } from '../../domain/movement-page';
 import { MOVEMENT_TYPES } from '../../domain/movement-type';
 import { PAYMENT_METHODS } from '../../domain/payment-method';
 import { CATEGORY_LABELS, METHOD_LABELS, SOURCE_LABELS, TYPE_LABELS } from '../cash-labels';
 import { formatMovementAmount } from '../movement-format';
 
-const PAGE_SIZE = 8;
 const WEEK_DAYS = 6;
 
 @Component({

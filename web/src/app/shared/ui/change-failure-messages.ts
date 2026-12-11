@@ -1,4 +1,5 @@
 const MESSAGES: Readonly<Record<string, string>> = {
+  BOOKING_NOT_STARTED: 'La reserva todavía no ha empezado.',
   ALREADY_VOIDED: 'El movimiento ya estaba anulado.',
   CANNOT_REMOVE_YOURSELF: 'No puedes eliminar tu propio usuario.',
   DUPLICATE: 'Ya existe un registro con ese nombre.',

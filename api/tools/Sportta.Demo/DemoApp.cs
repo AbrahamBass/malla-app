@@ -1,0 +1,69 @@
+using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Sportta.Api.Contracts;
+using Sportta.Api.Controllers;
+using Sportta.Api.Data;
+using Sportta.Api.Infrastructure.Tenancy;
+
+namespace Sportta.Demo;
+
+public class DemoHost : WebApplicationFactory<global::Program>
+{
+    public string PlatformKey { get; } = Secret();
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Demo");
+        builder.UseSetting("Jwt:Key", Secret());
+        builder.UseSetting("Platform:SignupKey", PlatformKey);
+        builder.UseSetting("Secrets:EncryptionKey", Secret());
+        builder.UseSetting("Jobs:Enabled", "false");
+        builder.UseSetting("Logs:Directory", Path.Combine(Path.GetTempPath(), "sportta-demo-logs"));
+        builder.ConfigureServices(services =>
+        {
+            services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
+            services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
+            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("demo"));
+        });
+    }
+
+    private static string Secret() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+}
+
+public static class DemoApp
+{
+    private const int Port = 8080;
+
+    public static async Task Main()
+    {
+        Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_SPORTTA_API", AppContext.BaseDirectory);
+        await using var host = new DemoHost();
+        host.UseKestrel(Port);
+        host.StartServer();
+        await SeedAsync(host);
+        Console.WriteLine($"Demo API ready on http://localhost:{Port}. Data lives in memory and is lost on stop.");
+        await Task.Delay(Timeout.Infinite);
+    }
+
+    private static async Task SeedAsync(DemoHost host)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "demo-user.json");
+        var user = JsonSerializer.Deserialize<SignupRequest>(await File.ReadAllTextAsync(path))!;
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, host.PlatformKey);
+        var response = await client.PostAsJsonAsync("/api/auth/signup", user);
+        response.EnsureSuccessStatusCode();
+        var business = (await response.Content.ReadFromJsonAsync<SignupResponse>())!;
+
+        using var scope = host.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(business.BusinessId);
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        DemoData.Fill(db);
+        await db.SaveChangesAsync();
+    }
+}

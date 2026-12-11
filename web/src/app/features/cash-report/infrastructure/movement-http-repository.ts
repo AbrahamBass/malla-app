@@ -1,13 +1,13 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { IDEMPOTENCY_HEADER, IdempotencyKeys } from '../../../core/http/idempotency-keys';
 import { rejectingChanges } from '../../../core/http/to-rejected-change';
-import { CashMovement } from '../domain/cash-movement';
-import { MovementPeriod, MovementRepository } from '../domain/movement-repository';
+import { MovementPage, MovementQuery } from '../domain/movement-page';
+import { MovementRepository } from '../domain/movement-repository';
 import { NewMovementRequest } from '../domain/register-movement';
-import { MovementDto } from './movement-dto';
-import { toMovement, toNewMovementDto } from './movement-mapper';
+import { MovementPageDto } from './movement-page-dto';
+import { toMovementPage, toNewMovementDto, toQueryParams } from './movement-mapper';
 
 const URL = '/api/cash-movements';
 
@@ -16,11 +16,9 @@ export class MovementHttpRepository extends MovementRepository {
   private readonly http = inject(HttpClient);
   private readonly keys = new IdempotencyKeys();
 
-  async list({ from, to }: MovementPeriod): Promise<readonly CashMovement[]> {
-    let params = new HttpParams();
-    params = from ? params.set('from', from) : params;
-    params = to ? params.set('to', to) : params;
-    return (await this.send(this.http.get<MovementDto[]>(URL, { params }))).map(toMovement);
+  async list(query: MovementQuery): Promise<MovementPage> {
+    const params = toQueryParams(query);
+    return toMovementPage(await this.send(this.http.get<MovementPageDto>(URL, { params })));
   }
 
   async register(request: NewMovementRequest): Promise<void> {

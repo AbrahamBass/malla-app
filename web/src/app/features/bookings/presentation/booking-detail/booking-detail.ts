@@ -8,6 +8,8 @@ import { NzTagModule } from 'ng-zorro-antd/tag';
 import { fromIsoDate } from '../../../../shared/domain/iso-date';
 import { formatPrice } from '../../../../shared/ui/format-price';
 import { BookingCalendarState } from '../../application/booking-calendar-state';
+import { availableChanges, StatusChange } from '../../domain/booking-actions';
+import { STATUS_ACTIONS } from './status-actions';
 import { courtColor, describeTimes, STATUS_LABELS } from '../booking-format';
 
 @Component({
@@ -52,13 +54,14 @@ export class BookingDetail {
     return booking ? STATUS_LABELS[booking.status] : '';
   });
 
-  protected readonly canCancel = computed(() => {
-    const status = this.booking()?.status;
-    return status === 'pending' || status === 'confirmed';
+  protected readonly actions = computed(() => {
+    const booking = this.booking();
+    const changes = booking ? availableChanges(booking, new Date()) : [];
+    return changes.map((status) => ({ status, ...STATUS_ACTIONS[status] }));
   });
 
-  protected cancel(): void {
-    void this.state.cancelOpenedBooking();
+  protected change(status: StatusChange): void {
+    void this.state.changeOpenedBooking(status);
   }
 
   protected close(): void {

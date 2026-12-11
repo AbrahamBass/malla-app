@@ -23,3 +23,20 @@ public record CashMovementResponse(
     int Amount,
     MovementSource Source,
     string? VoidReason);
+
+public record CashQuery(
+    DateOnly? From,
+    DateOnly? To,
+    MovementType? Type,
+    PaymentMethod? Method,
+    MovementCategory? Category,
+    [StringLength(80)] string? Search,
+    [Range(1, 100_000)] int Page = 1,
+    [Range(1, 100)] int PageSize = 8);
+
+public record CashTotalResponse(MovementType Type, PaymentMethod Method, long Total);
+
+public record CashPageResponse(
+    IReadOnlyList<CashMovementResponse> Items,
+    int Total,
+    IReadOnlyList<CashTotalResponse> Totals);

@@ -3,6 +3,7 @@ import { RejectedChangeError } from '../../../core/http/rejected-change-error';
 import { OpeningHours } from '../../../core/opening-hours';
 import { IsoDate, toIsoDate } from '../../../shared/domain/iso-date';
 import { Booking } from '../domain/booking';
+import { StatusChange } from '../domain/booking-actions';
 import { datesWithBookings, filterBookings } from '../domain/booking-filters';
 import { BookingRepository } from '../domain/booking-repository';
 import { BookingWindow, bookingWindow, isInWindow } from '../domain/booking-window';
@@ -74,13 +75,13 @@ export class BookingCalendarState {
     });
   }
 
-  async cancelOpenedBooking(): Promise<void> {
+  async changeOpenedBooking(status: StatusChange): Promise<void> {
     const booking = this.openedBooking();
     if (!booking) {
       return;
     }
     this.closeBooking();
-    await this.attempt(() => this.repository.cancel(booking.id));
+    await this.attempt(() => this.repository.changeStatus(booking.id, status));
     if (!this.failure()) {
       await this.refresh();
     }

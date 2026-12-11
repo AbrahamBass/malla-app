@@ -202,7 +202,7 @@ Route `/calendar` (home), sidebar link **Calendario**. One shared state (`Bookin
 - **Estados (legend):** the marker of each status (pending dashed, confirmed solid, completed with a check, cancelled struck through and faded, no-show hatched).
 - **Reservas (big calendar):** toolbar with ‹ Hoy › and the range title, plus a **Semana | Día** switch. Week mode = 7 day columns with simultaneous bookings side by side; day mode = one column per visible court. Bookings are colored by court; hours and shaded closed time follow Availability. Clicking a booking opens a detail dialog (customer, court, date, hours, total, status).
 
-Tapping a free hour opens **Nueva reserva** (court, duration in whole hours, customer name and phone, payment pending, cash, card terminal or transfer); a paid amount appears in the cash report as an automatic income. The detail dialog can cancel a pending or confirmed booking. Editing a booking is out of scope. On phones the big calendar is shown first and scrolls horizontally inside its card.
+Tapping a free hour opens **Nueva reserva** (court, duration in whole hours, customer name and phone, payment pending, cash, card terminal or transfer); a paid amount appears in the cash report as an automatic income. The detail dialog confirms or cancels a pending booking; a confirmed booking that already started can be finished (the customer attended) or marked as no show, and can be cancelled at any time. Editing a booking is out of scope. On phones the big calendar is shown first and scrolls horizontally inside its card.
 
 ### 7.6 Cash report page
 
@@ -238,7 +238,7 @@ Bookings are whole hours inside the weekly schedule, outside blocked ranges, fro
 
 ### 7.11 Cash report persistence
 
-The page loads the movements of the filtered period from the API. Manual booking payments arrive as automatic incomes. Voiding keeps the movement with its reason and booking incomes cannot be voided.
+The API filters and pages the movements (8 per page) and totals every match. Manual booking payments arrive as automatic incomes. Voiding keeps the movement with its reason and booking incomes cannot be voided.
 
 ### 7.12 Factus Pay
 

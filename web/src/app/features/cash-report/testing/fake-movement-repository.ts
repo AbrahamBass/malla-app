@@ -1,7 +1,7 @@
 import { CashMovement } from '../domain/cash-movement';
-import { filterMovements, EMPTY_FILTER } from '../domain/movement-filter';
 import { nextMovementId } from '../domain/movement-id';
-import { MovementPeriod, MovementRepository } from '../domain/movement-repository';
+import { MovementPage, MovementQuery, pageOf } from '../domain/movement-page';
+import { MovementRepository } from '../domain/movement-repository';
 import { NewMovementRequest, registerMovement } from '../domain/register-movement';
 import { voidMovement } from '../domain/void-movement';
 
@@ -10,8 +10,8 @@ export class FakeMovementRepository extends MovementRepository {
     super();
   }
 
-  async list(period: MovementPeriod): Promise<readonly CashMovement[]> {
-    return filterMovements(this.movements, { ...EMPTY_FILTER, ...period });
+  async list(query: MovementQuery): Promise<MovementPage> {
+    return pageOf(this.movements, query);
   }
 
   async register(request: NewMovementRequest): Promise<void> {

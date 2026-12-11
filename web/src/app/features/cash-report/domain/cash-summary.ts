@@ -8,25 +8,37 @@ export interface CashSummary {
   readonly byMethod: Readonly<Record<PaymentMethod, number>>;
 }
 
-function signedAmount(movement: CashMovement): number {
-  return movement.type === 'income' ? movement.amount : -movement.amount;
+export type CashTotal = Pick<CashMovement, 'type' | 'method' | 'amount'>;
+
+function signedAmount({ type, amount }: CashTotal): number {
+  return type === 'income' ? amount : -amount;
 }
 
-export function summarize(movements: readonly CashMovement[]): CashSummary {
-  const active = movements.filter(isActiveMovement);
-  const income = active
-    .filter((movement) => movement.type === 'income')
-    .reduce((total, movement) => total + movement.amount, 0);
-  const expense = active
-    .filter((movement) => movement.type === 'expense')
-    .reduce((total, movement) => total + movement.amount, 0);
+function sum(totals: readonly CashTotal[], amountOf: (total: CashTotal) => number): number {
+  return totals.reduce((result, total) => result + amountOf(total), 0);
+}
+
+export function summarizeTotals(totals: readonly CashTotal[]): CashSummary {
+  const income = sum(
+    totals.filter((total) => total.type === 'income'),
+    (total) => total.amount,
+  );
+  const expense = sum(
+    totals.filter((total) => total.type === 'expense'),
+    (total) => total.amount,
+  );
   const byMethod = Object.fromEntries(
     PAYMENT_METHODS.map((method) => [
       method,
-      active
-        .filter((movement) => movement.method === method)
-        .reduce((total, movement) => total + signedAmount(movement), 0),
+      sum(
+        totals.filter((total) => total.method === method),
+        signedAmount,
+      ),
     ]),
   ) as Record<PaymentMethod, number>;
   return { income, expense, balance: income - expense, byMethod };
+}
+
+export function summarize(movements: readonly CashMovement[]): CashSummary {
+  return summarizeTotals(movements.filter(isActiveMovement));
 }

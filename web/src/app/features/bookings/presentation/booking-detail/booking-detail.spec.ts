@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BookingCalendarState } from '../../application/booking-calendar-state';
 import { aBooking } from '../../testing/builders';
+import { BookingRepository } from '../../domain/booking-repository';
+import { FakeBookingRepository } from '../../testing/fake-booking-repository';
 import { provideBookingsTesting } from '../../testing/provide-bookings-testing';
 import { BookingDetail } from './booking-detail';
 
@@ -31,6 +33,24 @@ describe('BookingDetail', () => {
 
   it('shows nothing while no booking is opened', () => {
     expect(body()).toBe('');
+  });
+
+  it('records that the customer attended a booking that already started', async () => {
+    const repository = TestBed.inject(BookingRepository) as FakeBookingRepository;
+    state.openBooking(aBooking({ id: 'a', date: '2020-01-01', status: 'confirmed' }));
+    await settle();
+    const attended = Array.from(document.body.querySelectorAll('button')).find((button) =>
+      button.textContent?.includes('Asistió'),
+    );
+
+    attended?.click();
+    await settle();
+    document.body
+      .querySelector<HTMLButtonElement>('.ant-popover-buttons .ant-btn-primary')
+      ?.click();
+    await settle();
+
+    expect(repository.changes).toEqual([{ id: 'a', status: 'completed' }]);
   });
 
   it('shows the details of the opened booking', async () => {

@@ -75,7 +75,7 @@ public class AgentApiTests : IDisposable
 
         var movements = await club.Staff.GetFromJsonAsync<JsonElement>("/api/cash-movements");
         var paid = await Json(await club.Agent.GetAsync($"/api/agent/bookings/{booking.GetProperty("id").GetString()}"));
-        Assert.Equal(1, movements.GetArrayLength());
+        Assert.Equal(1, movements.GetProperty("total").GetInt32());
         Assert.Equal("paid", paid.GetProperty("payment").GetProperty("status").GetString());
     }
 

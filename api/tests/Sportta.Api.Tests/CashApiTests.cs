@@ -23,7 +23,7 @@ public class CashApiTests : IClassFixture<ApiFactory>
         await Register(client, "expense", "supplies");
         var movements = await client.GetFromJsonAsync<JsonElement>("/api/cash-movements");
 
-        Assert.Equal("manual", movements[0].GetProperty("source").GetString());
+        Assert.Equal("manual", movements.GetProperty("items")[0].GetProperty("source").GetString());
     }
 
     [Theory]
@@ -49,6 +49,21 @@ public class CashApiTests : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Pages_the_history_with_totals_of_every_match()
+    {
+        var client = await SignedIn();
+        for (var count = 0; count < 3; count++)
+            await Register(client, "expense", "supplies");
+        await Register(client, "income", "sales");
+
+        var page = await client.GetFromJsonAsync<JsonElement>("/api/cash-movements?type=expense&search=WAT&page=2&pageSize=2");
+
+        Assert.Equal(1, page.GetProperty("items").GetArrayLength());
+        Assert.Equal(3, page.GetProperty("total").GetInt32());
+        Assert.Equal(300, page.GetProperty("totals")[0].GetProperty("total").GetInt32());
     }
 
     private static Task<HttpResponseMessage> Register(HttpClient client, string type, string category, string date = "2020-01-01")
