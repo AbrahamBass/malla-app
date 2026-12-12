@@ -1,3 +1,4 @@
+import { formatTime } from '../../../shared/ui/format-hour';
 import { Booking, BookingStatus } from '../domain/booking';
 import { Court } from '../domain/court';
 
@@ -17,7 +18,7 @@ export function courtColor(court: Court): string {
 }
 
 export function describeTimes(booking: Pick<Booking, 'from' | 'to'>): string {
-  return `${booking.from} – ${booking.to}`;
+  return `${formatTime(booking.from)} – ${formatTime(booking.to)}`;
 }
 
 export function describeBooking(booking: Booking, court: Court): string {

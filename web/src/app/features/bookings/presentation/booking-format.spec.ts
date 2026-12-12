@@ -15,7 +15,7 @@ describe('courtColor', () => {
 
 describe('describeTimes', () => {
   it('joins the start and end with a dash', () => {
-    expect(describeTimes(aBooking({ from: '18:00', to: '19:30' }))).toBe('18:00 – 19:30');
+    expect(describeTimes(aBooking({ from: '18:00', to: '19:30' }))).toBe('6:00 PM – 7:30 PM');
   });
 });
 
@@ -26,7 +26,7 @@ describe('describeBooking', () => {
       aCourt({ name: 'Pádel A' }),
     );
 
-    expect(description).toBe('Ana Torres, Pádel A, 18:00 – 19:00, Pendiente');
+    expect(description).toBe('Ana Torres, Pádel A, 6:00 PM – 7:00 PM, Pendiente');
   });
 });
 

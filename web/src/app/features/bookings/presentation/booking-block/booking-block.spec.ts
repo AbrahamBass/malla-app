@@ -28,7 +28,7 @@ describe('BookingBlock', () => {
   it('shows the time range and the customer', async () => {
     await render(aBooking({ from: '18:00', to: '19:30', customerName: 'Ana Torres' }));
 
-    expect(element.querySelector('.block__time')?.textContent).toBe('18:00 – 19:30');
+    expect(element.querySelector('.block__time')?.textContent).toBe('6:00 PM – 7:30 PM');
     expect(element.querySelector('.block__customer')?.textContent).toBe('Ana Torres');
   });
 
@@ -76,7 +76,7 @@ describe('BookingBlock', () => {
     await render(aBooking({ customerName: 'Ana Torres', status: 'pending' }));
 
     expect(button().getAttribute('aria-label')).toBe(
-      'Ana Torres, Cancha 1, 18:00 – 19:00, Pendiente',
+      'Ana Torres, Cancha 1, 6:00 PM – 7:00 PM, Pendiente',
     );
   });
 

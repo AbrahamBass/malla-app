@@ -15,7 +15,7 @@
       }
       <div class="gutter" [style.height.px]="bodyHeight()">
         @for (hour of hours(); track hour) {
-          <span class="gutter__label">{{ hour < 10 ? '0' + hour : hour }}:00</span>
+          <span class="gutter__label">{{ formatHour(hour) }}</span>
         }
       </div>
       @for (column of columns(); track column.key) {
@@ -39,7 +39,7 @@
               [style.top.px]="(hour - state.hourRange().startHour) * hourHeight"
               [style.height.px]="hourHeight"
               [attr.aria-label]="
-                'Crear reserva ' + column.title + ' ' + column.subtitle + ' ' + hour + ':00'
+                'Crear reserva ' + column.title + ' ' + column.subtitle + ' ' + formatHour(hour)
               "
               (click)="book(column, hour)"
             ></button>

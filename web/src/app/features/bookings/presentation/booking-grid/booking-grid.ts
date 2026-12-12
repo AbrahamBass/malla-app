@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { IsoDate, toIsoDate, weekdayOfIso } from '../../../../shared/domain/iso-date';
+import { formatHour } from '../../../../shared/ui/format-hour';
 import { WEEKDAY_SHORT_LABELS } from '../../../../shared/ui/weekday-labels';
 import { BookingCalendarState } from '../../application/booking-calendar-state';
 import { NewBookingState } from '../../application/new-booking-state';
@@ -59,6 +60,8 @@ export class BookingGrid {
   protected readonly columns = computed<GridColumn[]>(() =>
     this.state.mode() === 'week' ? this.weekColumns() : this.courtColumns(),
   );
+
+  protected readonly formatHour = formatHour;
 
   protected open(booking: Booking): void {
     this.state.openBooking(booking);

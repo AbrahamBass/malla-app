@@ -117,7 +117,7 @@ describe('BookingGrid', () => {
       label.textContent?.trim(),
     );
 
-    expect(labels).toEqual(['09:00', '10:00', '11:00']);
+    expect(labels).toEqual(['9 AM', '10 AM', '11 AM']);
   });
 
   it('positions a booking proportionally to the visible hours', async () => {
