@@ -10,7 +10,7 @@ Botones del menú (respuesta rápida, en este orden): `Ver horarios`, `Mis reser
 | `menu_bienvenida` | — | ¡Hola! 👋 Soy el asistente de reservas. ¿Qué quieres hacer? | Menú |
 | `no_entendido` | — | No pude entender tu mensaje 🤔. Puedo ayudarte con estas opciones: | Menú |
 | `pedir_fecha` | — | 📅 ¿Para qué día quieres ver los horarios? Escríbelo, por ejemplo: mañana, el viernes o 25 de diciembre. | — |
-| `sin_disponibilidad` | {{1}} día | No hay horarios libres para {{1}}. Escribe otra fecha para consultar de nuevo. | — |
+| `sin_disponibilidad` | {{1}} día (ejemplo `sáb 26 dic`) | Hola 👋 Por ahora no tenemos horarios libres para el día {{1}}. Escríbenos otra fecha y con gusto la consultamos de nuevo. | — |
 | `pedir_nombre` | — | Para crear tu primera reserva necesito tu nombre completo. Escríbelo, por favor. | — |
 | `reserva_creada` | {{1}} cancha, {{2}} día, {{3}} horario, {{4}} total | ✅ Reserva creada en {{1}} el {{2}} de {{3}}. Total: {{4}}. Confírmala para dejarla lista. | `Confirmar`, `Cancelar` |
 | `pago_qr` | {{1}} cancha, {{2}} día, {{3}} horario, {{4}} monto, {{5}} llave Bre-B, {{6}} minutos | 💳 Para asegurar tu reserva en {{1}} el {{2}} de {{3}}, paga {{4}} escaneando el QR o con la llave Bre-B: {{5}}. Tienes {{6}} minutos; pasado ese tiempo el horario se libera. | Encabezado: **imagen** (el flujo sube el QR) |
@@ -29,6 +29,7 @@ Botones del menú (respuesta rápida, en este orden): `Ver horarios`, `Mis reser
 ## Reglas de Meta al crearlas
 - El cuerpo no puede empezar ni terminar con una variable (por eso `pago_recibido` cierra con un texto fijo).
 - Nada de variables pegadas, y deben ser `{{1}}`, `{{2}}`... en orden.
+- No repitas una misma variable en el mismo mensaje, ni entre encabezado y cuerpo.
 - Crea las plantillas **solo con cuerpo** (y los botones indicados); sin encabezado, salvo `pago_qr`, que lleva imagen.
 - Cada variable pide un ejemplo al crearla.
 
