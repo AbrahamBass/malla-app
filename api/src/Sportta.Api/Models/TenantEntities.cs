@@ -128,6 +128,38 @@ public class PaymentGatewayConfig : TenantEntity
     public required string WebhookKeyHash { get; set; }
 }
 
+public class PublicProfile : TenantEntity
+{
+    public required string Slug { get; set; }
+    public string? City { get; set; }
+    public string? CitySlug { get; set; }
+    public string? Department { get; set; }
+    public string? Address { get; set; }
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public string? Description { get; set; }
+    public string Sports { get; set; } = "";
+    public string SportKeys { get; set; } = "";
+    public string SearchText { get; set; } = "";
+    public string? Whatsapp { get; set; }
+    public bool IsListed { get; set; }
+    public ListingStatus Status { get; set; } = ListingStatus.Draft;
+    public string? RejectionReason { get; set; }
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public List<ProfilePhoto> Photos { get; set; } = [];
+}
+
+public class ProfilePhoto : TenantEntity
+{
+    public Guid ProfileId { get; set; }
+    public PublicProfile? Profile { get; set; }
+    public required string Key { get; set; }
+    public int Position { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public class AuditEvent : TenantEntity
 {
     public Guid? EmployeeId { get; set; }

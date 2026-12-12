@@ -14,19 +14,19 @@ public class AuditInterceptor(IHttpContextAccessor accessor) : SaveChangesInterc
     [
         typeof(Business), typeof(Employee), typeof(PaymentPolicy), typeof(Court), typeof(Customer), typeof(Booking),
         typeof(BookingPayment), typeof(WeeklySchedule), typeof(AvailabilityException), typeof(Rate),
-        typeof(CashMovement), typeof(PaymentGatewayConfig)
+        typeof(CashMovement), typeof(PaymentGatewayConfig), typeof(PublicProfile), typeof(ProfilePhoto)
     ];
 
     private static readonly HashSet<string> Readable =
     [
         "Status", "Method", "Amount", "Type", "Category", "Source", "TotalPrice", "Date", "StartHour", "EndHour",
-        "PricePerHour", "IsActive", "Role", "Weekday", "AdvancePercentage", "MaxDaysAhead"
+        "PricePerHour", "IsActive", "Role", "Weekday", "AdvancePercentage", "MaxDaysAhead", "IsListed", "Position"
     ];
 
     private static readonly HashSet<string> Hidden =
     [
         "PasswordHash", "EncryptedPassword", "WebhookKeyHash", "SearchText", "Qr", "BrebKey", "AgentTokenHash",
-        "AgentTokenPrefix", "AgentWebhookSecret", "Id", "BusinessId"
+        "AgentTokenPrefix", "AgentWebhookSecret", "SearchText", "SportKeys", "Id", "BusinessId"
     ];
 
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(

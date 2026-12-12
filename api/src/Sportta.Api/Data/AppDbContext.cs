@@ -20,6 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<Rate> Rates => Set<Rate>();
     public DbSet<CashMovement> CashMovements => Set<CashMovement>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<PublicProfile> PublicProfiles => Set<PublicProfile>();
+    public DbSet<ProfilePhoto> ProfilePhotos => Set<ProfilePhoto>();
     public DbSet<PaymentGatewayConfig> PaymentGatewayConfigs => Set<PaymentGatewayConfig>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
@@ -52,6 +54,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         ScopeToTenant<CashMovement>(model);
         ScopeToTenant<PaymentGatewayConfig>(model);
         ScopeToTenant<AuditEvent>(model);
+        ScopeToTenant<PublicProfile>(model);
+        ScopeToTenant<ProfilePhoto>(model);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

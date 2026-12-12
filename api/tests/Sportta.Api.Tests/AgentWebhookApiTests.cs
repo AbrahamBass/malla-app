@@ -152,11 +152,11 @@ public class AgentWebhookApiTests : IClassFixture<ApiFactory>
 
     private async Task SettleAsync(Guid businessId, Guid bookingId)
     {
-        _api.Factus.MarkPaid(_api.Factus.References.Last());
         using var scope = _api.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(businessId);
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var payment = await db.BookingPayments.SingleAsync(p => p.BookingId == bookingId);
+        _api.Factus.MarkPaid(payment.Reference);
         await scope.ServiceProvider.GetRequiredService<PaymentSettlement>()
             .VerifyAsync(new VerifyPayment(payment.Id, false), CancellationToken.None);
     }

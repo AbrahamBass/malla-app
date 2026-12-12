@@ -126,7 +126,6 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var id = await BookTwoHours(client, court);
         await Pay(client, id, "transfer", 20000);
 
-        _api.Factus.MarkPaid(_api.Factus.References.Single());
         using (var scope = _api.Services.CreateScope())
             await SettleAsync(scope, id);
         var detail = await Detail(client, id);
@@ -216,6 +215,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
     {
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var payment = await db.BookingPayments.IgnoreQueryFilters().SingleAsync(p => p.BookingId == bookingId);
+        _api.Factus.MarkPaid(payment.Reference);
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(payment.BusinessId);
         await scope.ServiceProvider.GetRequiredService<Sportta.Api.Services.PaymentSettlement>()
             .VerifyAsync(new Sportta.Api.Services.VerifyPayment(payment.Id, false), CancellationToken.None);
