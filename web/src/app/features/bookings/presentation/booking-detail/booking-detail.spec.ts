@@ -274,13 +274,13 @@ describe('BookingDetail', () => {
       ]);
     });
 
-    it('requires at least ten thousand pesos for a transfer', async () => {
+    it('requires at least one thousand pesos for a transfer', async () => {
       await open({ total: 80000, pendingAmount: 80000 });
 
       methodOption('Transferencia')?.click();
-      await type('3000');
+      await type('500');
 
-      expect(text()).toContain('La transferencia debe ser de mínimo $ 10.000');
+      expect(text()).toContain('La transferencia debe ser de mínimo $ 1000');
       expect(buttonWith('Generar QR')?.disabled).toBe(true);
     });
 

@@ -69,8 +69,8 @@ describe('minPayable', () => {
     expect(minPayable('card_terminal')).toBe(1);
   });
 
-  it('requires at least ten thousand pesos for a transfer', () => {
-    expect(minPayable('transfer')).toBe(10_000);
+  it('requires at least one thousand pesos for a transfer', () => {
+    expect(minPayable('transfer')).toBe(1000);
   });
 });
 
