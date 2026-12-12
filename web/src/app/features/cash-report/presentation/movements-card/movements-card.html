@@ -53,69 +53,73 @@
       Limpiar filtros
     </button>
   </div>
-  <nz-table
-    #table
-    nzSize="small"
-    [nzData]="state.filtered()"
-    [nzPageSize]="pageSize"
-    [nzFrontPagination]="false"
-    [nzTotal]="state.total()"
-    [nzPageIndex]="state.page()"
-    (nzPageIndexChange)="state.goToPage($event)"
-    nzNoResult="No hay movimientos para los filtros seleccionados"
-  >
-    <thead>
-      <tr>
-        <th>Fecha</th>
-        <th>Concepto</th>
-        <th>Categoría</th>
-        <th>Forma de pago</th>
-        <th class="amount">Monto</th>
-        <th>Origen</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (movement of table.data; track movement.id) {
-        <tr [class.row--voided]="movement.status === 'voided'">
-          <td>{{ toDate(movement.date) | date: 'dd MMM y' }}</td>
-          <td>
-            <span class="concept">{{ movement.concept }}</span>
-            @if (voidReasonOf(movement); as reason) {
-              <span class="reason">Motivo: {{ reason }}</span>
-            }
-          </td>
-          <td>{{ categoryLabels[movement.category] }}</td>
-          <td>{{ methodLabels[movement.method] }}</td>
-          <td
-            class="amount"
-            [class.amount--income]="movement.type === 'income'"
-            [class.amount--expense]="movement.type === 'expense'"
-          >
-            {{ formatAmount(movement) }}
-          </td>
-          <td>
-            <nz-tag>{{ sourceLabels[movement.source] }}</nz-tag>
-          </td>
-          <td>
-            @if (canVoid(movement)) {
-              <button
-                nz-button
-                nzType="link"
-                nzDanger
-                nzSize="small"
-                type="button"
-                [attr.aria-label]="'Anular ' + movement.concept"
-                (click)="state.startVoiding(movement)"
-              >
-                Anular
-              </button>
-            } @else if (movement.status === 'voided') {
-              <nz-tag nzColor="default">Anulado</nz-tag>
-            }
-          </td>
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 6 }" />
+  } @else {
+    <nz-table
+      #table
+      nzSize="small"
+      [nzData]="state.filtered()"
+      [nzPageSize]="pageSize"
+      [nzFrontPagination]="false"
+      [nzTotal]="state.total()"
+      [nzPageIndex]="state.page()"
+      (nzPageIndexChange)="state.goToPage($event)"
+      nzNoResult="No hay movimientos para los filtros seleccionados"
+    >
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Concepto</th>
+          <th>Categoría</th>
+          <th>Forma de pago</th>
+          <th class="amount">Monto</th>
+          <th>Origen</th>
+          <th></th>
         </tr>
-      }
-    </tbody>
-  </nz-table>
+      </thead>
+      <tbody>
+        @for (movement of table.data; track movement.id) {
+          <tr [class.row--voided]="movement.status === 'voided'">
+            <td>{{ toDate(movement.date) | date: 'dd MMM y' }}</td>
+            <td>
+              <span class="concept">{{ movement.concept }}</span>
+              @if (voidReasonOf(movement); as reason) {
+                <span class="reason">Motivo: {{ reason }}</span>
+              }
+            </td>
+            <td>{{ categoryLabels[movement.category] }}</td>
+            <td>{{ methodLabels[movement.method] }}</td>
+            <td
+              class="amount"
+              [class.amount--income]="movement.type === 'income'"
+              [class.amount--expense]="movement.type === 'expense'"
+            >
+              {{ formatAmount(movement) }}
+            </td>
+            <td>
+              <nz-tag>{{ sourceLabels[movement.source] }}</nz-tag>
+            </td>
+            <td>
+              @if (canVoid(movement)) {
+                <button
+                  nz-button
+                  nzType="link"
+                  nzDanger
+                  nzSize="small"
+                  type="button"
+                  [attr.aria-label]="'Anular ' + movement.concept"
+                  (click)="state.startVoiding(movement)"
+                >
+                  Anular
+                </button>
+              } @else if (movement.status === 'voided') {
+                <nz-tag nzColor="default">Anulado</nz-tag>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
 </nz-card>

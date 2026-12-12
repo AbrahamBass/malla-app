@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { describeFailure } from '../../../../shared/ui/change-failure-messages';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { UserRole } from '../../../../core/session/user-session';
 import { EmployeesState } from '../../application/employees-state';
@@ -22,11 +23,11 @@ const MIN_PASSWORD_LENGTH = 8;
     ReactiveFormsModule,
     NzButtonModule,
     NzCardModule,
+    NzSkeletonModule,
     NzDividerModule,
     NzFormModule,
     NzIconModule,
     NzInputModule,
-    NzPopconfirmModule,
     NzTableModule,
     NzSelectModule,
   ],
@@ -36,6 +37,7 @@ const MIN_PASSWORD_LENGTH = 8;
 export class EmployeeCard {
   protected readonly state = inject(EmployeesState);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialog);
 
   protected readonly roles = EMPLOYEE_ROLES;
   protected readonly rows = computed(() =>
@@ -66,7 +68,14 @@ export class EmployeeCard {
     }
   }
 
-  protected remove(id: string): void {
-    void this.state.remove(id);
+  protected async remove(row: { id: string; fullName: string }): Promise<void> {
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: `¿Eliminar al empleado ${row.fullName}?`,
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+    });
+    if (isConfirmed) {
+      void this.state.remove(row.id);
+    }
   }
 }

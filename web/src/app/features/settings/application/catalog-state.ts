@@ -6,15 +6,20 @@ export abstract class CatalogState<Item extends { readonly id: string }, Draft> 
   private readonly list = signal<readonly Item[]>([]);
   private readonly failureCode = signal<string | null>(null);
   private readonly saving = signal(false);
+  private readonly loading = signal(false);
 
   readonly items = this.list.asReadonly();
   readonly failure = this.failureCode.asReadonly();
   readonly isSaving = this.saving.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   protected constructor(private readonly repository: CatalogRepository<Item, Draft>) {}
 
-  load(): Promise<boolean> {
-    return this.attempt(async () => this.list.set(await this.repository.list()));
+  async load(): Promise<boolean> {
+    this.loading.set(true);
+    const isLoaded = await this.attempt(async () => this.list.set(await this.repository.list()));
+    this.loading.set(false);
+    return isLoaded;
   }
 
   add(draft: Draft): Promise<boolean> {

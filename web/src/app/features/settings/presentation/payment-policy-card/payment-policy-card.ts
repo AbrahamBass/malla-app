@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { describeFailure } from '../../../../shared/ui/change-failure-messages';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { PaymentPoliciesState } from '../../application/payment-policies-state';
 
@@ -18,11 +19,11 @@ import { PaymentPoliciesState } from '../../application/payment-policies-state';
     ReactiveFormsModule,
     NzButtonModule,
     NzCardModule,
+    NzSkeletonModule,
     NzDividerModule,
     NzFormModule,
     NzIconModule,
     NzInputModule,
-    NzPopconfirmModule,
     NzTableModule,
     NzInputNumberModule,
   ],
@@ -32,6 +33,7 @@ import { PaymentPoliciesState } from '../../application/payment-policies-state';
 export class PaymentPolicyCard {
   protected readonly state = inject(PaymentPoliciesState);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialog);
 
   protected readonly rows = this.state.items;
   protected readonly form = this.formBuilder.group({
@@ -57,7 +59,14 @@ export class PaymentPolicyCard {
     }
   }
 
-  protected remove(id: string): void {
-    void this.state.remove(id);
+  protected async remove(row: { id: string; name: string }): Promise<void> {
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: `¿Eliminar la política de pago ${row.name}?`,
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+    });
+    if (isConfirmed) {
+      void this.state.remove(row.id);
+    }
   }
 }

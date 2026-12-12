@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
+import {
   createSettingsFakes,
   provideSettingsTesting,
 } from '../../testing/provide-settings-testing';
@@ -55,7 +59,42 @@ describe('EmployeeCard', () => {
     expect(element.querySelector<HTMLInputElement>('#employee-password')?.type).toBe('password');
   });
 
+  it('deletes a employee after confirming', async () => {
+    element.querySelector<HTMLButtonElement>('tbody button[aria-label^="Eliminar"]')!.click();
+    await settle();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      '¿Eliminar al empleado Laura Gómez?',
+    );
+    confirmDialogConfirmButton().click();
+    await settle();
+
+    expect(await fakes.employees.list()).toEqual([]);
+  });
+
+  it('keeps the employee when the deletion is cancelled', async () => {
+    element.querySelector<HTMLButtonElement>('tbody button[aria-label^="Eliminar"]')!.click();
+    await settle();
+
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(await fakes.employees.list()).toHaveLength(1);
+  });
+
   it('disables creating until the form is complete', () => {
     expect(element.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+  });
+
+  it('shows a skeleton while the list loads', async () => {
+    const loadingFixture = TestBed.createComponent(EmployeeCard);
+    loadingFixture.detectChanges();
+
+    expect(loadingFixture.nativeElement.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loadingFixture.whenStable();
+    loadingFixture.detectChanges();
+
+    expect(loadingFixture.nativeElement.querySelector('nz-skeleton')).toBeNull();
   });
 });

@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
 import { DynamicRatesState } from '../../application/dynamic-rates-state';
 import { DynamicRate } from '../../domain/dynamic-rate';
 import { FULL_DAY } from '../../domain/rate-span';
@@ -29,6 +33,19 @@ describe('SpecificDatesCard', () => {
         .map((cell) => cell.textContent?.trim())
         .join(' | '),
     );
+
+  async function settle(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  async function clickRemoveChristmasEve(): Promise<void> {
+    element
+      .querySelector<HTMLButtonElement>('button[aria-label^="Eliminar tarifa del 24 dic 2026"]')!
+      .click();
+    await settle();
+  }
 
   async function render(rates: readonly DynamicRate[]): Promise<void> {
     TestBed.configureTestingModule({
@@ -68,14 +85,47 @@ describe('SpecificDatesCard', () => {
     ]);
   });
 
-  it('removes a date rate from the shared state', async () => {
+  it('asks for confirmation before removing a date rate', async () => {
     await render([christmasEve, newYear]);
 
-    element
-      .querySelector<HTMLButtonElement>('button[aria-label^="Eliminar tarifa del 24 dic 2026"]')!
-      .click();
-    fixture.detectChanges();
+    await clickRemoveChristmasEve();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      '¿Eliminar la tarifa del 24 dic 2026 18:00 – 22:00?',
+    );
+    expect(TestBed.inject(DynamicRatesState).rates()).toEqual([christmasEve, newYear]);
+  });
+
+  it('removes a date rate from the shared state once confirmed', async () => {
+    await render([christmasEve, newYear]);
+
+    await clickRemoveChristmasEve();
+    confirmDialogConfirmButton().click();
+    await settle();
 
     expect(TestBed.inject(DynamicRatesState).rates()).toEqual([newYear]);
+  });
+
+  it('keeps the date rate when the removal is cancelled', async () => {
+    await render([christmasEve, newYear]);
+
+    await clickRemoveChristmasEve();
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(TestBed.inject(DynamicRatesState).rates()).toEqual([christmasEve, newYear]);
+  });
+
+  it('shows a skeleton while the data loads', async () => {
+    await render([]);
+    const loading = TestBed.inject(DynamicRatesState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
   });
 });

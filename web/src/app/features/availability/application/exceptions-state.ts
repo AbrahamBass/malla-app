@@ -12,16 +12,16 @@ export class ExceptionsState {
   private readonly repository = inject(AvailabilityRepository);
   private readonly list = signal<readonly AvailabilityException[]>(inject(INITIAL_EXCEPTIONS));
   private readonly failureCode = signal<string | null>(null);
+  private readonly loading = signal(false);
 
   readonly exceptions = this.list.asReadonly();
   readonly failure = this.failureCode.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   async load(): Promise<void> {
-    try {
-      this.list.set((await this.repository.load()).exceptions);
-    } catch (error) {
-      this.fail(error);
-    }
+    this.loading.set(true);
+    await this.fetch();
+    this.loading.set(false);
   }
 
   add(dates: readonly IsoDate[], rule: ExceptionRule): Promise<void> {
@@ -39,7 +39,15 @@ export class ExceptionsState {
     try {
       this.list.set((await change()).exceptions);
     } catch (error) {
-      await this.load();
+      await this.fetch();
+      this.fail(error);
+    }
+  }
+
+  private async fetch(): Promise<void> {
+    try {
+      this.list.set((await this.repository.load()).exceptions);
+    } catch (error) {
       this.fail(error);
     }
   }

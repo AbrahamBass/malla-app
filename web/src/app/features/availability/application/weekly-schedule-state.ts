@@ -18,10 +18,12 @@ export class WeeklyScheduleState implements OpeningHours {
   private readonly weekState = signal<readonly DaySchedule[]>(inject(INITIAL_WEEK_SCHEDULE));
   private readonly daysAhead = signal<number | null>(inject(INITIAL_MAX_DAYS_AHEAD));
   private readonly lastOutcome = signal<SaveOutcome | null>(null);
+  private readonly loading = signal(false);
 
   readonly week = this.weekState.asReadonly();
   readonly maxDaysAhead = this.daysAhead.asReadonly();
   readonly outcome = this.lastOutcome.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   setMaxDaysAhead(maxDaysAhead: number | null): void {
     this.daysAhead.set(maxDaysAhead);
@@ -44,11 +46,13 @@ export class WeeklyScheduleState implements OpeningHours {
   }
 
   async load(): Promise<void> {
+    this.loading.set(true);
     try {
       this.show(await this.repository().load());
     } catch (error) {
       this.fail(error);
     }
+    this.loading.set(false);
   }
 
   async save(): Promise<void> {

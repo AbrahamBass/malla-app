@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
@@ -20,6 +21,7 @@ import { describeFailure } from '../../../../shared/ui/change-failure-messages';
   imports: [
     FormsModule,
     NzCardModule,
+    NzSkeletonModule,
     NzButtonModule,
     NzDividerModule,
     NzIconModule,
@@ -39,6 +41,7 @@ export class WeeklyScheduleCard {
   protected readonly maxDaysAheadLimit = MAX_DAYS_AHEAD;
   protected readonly isDayValid = isDayScheduleValid;
 
+  protected readonly isLoading = this.schedule.isLoading;
   protected readonly week = this.schedule.week;
   protected readonly maxDaysAhead = this.schedule.maxDaysAhead;
   protected readonly notice = computed(() => {

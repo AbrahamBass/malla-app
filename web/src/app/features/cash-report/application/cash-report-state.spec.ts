@@ -135,4 +135,24 @@ describe('CashReportState', () => {
 
     expect(state.voiding()).toBeNull();
   });
+
+  it('is not loading before the first load', () => {
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('is loading until the first load resolves', async () => {
+    const loading = state.load();
+
+    expect(state.isLoading()).toBe(true);
+    await loading;
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('does not show the loading state when the filter reloads the list', async () => {
+    await state.load();
+
+    state.updateFilter({ type: 'income' });
+
+    expect(state.isLoading()).toBe(false);
+  });
 });

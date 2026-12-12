@@ -17,6 +17,8 @@
 @import '../node_modules/ng-zorro-antd/style/default.less';
 @import '../node_modules/ng-zorro-antd/style/patch.less';
 @import '../node_modules/ng-zorro-antd/icon/style/entry.less';
+@import '../node_modules/ng-zorro-antd/alert/style/entry.less';
+@import '../node_modules/ng-zorro-antd/avatar/style/entry.less';
 @import '../node_modules/ng-zorro-antd/button/style/entry.less';
 @import '../node_modules/ng-zorro-antd/calendar/style/entry.less';
 @import '../node_modules/ng-zorro-antd/card/style/entry.less';
@@ -31,17 +33,22 @@
 @import '../node_modules/ng-zorro-antd/layout/style/entry.less';
 @import '../node_modules/ng-zorro-antd/menu/style/entry.less';
 @import '../node_modules/ng-zorro-antd/modal/style/entry.less';
-@import '../node_modules/ng-zorro-antd/popconfirm/style/entry.less';
+@import '../node_modules/ng-zorro-antd/progress/style/entry.less';
 @import '../node_modules/ng-zorro-antd/radio/style/entry.less';
 @import '../node_modules/ng-zorro-antd/select/style/entry.less';
+@import '../node_modules/ng-zorro-antd/spin/style/entry.less';
+@import '../node_modules/ng-zorro-antd/skeleton/style/entry.less';
 @import '../node_modules/ng-zorro-antd/switch/style/entry.less';
 @import '../node_modules/ng-zorro-antd/table/style/entry.less';
 @import '../node_modules/ng-zorro-antd/tag/style/entry.less';
 @import '../node_modules/ng-zorro-antd/time-picker/style/entry.less';
+@import '../node_modules/ng-zorro-antd/tooltip/style/entry.less';
 
 @brand-color: #001f61;
 @brand-tint: #eaeef8;
 @page-background: #e4e8f2;
+@action-color: #1d5bd8;
+@action-color-hover: #3a76e8;
 
 @primary-color: @brand-color;
 @font-family: 'Noto Sans', sans-serif;
@@ -71,6 +78,8 @@
   --brand-color: @brand-color;
   --brand-tint: @brand-tint;
   --page-background: @page-background;
+  --action-color: @action-color;
+  --action-color-hover: @action-color-hover;
   --income-color: #15803d;
   --expense-color: #b91c1c;
   --court-color-1: #1d4ed8;
@@ -79,6 +88,49 @@
   --court-color-4: #6d28d9;
   --court-color-5: #be185d;
   --court-color-6: #4d7c0f;
+}
+
+.booking-modal {
+  .ant-modal-content {
+    overflow: hidden;
+    border-radius: 12px;
+  }
+
+  .ant-modal-header {
+    padding: 14px 20px;
+    background: @brand-color;
+    border-bottom: 0;
+  }
+
+  .ant-modal-title {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .ant-modal-close {
+    color: rgba(255, 255, 255, 0.85);
+
+    &:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+  }
+
+  .ant-modal-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #eef0f6;
+  }
+
+  .ant-btn-primary:not([disabled]) {
+    background: @action-color;
+    border-color: @action-color;
+
+    &:hover,
+    &:focus {
+      background: @action-color-hover;
+      border-color: @action-color-hover;
+    }
+  }
 }
 
 .multi-select-calendar .ant-picker-cell-selected .ant-picker-cell-inner {
@@ -96,4 +148,49 @@ body {
   height: 100%;
   margin: 0;
   background: @page-background;
+}
+
+@page-enter-duration: 300ms;
+@page-enter-step: 60ms;
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.shell__content > router-outlet + * {
+  display: block;
+
+  > :not(.ant-row),
+  > .ant-row > .ant-col {
+    animation: page-enter @page-enter-duration ease-out backwards;
+  }
+
+  > .ant-row > .ant-col {
+    &:nth-child(2) {
+      animation-delay: @page-enter-step;
+    }
+
+    &:nth-child(3) {
+      animation-delay: @page-enter-step * 2;
+    }
+
+    &:nth-child(n + 4) {
+      animation-delay: @page-enter-step * 3;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__content > router-outlet + * > :not(.ant-row),
+  .shell__content > router-outlet + * > .ant-row > .ant-col {
+    animation: none;
+  }
 }

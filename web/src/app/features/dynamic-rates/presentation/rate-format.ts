@@ -11,6 +11,10 @@ export function describeSpan(span: RateSpan): string {
   return span.kind === 'full_day' ? 'Todo el día' : `${span.from} – ${span.to}`;
 }
 
+export function describeRate(rate: DynamicRate): string {
+  return `${describeTarget(rate.target)} ${describeSpan(rate.span)}`;
+}
+
 function describeTarget(target: RateTarget): string {
   if (target.kind === 'weekday') {
     return WEEKDAY_LABELS[target.weekday];

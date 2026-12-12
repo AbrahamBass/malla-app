@@ -1,44 +1,48 @@
 <nz-card nzTitle="Fechas específicas">
-  <nz-table
-    #table
-    [nzData]="rates()"
-    nzSize="small"
-    [nzShowPagination]="false"
-    nzNoResult="Aún no hay tarifas para fechas específicas"
-  >
-    <thead>
-      <tr>
-        <th>Fecha</th>
-        <th>Horario</th>
-        <th>Precio por hora</th>
-        <th nzWidth="64px"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (rate of table.data; track rate.target.date + describeSpan(rate.span)) {
+  @if (isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 3 }" />
+  } @else {
+    <nz-table
+      #table
+      [nzData]="rates()"
+      nzSize="small"
+      [nzShowPagination]="false"
+      nzNoResult="Aún no hay tarifas para fechas específicas"
+    >
+      <thead>
         <tr>
-          <td>{{ toDate(rate.target.date) | date: 'EEE d MMM y' }}</td>
-          <td>{{ describeSpan(rate.span) }}</td>
-          <td>$ {{ rate.pricePerHour | number }}</td>
-          <td>
-            <button
-              nz-button
-              nzType="text"
-              nzSize="small"
-              type="button"
-              [attr.aria-label]="
-                'Eliminar tarifa del ' +
-                (toDate(rate.target.date) | date: 'd MMM y') +
-                ' ' +
-                describeSpan(rate.span)
-              "
-              (click)="remove(rate)"
-            >
-              <nz-icon nzType="delete" />
-            </button>
-          </td>
+          <th>Fecha</th>
+          <th>Horario</th>
+          <th>Precio por hora</th>
+          <th nzWidth="64px"></th>
         </tr>
-      }
-    </tbody>
-  </nz-table>
+      </thead>
+      <tbody>
+        @for (rate of table.data; track rate.target.date + describeSpan(rate.span)) {
+          <tr>
+            <td>{{ toDate(rate.target.date) | date: 'EEE d MMM y' }}</td>
+            <td>{{ describeSpan(rate.span) }}</td>
+            <td>$ {{ rate.pricePerHour | number }}</td>
+            <td>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                type="button"
+                [attr.aria-label]="
+                  'Eliminar tarifa del ' +
+                  (toDate(rate.target.date) | date: 'd MMM y') +
+                  ' ' +
+                  describeSpan(rate.span)
+                "
+                (click)="remove(rate)"
+              >
+                <nz-icon nzType="delete" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
 </nz-card>

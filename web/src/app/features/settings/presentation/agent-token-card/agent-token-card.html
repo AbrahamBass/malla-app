@@ -27,12 +27,8 @@
       nz-button
       nzType="primary"
       type="button"
-      nz-popconfirm
-      nzPopconfirmTitle="El token anterior dejará de funcionar. ¿Generar uno nuevo?"
-      nzOkText="Generar"
-      nzCancelText="Cancelar"
       [nzLoading]="isWorking()"
-      (nzOnConfirm)="regenerate()"
+      (click)="regenerate()"
     >
       Generar nuevo token
     </button>

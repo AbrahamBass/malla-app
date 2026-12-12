@@ -1,6 +1,7 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { WeeklyScheduleState } from '../../application/weekly-schedule-state';
 import { provideAvailabilityTesting } from '../../testing/provide-availability-testing';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 import { WeeklyScheduleCard } from './weekly-schedule-card';
@@ -126,5 +127,17 @@ describe('WeeklyScheduleCard', () => {
     await settle();
 
     expect(saveButton().disabled).toBe(true);
+  });
+
+  it('shows a skeleton while the data loads', async () => {
+    const loading = TestBed.inject(WeeklyScheduleState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
   });
 });

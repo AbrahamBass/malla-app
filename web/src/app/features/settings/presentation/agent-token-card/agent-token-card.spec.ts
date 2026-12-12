@@ -1,5 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
+import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
+import { provideConfirmDialogTesting } from '../../../../shared/ui/confirm-dialog/provide-confirm-dialog-testing';
 import { GetAgentTokenPrefix } from '../../application/get-agent-token-prefix';
 import { RegenerateAgentToken } from '../../application/regenerate-agent-token';
 import { AgentTokenRepository } from '../../domain/agent-token-repository';
@@ -25,10 +30,14 @@ describe('AgentTokenCard', () => {
     await settle();
   }
 
-  async function regenerate(): Promise<void> {
+  async function clickRegenerate(): Promise<void> {
     element.querySelector('button')?.click();
     await settle();
-    document.querySelector<HTMLButtonElement>('.ant-popover-buttons .ant-btn-primary')?.click();
+  }
+
+  async function regenerate(): Promise<void> {
+    await clickRegenerate();
+    confirmDialogConfirmButton().click();
     await settle();
   }
 
@@ -38,6 +47,7 @@ describe('AgentTokenCard', () => {
       imports: [AgentTokenCard],
       providers: [
         provideNzIconsTesting(),
+        ...provideConfirmDialogTesting(),
         GetAgentTokenPrefix,
         RegenerateAgentToken,
         { provide: AgentTokenRepository, useValue: repository },
@@ -56,7 +66,32 @@ describe('AgentTokenCard', () => {
 
     await regenerate();
 
-    expect(value('agent-token-new')).toBe('spk_replacement-token');
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(value('agent-token-new')).toBe('spk_replacement-token');
+    });
+  });
+
+  it('asks for confirmation before generating a new token', async () => {
+    await render();
+
+    await clickRegenerate();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      'El token anterior dejará de funcionar',
+    );
+    expect(value('agent-token-new')).toBeUndefined();
+  });
+
+  it('keeps the current token when the confirmation is cancelled', async () => {
+    await render();
+
+    await clickRegenerate();
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(value('agent-token-new')).toBeUndefined();
+    expect(value('agent-token-current')).toBe('spk_current…');
   });
 
   it('reports when the token cannot be read', async () => {

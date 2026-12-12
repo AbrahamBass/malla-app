@@ -69,41 +69,45 @@
     </button>
   </div>
   <nz-divider />
-  <nz-table
-    #table
-    [nzData]="exceptions()"
-    nzSize="small"
-    [nzShowPagination]="false"
-    nzNoResult="Aún no hay excepciones"
-  >
-    <thead>
-      <tr>
-        <th>Fecha</th>
-        <th>Bloqueo</th>
-        <th nzWidth="64px"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of table.data; track row.date + row.kind + describe(row)) {
+  @if (isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 3 }" />
+  } @else {
+    <nz-table
+      #table
+      [nzData]="exceptions()"
+      nzSize="small"
+      [nzShowPagination]="false"
+      nzNoResult="Aún no hay excepciones"
+    >
+      <thead>
         <tr>
-          <td>{{ toDate(row.date) | date: 'EEE d MMM y' }}</td>
-          <td>{{ describe(row) }}</td>
-          <td>
-            <button
-              nz-button
-              nzType="text"
-              nzSize="small"
-              type="button"
-              [attr.aria-label]="'Eliminar excepción del ' + (toDate(row.date) | date: 'd MMM y')"
-              (click)="remove(row)"
-            >
-              <nz-icon nzType="delete" />
-            </button>
-          </td>
+          <th>Fecha</th>
+          <th>Bloqueo</th>
+          <th nzWidth="64px"></th>
         </tr>
-      }
-    </tbody>
-  </nz-table>
+      </thead>
+      <tbody>
+        @for (row of table.data; track row.date + row.kind + describe(row)) {
+          <tr>
+            <td>{{ toDate(row.date) | date: 'EEE d MMM y' }}</td>
+            <td>{{ describe(row) }}</td>
+            <td>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                type="button"
+                [attr.aria-label]="'Eliminar excepción del ' + (toDate(row.date) | date: 'd MMM y')"
+                (click)="remove(row)"
+              >
+                <nz-icon nzType="delete" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
   @if (failure(); as message) {
     <p role="alert">{{ message }}</p>
   }

@@ -1,6 +1,7 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { isoDateInDays } from '../../../shared/domain/iso-date';
 import { provideUiTesting } from '../../../shared/testing/provide-ui-testing';
+import { provideConfirmDialogTesting } from '../../../shared/ui/confirm-dialog/provide-confirm-dialog-testing';
 import { ExceptionsState } from '../application/exceptions-state';
 import { INITIAL_EXCEPTIONS } from '../application/initial-exceptions';
 import { AvailabilityException } from '../domain/availability-exception';
@@ -18,6 +19,7 @@ export function provideAvailabilityTesting(): (Provider | EnvironmentProviders)[
   const exceptions = sampleExceptions();
   return [
     ...provideUiTesting(),
+    ...provideConfirmDialogTesting(),
     ExceptionsState,
     { provide: INITIAL_EXCEPTIONS, useValue: exceptions },
     { provide: AvailabilityRepository, useValue: new FakeAvailabilityRepository(exceptions) },

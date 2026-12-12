@@ -1,6 +1,11 @@
 import { DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { ExceptionsState } from '../../application/exceptions-state';
+import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
 import { provideAvailabilityTesting } from '../../testing/provide-availability-testing';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 import { ExceptionsCard } from './exceptions-card';
@@ -41,6 +46,14 @@ describe('ExceptionsCard', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+  }
+
+  async function confirmDeletion(): Promise<void> {
+    deleteButtons()[0].click();
+    await settle();
+    confirmDialogConfirmButton().click();
+    await vi.waitFor(() => expect(document.body.querySelector('.ant-modal')).toBeNull());
+    await settle();
   }
 
   async function select(...days: number[]): Promise<void> {
@@ -175,21 +188,50 @@ describe('ExceptionsCard', () => {
     expect(addButton().disabled).toBe(true);
   });
 
-  it('deletes an exception', async () => {
+  it('asks for confirmation before deleting an exception', async () => {
     deleteButtons()[0].click();
     await settle();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      '¿Eliminar la excepción del 18 oct 2026?',
+    );
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('keeps the exception when the deletion is cancelled', async () => {
+    deleteButtons()[0].click();
+    await settle();
+
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('deletes an exception once confirmed', async () => {
+    await confirmDeletion();
 
     expect(rows()).toEqual([expect.stringContaining('22 oct 2026 | 14:00 – 16:00')]);
   });
 
   it('shows an empty message when there are no exceptions', async () => {
-    deleteButtons()[0].click();
-    await settle();
-    deleteButtons()[0].click();
-    await settle();
+    await confirmDeletion();
+    await confirmDeletion();
 
     expect(element.querySelector('nz-table tbody')?.textContent).toContain(
       'Aún no hay excepciones',
     );
+  });
+
+  it('shows a skeleton while the data loads', async () => {
+    const loading = TestBed.inject(ExceptionsState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
   });
 });

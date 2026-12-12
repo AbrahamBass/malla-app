@@ -33,37 +33,37 @@
     </button>
   </form>
   <nz-divider />
-  <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
-    <thead>
-      <tr>
-        <th>Política</th>
-        <th>Porcentaje</th>
-        <th nzWidth="64px"></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of table.data; track row.id) {
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 3 }" />
+  } @else {
+    <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
+      <thead>
         <tr>
-          <td>{{ row.name }}</td>
-          <td>{{ row.percentage }} %</td>
-          <td>
-            <button
-              nz-button
-              nzType="text"
-              nzSize="small"
-              type="button"
-              nz-popconfirm
-              nzPopconfirmTitle="¿Eliminar este registro?"
-              nzOkText="Eliminar"
-              nzCancelText="Cancelar"
-              [attr.aria-label]="'Eliminar ' + row.name"
-              (nzOnConfirm)="remove(row.id)"
-            >
-              <nz-icon nzType="delete" />
-            </button>
-          </td>
+          <th>Política</th>
+          <th>Porcentaje</th>
+          <th nzWidth="64px"></th>
         </tr>
-      }
-    </tbody>
-  </nz-table>
+      </thead>
+      <tbody>
+        @for (row of table.data; track row.id) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.percentage }} %</td>
+            <td>
+              <button
+                nz-button
+                nzType="text"
+                nzSize="small"
+                type="button"
+                [attr.aria-label]="'Eliminar ' + row.name"
+                (click)="remove(row)"
+              >
+                <nz-icon nzType="delete" />
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
 </nz-card>

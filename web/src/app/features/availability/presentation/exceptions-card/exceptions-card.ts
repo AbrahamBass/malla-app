@@ -1,9 +1,17 @@
-import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, formatDate } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  LOCALE_ID,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCalendarModule } from 'ng-zorro-antd/calendar';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzCheckboxModule } from 'ng-zorro-antd/checkbox';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzIconModule } from 'ng-zorro-antd/icon';
@@ -20,10 +28,12 @@ import {
   toIsoDate,
 } from '../../../../shared/domain/iso-date';
 import { isValidRange, TimeOfDay } from '../../../../shared/domain/time-of-day';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { TimeField } from '../../../../shared/ui/time-field/time-field';
 
 const DEFAULT_FROM: TimeOfDay = '14:00';
 const DEFAULT_TO: TimeOfDay = '16:00';
+const DATE_FORMAT = 'd MMM y';
 
 @Component({
   selector: 'app-exceptions-card',
@@ -33,6 +43,7 @@ const DEFAULT_TO: TimeOfDay = '16:00';
     NzButtonModule,
     NzCalendarModule,
     NzCardModule,
+    NzSkeletonModule,
     NzCheckboxModule,
     NzDividerModule,
     NzIconModule,
@@ -49,7 +60,10 @@ export class ExceptionsCard {
 
   protected readonly selectedDates = signal<readonly IsoDate[]>([]);
   private readonly state = inject(ExceptionsState);
+  private readonly confirmDialog = inject(ConfirmDialog);
+  private readonly locale = inject(LOCALE_ID);
   protected readonly exceptions = this.state.exceptions;
+  protected readonly isLoading = this.state.isLoading;
   protected readonly failure = computed(() => {
     const code = this.state.failure();
     return code ? describeFailure(code) : null;
@@ -99,8 +113,16 @@ export class ExceptionsCard {
     this.resetForm();
   }
 
-  protected remove(exception: AvailabilityException): void {
-    void this.state.remove(exception);
+  protected async remove(exception: AvailabilityException): Promise<void> {
+    const date = formatDate(this.toDate(exception.date), DATE_FORMAT, this.locale);
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: `¿Eliminar la excepción del ${date}?`,
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+    });
+    if (isConfirmed) {
+      void this.state.remove(exception);
+    }
   }
 
   protected describe(exception: AvailabilityException): string {

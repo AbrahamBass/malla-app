@@ -93,4 +93,16 @@ describe('SummaryCard', () => {
 
     expect(tiles()).toEqual(['Ingresos $ 0', 'Egresos $ 0', 'Balance $ 0']);
   });
+
+  it('shows a skeleton while the data loads', async () => {
+    const loading = TestBed.inject(CashReportState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
+  });
 });

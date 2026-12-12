@@ -232,4 +232,17 @@ describe('MovementsCard', () => {
     expect(rowElements()).toHaveLength(8);
     expect(element.querySelector('.ant-pagination')).not.toBeNull();
   });
+
+  it('shows a skeleton while the data loads', async () => {
+    await render();
+    const loading = TestBed.inject(CashReportState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
+  });
 });

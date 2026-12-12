@@ -1,5 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
+import {
   createSettingsFakes,
   provideSettingsTesting,
 } from '../../testing/provide-settings-testing';
@@ -50,6 +54,29 @@ describe('PaymentPolicyCard', () => {
     expect(rows()[0].textContent).toContain('Anticipo');
   });
 
+  it('deletes a policy after confirming', async () => {
+    element.querySelector<HTMLButtonElement>('tbody button[aria-label^="Eliminar"]')!.click();
+    await settle();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      '¿Eliminar la política de pago Anticipo?',
+    );
+    confirmDialogConfirmButton().click();
+    await settle();
+
+    expect(await fakes.policies.list()).toEqual([]);
+  });
+
+  it('keeps the policy when the deletion is cancelled', async () => {
+    element.querySelector<HTMLButtonElement>('tbody button[aria-label^="Eliminar"]')!.click();
+    await settle();
+
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(await fakes.policies.list()).toHaveLength(1);
+  });
+
   it('creates a policy and shows it in the table', async () => {
     await type('policy-name', 'Pago total');
     await type('policy-percentage', '100');
@@ -76,5 +103,17 @@ describe('PaymentPolicyCard', () => {
     await submit();
 
     expect(alert()).toBe('Ya existe un registro con ese nombre.');
+  });
+
+  it('shows a skeleton while the list loads', async () => {
+    const loadingFixture = TestBed.createComponent(PaymentPolicyCard);
+    loadingFixture.detectChanges();
+
+    expect(loadingFixture.nativeElement.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loadingFixture.whenStable();
+    loadingFixture.detectChanges();
+
+    expect(loadingFixture.nativeElement.querySelector('nz-skeleton')).toBeNull();
   });
 });

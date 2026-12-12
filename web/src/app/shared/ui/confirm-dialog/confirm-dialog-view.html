@@ -1,0 +1,11 @@
+<div class="confirm">
+  <span class="confirm__icon confirm__icon--{{ tone }}" aria-hidden="true">
+    <nz-icon [nzType]="icon" />
+  </span>
+  <h2 class="confirm__title">{{ title }}</h2>
+  <p class="confirm__message">{{ message }}</p>
+  <div class="confirm__actions">
+    <button nz-button type="button" cdkFocusInitial (click)="cancel()">Cancelar</button>
+    <button nz-button nzType="primary" type="button" (click)="accept()">{{ confirmLabel }}</button>
+  </div>
+</div>

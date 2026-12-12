@@ -81,4 +81,16 @@ describe('DynamicRatesState', () => {
     expect(state.rates().length).toBe(before - 1);
     expect(state.rates()).not.toContain(first);
   });
+
+  it('is not loading before the first load', () => {
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('is loading until the rates resolve', async () => {
+    const loading = state.load();
+
+    expect(state.isLoading()).toBe(true);
+    await loading;
+    expect(state.isLoading()).toBe(false);
+  });
 });

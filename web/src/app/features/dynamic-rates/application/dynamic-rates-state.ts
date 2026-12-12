@@ -11,16 +11,16 @@ export class DynamicRatesState {
   private readonly repository = inject(DynamicRatesRepository);
   private readonly ratesState = signal<readonly DynamicRate[]>(inject(INITIAL_DYNAMIC_RATES));
   private readonly failureCode = signal<string | null>(null);
+  private readonly loading = signal(false);
 
   readonly rates = this.ratesState.asReadonly();
   readonly failure = this.failureCode.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   async load(): Promise<void> {
-    try {
-      this.ratesState.set(await this.repository.list());
-    } catch (error) {
-      this.fail(error);
-    }
+    this.loading.set(true);
+    await this.fetch();
+    this.loading.set(false);
   }
 
   add(request: NewRateRequest): void {
@@ -39,7 +39,15 @@ export class DynamicRatesState {
     try {
       this.ratesState.set(await change());
     } catch (error) {
-      await this.load();
+      await this.fetch();
+      this.fail(error);
+    }
+  }
+
+  private async fetch(): Promise<void> {
+    try {
+      this.ratesState.set(await this.repository.list());
+    } catch (error) {
       this.fail(error);
     }
   }

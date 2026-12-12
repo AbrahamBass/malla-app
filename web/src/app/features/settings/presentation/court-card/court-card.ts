@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzDividerModule } from 'ng-zorro-antd/divider';
 import { NzFormModule } from 'ng-zorro-antd/form';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
-import { NzPopconfirmModule } from 'ng-zorro-antd/popconfirm';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { describeFailure } from '../../../../shared/ui/change-failure-messages';
+import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { NzInputNumberModule } from 'ng-zorro-antd/input-number';
 import { NzSelectModule } from 'ng-zorro-antd/select';
 import { CourtsState } from '../../application/courts-state';
@@ -23,11 +24,11 @@ import { COURT_CATEGORIES } from '../settings-options';
     ReactiveFormsModule,
     NzButtonModule,
     NzCardModule,
+    NzSkeletonModule,
     NzDividerModule,
     NzFormModule,
     NzIconModule,
     NzInputModule,
-    NzPopconfirmModule,
     NzTableModule,
     NzInputNumberModule,
     NzSelectModule,
@@ -39,6 +40,7 @@ export class CourtCard {
   protected readonly state = inject(CourtsState);
   private readonly policyState = inject(PaymentPoliciesState);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialog);
 
   protected readonly categories = COURT_CATEGORIES;
   protected readonly policies = this.policyState.items;
@@ -75,7 +77,14 @@ export class CourtCard {
     }
   }
 
-  protected remove(id: string): void {
-    void this.state.remove(id);
+  protected async remove(row: { id: string; name: string }): Promise<void> {
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: `¿Eliminar la cancha ${row.name}?`,
+      message: 'Esta acción no se puede deshacer.',
+      confirmLabel: 'Eliminar',
+    });
+    if (isConfirmed) {
+      void this.state.remove(row.id);
+    }
   }
 }

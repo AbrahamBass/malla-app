@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {
+  confirmDialogCancelButton,
+  confirmDialogConfirmButton,
+} from '../../../../shared/ui/confirm-dialog/confirm-dialog-buttons';
 import { DynamicRatesState } from '../../application/dynamic-rates-state';
 import { DynamicRate } from '../../domain/dynamic-rate';
 import { FULL_DAY } from '../../domain/rate-span';
@@ -26,6 +30,21 @@ describe('DayRatesCard', () => {
     );
   const segments = (): HTMLElement[] =>
     Array.from(element.querySelectorAll<HTMLElement>('.timeline__segment'));
+
+  async function settle(): Promise<void> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  async function clickRemoveMorning(): Promise<void> {
+    element
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Eliminar tarifa del Lunes 06:00 – 12:00"]',
+      )!
+      .click();
+    await settle();
+  }
 
   async function render(rates: readonly DynamicRate[]): Promise<void> {
     TestBed.configureTestingModule({
@@ -95,16 +114,47 @@ describe('DayRatesCard', () => {
     expect(element.querySelector('.timeline')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('removes a rate from the shared state', async () => {
+  it('asks for confirmation before removing a rate', async () => {
     await render([morning, evening]);
 
-    element
-      .querySelector<HTMLButtonElement>(
-        'button[aria-label="Eliminar tarifa del Lunes 06:00 – 12:00"]',
-      )!
-      .click();
-    fixture.detectChanges();
+    await clickRemoveMorning();
+
+    expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+      '¿Eliminar la tarifa del Lunes 06:00 – 12:00?',
+    );
+    expect(TestBed.inject(DynamicRatesState).rates()).toEqual([morning, evening]);
+  });
+
+  it('removes a rate from the shared state once confirmed', async () => {
+    await render([morning, evening]);
+
+    await clickRemoveMorning();
+    confirmDialogConfirmButton().click();
+    await settle();
 
     expect(TestBed.inject(DynamicRatesState).rates()).toEqual([evening]);
+  });
+
+  it('keeps the rate when the removal is cancelled', async () => {
+    await render([morning, evening]);
+
+    await clickRemoveMorning();
+    confirmDialogCancelButton().click();
+    await settle();
+
+    expect(TestBed.inject(DynamicRatesState).rates()).toEqual([morning, evening]);
+  });
+
+  it('shows a skeleton while the data loads', async () => {
+    await render([]);
+    const loading = TestBed.inject(DynamicRatesState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
   });
 });

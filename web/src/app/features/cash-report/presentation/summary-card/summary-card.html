@@ -1,28 +1,32 @@
 <nz-card nzTitle="Resumen del periodo">
-  <div class="tiles">
-    <div class="tile tile--income">
-      <span class="tile__label">Ingresos</span>
-      <span class="tile__value">{{ formatPrice(summary().income) }}</span>
+  @if (isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 4 }" />
+  } @else {
+    <div class="tiles">
+      <div class="tile tile--income">
+        <span class="tile__label">Ingresos</span>
+        <span class="tile__value">{{ formatPrice(summary().income) }}</span>
+      </div>
+      <div class="tile tile--expense">
+        <span class="tile__label">Egresos</span>
+        <span class="tile__value">{{ formatPrice(summary().expense) }}</span>
+      </div>
+      <div
+        class="tile"
+        [class.tile--expense]="isBalanceNegative()"
+        [class.tile--income]="!isBalanceNegative()"
+      >
+        <span class="tile__label">Balance</span>
+        <span class="tile__value">{{ formatSigned(summary().balance) }}</span>
+      </div>
     </div>
-    <div class="tile tile--expense">
-      <span class="tile__label">Egresos</span>
-      <span class="tile__value">{{ formatPrice(summary().expense) }}</span>
-    </div>
-    <div
-      class="tile"
-      [class.tile--expense]="isBalanceNegative()"
-      [class.tile--income]="!isBalanceNegative()"
-    >
-      <span class="tile__label">Balance</span>
-      <span class="tile__value">{{ formatSigned(summary().balance) }}</span>
-    </div>
-  </div>
-  <ul class="methods">
-    @for (method of methods; track method) {
-      <li class="method">
-        <span class="method__label">{{ methodLabels[method] }}</span>
-        <span class="method__value">{{ formatSigned(summary().byMethod[method]) }}</span>
-      </li>
-    }
-  </ul>
+    <ul class="methods">
+      @for (method of methods; track method) {
+        <li class="method">
+          <span class="method__label">{{ methodLabels[method] }}</span>
+          <span class="method__value">{{ formatSigned(summary().byMethod[method]) }}</span>
+        </li>
+      }
+    </ul>
+  }
 </nz-card>

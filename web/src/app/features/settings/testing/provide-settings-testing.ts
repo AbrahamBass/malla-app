@@ -1,5 +1,6 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
+import { provideConfirmDialogTesting } from '../../../shared/ui/confirm-dialog/provide-confirm-dialog-testing';
 import { CourtsState } from '../application/courts-state';
 import { EmployeesState } from '../application/employees-state';
 import { GetAgentTokenPrefix } from '../application/get-agent-token-prefix';
@@ -48,6 +49,7 @@ export function provideSettingsTesting(
 ): (Provider | EnvironmentProviders)[] {
   return [
     provideNzIconsTesting(),
+    ...provideConfirmDialogTesting(),
     CourtsState,
     GetGatewayStatus,
     SaveGateway,

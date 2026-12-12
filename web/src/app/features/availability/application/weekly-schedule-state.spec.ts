@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DaySchedule } from '../../../shared/domain/day-schedule';
+import { AvailabilityRepository } from '../domain/availability-repository';
+import { FakeAvailabilityRepository } from '../testing/fake-availability-repository';
 import { INITIAL_WEEK_SCHEDULE } from './initial-week';
 import { WeeklyScheduleState } from './weekly-schedule-state';
 
@@ -55,5 +57,23 @@ describe('WeeklyScheduleState', () => {
     state.setActive('monday', false);
 
     expect(week[0].isActive).toBe(true);
+  });
+
+  it('is not loading before the first load', () => {
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('is loading until the schedule resolves', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: AvailabilityRepository, useValue: new FakeAvailabilityRepository() }],
+    });
+    const loadingState = TestBed.inject(WeeklyScheduleState);
+
+    const loading = loadingState.load();
+
+    expect(loadingState.isLoading()).toBe(true);
+    await loading;
+    expect(loadingState.isLoading()).toBe(false);
   });
 });

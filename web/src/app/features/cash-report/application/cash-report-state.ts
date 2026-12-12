@@ -30,11 +30,13 @@ export class CashReportState {
   private readonly movementsState = signal<readonly CashMovement[]>(inject(INITIAL_MOVEMENTS));
   private readonly filterState = signal<MovementFilter>(defaultFilter());
   private readonly voidingState = signal<CashMovement | null>(null);
+  private readonly loading = signal(false);
 
   readonly movements = this.movementsState.asReadonly();
   readonly filter = this.filterState.asReadonly();
   readonly failure = this.failureCode.asReadonly();
   readonly voiding = this.voidingState.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   readonly page = this.pageState.asReadonly();
 
@@ -49,16 +51,9 @@ export class CashReportState {
 
   async load(): Promise<void> {
     this.isLoaded = true;
-    const query = this.query();
-    try {
-      const page = await this.repository.list(query);
-      if (query === this.query()) {
-        this.movementsState.set(page.movements);
-        this.savedPage.set(page);
-      }
-    } catch (error) {
-      this.fail(error);
-    }
+    this.loading.set(true);
+    await this.fetch();
+    this.loading.set(false);
   }
 
   register(request: NewMovementRequest): void {
@@ -108,7 +103,20 @@ export class CashReportState {
 
   private reloadIfLoaded(): void {
     if (this.isLoaded) {
-      void this.load();
+      void this.fetch();
+    }
+  }
+
+  private async fetch(): Promise<void> {
+    const query = this.query();
+    try {
+      const page = await this.repository.list(query);
+      if (query === this.query()) {
+        this.movementsState.set(page.movements);
+        this.savedPage.set(page);
+      }
+    } catch (error) {
+      this.fail(error);
     }
   }
 
