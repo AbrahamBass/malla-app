@@ -10,6 +10,12 @@
 | 06 Factus Pay and agent | 2026-12-02 | Done, Factus and PostgreSQL verification pending |
 | 07 Time limits, bundle, deploy | 2026-12-02 | Done, never run on Docker |
 | 08 Attendance and cash paging | 2026-12-02 | Done, PostgreSQL verification pending |
+| 09 Hosted PostgreSQL without Docker | 2026-12-11 | Code done, waiting for the Supabase pooler connection string (direct host is IPv6 only) |
+| 10 Page motion and skeletons | 2026-12-11 | Done, specs pass, not yet checked visually |
+| 11 12-hour hour labels | 2026-12-11 | Done |
+| 12 Confirm dialogs | 2026-12-11 | Done, not yet checked visually |
+| 13 Customer search and new booking dialog | 2026-12-11 | Done (API + UI), PostgreSQL verification pending |
+| 14 Booking payments, finishing and status look | 2026-12-11 | Done (API + UI), Factus credentials and PostgreSQL verification pending |
 
-Next: verify against PostgreSQL and the Factus sandbox before going live (see DEPLOY.md).
-Pending from user: Docker Desktop, Factus Pay sandbox credentials, n8n agent flow.
+Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
+Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
