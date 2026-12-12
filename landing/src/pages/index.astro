@@ -1,6 +1,5 @@
 ---
 import ClosingSection from '@/components/closing-section.astro';
-import DirectoryTeaser from '@/components/directory-teaser.astro';
 import FaqSection from '@/components/faq-section.astro';
 import FeaturesSection from '@/components/features-section.astro';
 import HeroSection from '@/components/hero-section.astro';
@@ -8,10 +7,7 @@ import JourneySection from '@/components/journey-section.astro';
 import StartSection from '@/components/start-section.astro';
 import { faqs } from '@/data/faqs';
 import BaseLayout from '@/layouts/base-layout.astro';
-import { api } from '@/lib/api';
 import { siteUrl } from '@/lib/config';
-
-const [cities, featured] = await Promise.all([api.getCities(), api.getCenters({ page: 1, pageSize: 3 })]);
 
 const jsonLd = [
   {
@@ -52,7 +48,6 @@ const jsonLd = [
   <HeroSection />
   <JourneySection />
   <FeaturesSection />
-  <DirectoryTeaser cities={cities.data} centers={featured.data.items} />
   <StartSection />
   <FaqSection />
   <ClosingSection />

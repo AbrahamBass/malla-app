@@ -29,9 +29,4 @@ export const faqs: Faq[] = [
     answer:
       'Sí. Ajustas horarios, bloqueos y tarifas por franja, día de la semana u hora pico, y los cambios aplican de inmediato en las reservas nuevas.',
   },
-  {
-    question: '¿Cómo aparece mi centro en el directorio?',
-    answer:
-      'Completas el perfil público de tu centro (fotos, descripción, deportes y WhatsApp), lo revisamos y lo publicamos. Solo se muestra lo que tú decides compartir.',
-  },
 ];

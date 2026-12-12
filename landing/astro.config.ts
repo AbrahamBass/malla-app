@@ -17,8 +17,6 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !hiddenPages.some((hidden) => new URL(page).pathname.replace(/\/$/, '') === hidden),
-      customPages: [`${site}/centros`],
-      customSitemaps: [`${site}/sitemap-centros.xml`],
     }),
   ],
   vite: {
