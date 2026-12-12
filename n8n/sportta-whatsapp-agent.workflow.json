@@ -1,0 +1,2291 @@
+{
+  "name": "Sportta - Agente de reservas WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2400,
+        400
+      ],
+      "id": "2d08da33-bf39-5075-8507-4c43e3d95d62",
+      "name": "WhatsApp Trigger",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "6s5g6bLNoc0ZwcaU",
+          "name": "WhatsApp OAuth account"
+        }
+      },
+      "webhookId": "9c3ad725-af2e-57fb-8499-343b36180421"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41cc935d-a75f-5154-8983-234e01020d31",
+              "name": "apiBase",
+              "value": "https://CAMBIA-ESTO.example.com/api/agent",
+              "type": "string"
+            },
+            {
+              "id": "c3842cc7-38f0-5620-bbd7-3b26b487c3dd",
+              "name": "phoneNumberId",
+              "value": "CAMBIA-TU-PHONE-NUMBER-ID",
+              "type": "string"
+            },
+            {
+              "id": "0baa88ab-7e41-526e-9682-d0d9f9fceb5d",
+              "name": "graphVersion",
+              "value": "v21.0",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2200,
+        400
+      ],
+      "id": "f9ea7a9d-d8e9-591b-b16e-dc34b662af11",
+      "name": "Config chat"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3fe659ae-8822-56bf-8ae5-f343457f498f",
+              "leftValue": "={{ $json.messages ? 'si' : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2000,
+        400
+      ],
+      "id": "ff8c123a-95ed-55b9-a11d-6b3cba4f89ef",
+      "name": "Es mensaje"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1800,
+        560
+      ],
+      "id": "00c1b901-03c1-5bf3-8892-f6ce1423c5c2",
+      "name": "Ignorar estado"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24b26ab9-4f21-50c2-8942-20296f149a8f",
+              "name": "type",
+              "value": "={{ $json.messages[0].type }}",
+              "type": "string"
+            },
+            {
+              "id": "98d705c2-1a0e-5493-a4eb-0bde41ffb178",
+              "name": "from",
+              "value": "={{ $json.messages[0].from }}",
+              "type": "string"
+            },
+            {
+              "id": "eb72c5db-12a9-56ae-8c16-1129a689868e",
+              "name": "text",
+              "value": "={{ $json.messages[0].text?.body ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e215dec2-6d15-5047-b338-bd2a4540f9c2",
+              "name": "payload",
+              "value": "={{ $json.messages[0].button?.payload ?? $json.messages[0].interactive?.list_reply?.id ?? $json.messages[0].interactive?.button_reply?.id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "21aceb5f-f864-51f6-9409-2a95b8e41c78",
+              "name": "messageId",
+              "value": "={{ $json.messages[0].id }}",
+              "type": "string"
+            },
+            {
+              "id": "25bab2f5-5187-5346-b4ef-34db67bf4f67",
+              "name": "session_id",
+              "value": "={{ $json.contacts[0].wa_id }}",
+              "type": "string"
+            },
+            {
+              "id": "73eb3f7e-d49c-5191-b407-155294fa9d88",
+              "name": "date_time",
+              "value": "={{ $json.messages[0].timestamp.toDateTime('s').toLocal() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1800,
+        400
+      ],
+      "id": "e1a506a6-c0f9-5295-afdd-7a1e5df7d4cc",
+      "name": "Normalizar"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6cb56a92-4545-5a34-9650-d7b31fdc0084",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6b56e741-76f3-5e23-b3f0-e9f64bd5d848",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "button",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Botón"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0bec54e8-47bf-5135-a0da-2d5a36667956",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "interactive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lista"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Otro"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1600,
+        400
+      ],
+      "id": "a8c480f7-4204-5c71-a1c5-c9d650548fc4",
+      "name": "Tipo de mensaje"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        900
+      ],
+      "id": "e2da1421-488a-5909-a12b-c126fab96230",
+      "name": "Tag solo_texto"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Normalizar').first().json.from }}_buffer",
+        "messageData": "={{ JSON.stringify({ message: $('Normalizar').first().json.text, sessionId: $('Normalizar').first().json.session_id, dateTime: $('Normalizar').first().json.date_time }) }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1400,
+        120
+      ],
+      "id": "657bf17a-6813-51ae-a9f4-d2299316eb1f",
+      "name": "Redis agregar",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "message",
+        "key": "={{ $('Normalizar').first().json.from }}_buffer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        120
+      ],
+      "id": "a9d3b974-0913-56bf-8654-266fec26f0dc",
+      "name": "Redis leer buffer",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "44259358-7b84-5945-b7fa-5c4b3cb67826",
+                    "leftValue": "={{ JSON.parse($json.message.last()).sessionId }}",
+                    "rightValue": "={{ $('Normalizar').first().json.session_id }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ignorar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5a5bfc7c-4d80-5797-adc0-2c445db0ae01",
+                    "leftValue": "={{ JSON.parse($json.message.last()).dateTime }}",
+                    "rightValue": "={{ $now.minus(7, 'seconds').toLocal() }}",
+                    "operator": {
+                      "type": "dateTime",
+                      "operation": "before"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Continuar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Esperar"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1000,
+        120
+      ],
+      "id": "331d0b5b-2aaf-5d74-be82-f5063b92fbc0",
+      "name": "Buffer"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        0
+      ],
+      "id": "14319fd0-cfbb-5bb5-a4e8-c5cf4f8449e6",
+      "name": "Buffer ignorado"
+    },
+    {
+      "parameters": {
+        "amount": 4,
+        "unit": "seconds"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        360
+      ],
+      "id": "346a21de-d448-5fe3-8236-737139b11601",
+      "name": "Esperar",
+      "webhookId": "01c1d0b3-d3db-5b6f-8f1a-7869724c09fa"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Normalizar').first().json.from }}_buffer"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -800,
+        120
+      ],
+      "id": "bd336bfb-ac0e-5df0-9e36-1ee0a1adacc8",
+      "name": "Redis borrar buffer",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "31ff8930-7563-5093-876b-0a6b34245885",
+              "name": "concat_message",
+              "value": "={{ $('Redis leer buffer').first().json.message.map(item => JSON.parse(item).message).join('\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -600,
+        120
+      ],
+      "id": "66445a6e-1656-5d00-a5a9-062a080d409b",
+      "name": "Unir texto"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "pending",
+        "key": "=name_{{ $('Normalizar').first().json.from }}",
+        "keyType": "string",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        120
+      ],
+      "id": "e6891132-6c0c-529a-ac8e-11e3ff5a4caf",
+      "name": "Esperando nombre",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fb38451a-6643-5609-b484-fcb0d3a3d93e",
+              "leftValue": "={{ $json.pending ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -200,
+        120
+      ],
+      "id": "fe22f3c0-a89b-52ee-b839-38e4fc8eb937",
+      "name": "Hay nombre pendiente"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "=name_{{ $('Normalizar').first().json.from }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d22816c-2817-55be-890f-7f020d810ab4",
+      "name": "Borrar espera nombre",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Unir texto').first().json.concat_message }}",
+        "options": {
+          "systemMessage": "=Eres un clasificador de mensajes de WhatsApp para un club de canchas deportivas. NO conversas y NO respondes al cliente: solo devuelves un JSON.\nHoy es {{ $now.setZone('America/Bogota').toFormat('cccc yyyy-LL-dd') }} (zona America/Bogota).\n\nDevuelve EXACTAMENTE un objeto JSON con estas claves y nada más (sin texto, sin markdown):\n{\"intent\":\"disponibilidad|mis_reservas|cancelar|ayuda|desconocido\",\"fecha\":\"YYYY-MM-DD o null\"}\n\nReglas:\n- disponibilidad: quiere ver horarios, canchas, precios o reservar. \"fecha\" es el día pedido; si no menciona ningún día, null.\n- Un mensaje que es solo una fecha (\"mañana\", \"el viernes\", \"25 de diciembre\") es disponibilidad con esa fecha.\n- mis_reservas: pregunta qué reservas tiene.\n- cancelar: quiere cancelar una reserva.\n- ayuda: saludo, menú o pide ayuda.\n- desconocido: cualquier otra cosa.\n- \"mañana\" = hoy + 1 día. \"el [día]\" = próxima ocurrencia de ese día (hoy cuenta si es hoy). \"el otro [día]\" = esa ocurrencia + 7 días.\n- Nunca devuelvas una fecha pasada: usa null."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        200,
+        240
+      ],
+      "id": "1a246470-0f23-54f0-9df2-827e4b08b790",
+      "name": "Intérprete IA",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        200,
+        460
+      ],
+      "id": "a1a474ff-01d3-51ab-9484-8671cf7001c7",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "oOvqm2lRKImFLqn0",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = String($json.output ?? '').replace(/```json|```/g, '').trim();\nlet data = {};\ntry {\n  data = JSON.parse(raw);\n} catch (error) {\n  data = {};\n}\nconst allowed = ['disponibilidad', 'mis_reservas', 'cancelar', 'ayuda', 'desconocido'];\nconst intent = allowed.includes(data.intent) ? data.intent : 'desconocido';\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.fecha ?? '')) ? data.fecha : '';\nreturn { json: { intent, fecha } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        240
+      ],
+      "id": "6c599dc3-2182-5ab7-b48e-97bc51640b30",
+      "name": "Parsear intención"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1962e411-cc0f-59ba-8a29-7887fdf72e04",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "disponibilidad",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "disponibilidad"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2c90c42c-a0ae-5b49-8bb8-fde1db0a9bf4",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "mis_reservas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mis_reservas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ff866ecc-d079-52b1-83f0-4ef52280e174",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "cancelar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cancelar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "363804e8-a8cd-533a-9f02-cfb0d1364a2d",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "ayuda",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ayuda"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "desconocido"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        240
+      ],
+      "id": "dd0f18b3-2d18-51e7-84dd-2c288ae364ea",
+      "name": "Intención"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c4436793-7136-596f-8714-063f1c5ba461",
+              "leftValue": "={{ $json.fecha }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        860,
+        100
+      ],
+      "id": "fb742c6c-b663-5ae5-8988-46489ae55d70",
+      "name": "Hay fecha"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        0
+      ],
+      "id": "d82b3e1c-68ed-5b94-a6e1-60a28513c99e",
+      "name": "Tag pedir_fecha"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        860,
+        420
+      ],
+      "id": "255e4297-0768-5219-a75a-27929fb1e5a2",
+      "name": "Tag menu"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        860,
+        520
+      ],
+      "id": "f9bb7a2c-87dd-5886-a019-a46540c134bb",
+      "name": "Tag no_entendido"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config chat').first().json.apiBase }}/availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "date",
+              "value": "={{ $json.fecha }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1080,
+        140
+      ],
+      "id": "47acf612-eea9-50d2-bcfc-9597f56d68e0",
+      "name": "API disponibilidad",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/bookings/lookup",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1080,
+        260
+      ],
+      "id": "addc2d3a-6d8c-5711-8379-c029fe5c4e94",
+      "name": "API mis reservas",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/bookings/lookup",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1080,
+        340
+      ],
+      "id": "3c4b807a-f9c3-568a-b13e-374c3231e497",
+      "name": "API reservas para cancelar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const payload = String($json.payload ?? '');\nconst parts = payload.split('|');\nconst head = parts[0];\nlet action = 'DESCONOCIDA';\nif (head === 'BOOK' && parts.length === 5) action = 'BOOK';\nif ((head === 'CONFIRM' || head === 'CANCEL') && parts[1]) action = head;\nif (head === 'MENU' && ['DISPONIBILIDAD', 'MIS_RESERVAS', 'CANCELAR'].includes(parts[1])) action = 'MENU_' + parts[1];\nreturn { json: { action, bookingId: parts[1] ?? '', courtId: parts[1] ?? '', date: parts[2] ?? '', startHour: Number(parts[3]), endHour: Number(parts[4]) } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        760
+      ],
+      "id": "97da305b-84e8-5c0c-8b9c-baa1eac58c54",
+      "name": "Parsear acción"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "388b3d24-97bc-5974-b50d-0ce9b141fbe5",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "BOOK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Reservar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "34d1c314-ee8d-5008-b16b-7c566ed2548b",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "CONFIRM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Confirmar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ada2e659-c791-505f-8ab0-fe7dddb0a8be",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "CANCEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3626064c-48fd-5e4a-8b1b-693e5c946927",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "MENU_DISPONIBILIDAD",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menú horarios"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "5d16edf4-1421-56b1-b4ea-19e901bb8c56",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "MENU_MIS_RESERVAS",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menú mis reservas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a26431ab-9acb-5602-ae66-78309499e97c",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "MENU_CANCELAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Menú cancelar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Desconocida"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1000,
+        760
+      ],
+      "id": "90401f73-65b6-50ae-b425-0f0c6cbaa830",
+      "name": "Acción"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/bookings/{{ $json.bookingId }}/confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -800,
+        880
+      ],
+      "id": "2793d41e-8300-57cd-aa6e-dc767c900422",
+      "name": "API confirmar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/bookings/{{ $json.bookingId }}/cancel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -800,
+        980
+      ],
+      "id": "02c697bf-3b30-55f3-af11-d2ecab48eee1",
+      "name": "API cancelar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst chat = $('Normalizar').first().json;\nconst stored = safe(() => $('Esperando nombre').first().json.pending);\nconst source = String(stored || chat.payload || '');\nconst [, courtId, date, start, end] = source.split('|');\nconst name = stored ? String(safe(() => $('Unir texto').first().json.concat_message) || '').trim().slice(0, 120) : '';\nreturn { json: {\n  courtId, date, startHour: Number(start), endHour: Number(end),\n  customerPhone: chat.from, customerName: name || undefined, idempotencyKey: chat.messageId,\n} };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -800,
+        640
+      ],
+      "id": "0fb94760-e667-5269-a335-d180c94bb842",
+      "name": "Preparar reserva"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/bookings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ courtId: $json.courtId, date: $json.date, startHour: $json.startHour, endHour: $json.endHour, customerPhone: $json.customerPhone, customerName: $json.customerName }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Idempotency-Key",
+              "value": "={{ $json.idempotencyKey }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -600,
+        640
+      ],
+      "id": "f8e50566-9bb8-5772-a431-e5f87236a6e8",
+      "name": "API crear reserva",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3585e39e-b5f7-51ef-8e0b-e479703a06b9",
+              "leftValue": "={{ ($json.statusCode == 404 && $json.body?.code == 'CUSTOMER_NOT_FOUND') ? 'si' : '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -400,
+        640
+      ],
+      "id": "14bb2550-a434-5c78-ade8-4f7f63818226",
+      "name": "Cliente nuevo"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=name_{{ $('Normalizar').first().json.from }}",
+        "value": "={{ $('Normalizar').first().json.payload }}",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        560
+      ],
+      "id": "dc6a2980-8e4d-56ea-bf72-1308b15f9a0c",
+      "name": "Guardar espera nombre",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3622b4a0-510d-5c8a-8939-9990ddd639ac",
+              "leftValue": "={{ $json.body?.payment?.qr ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -200,
+        740
+      ],
+      "id": "9881eefe-ecc6-52a0-a97e-618f5f18e9f5",
+      "name": "Con QR"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const qr = String($json.body.payment.qr);\nconst base64 = qr.includes(',') ? qr.split(',')[1] : qr;\nconst binary = await this.helpers.prepareBinaryData(Buffer.from(base64, 'base64'), 'qr.png', 'image/png');\nreturn { json: { ...$json }, binary: { qr: binary } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        700
+      ],
+      "id": "ea41f87d-b355-53fe-b851-203d2d10bf96",
+      "name": "QR a binario"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/{{ $('Config chat').first().json.graphVersion }}/{{ $('Config chat').first().json.phoneNumberId }}/media",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "messaging_product",
+              "value": "whatsapp"
+            },
+            {
+              "name": "type",
+              "value": "image/png"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "qr"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        200,
+        700
+      ],
+      "id": "a5be28c5-4a64-5987-8e17-93956df2db07",
+      "name": "Subir QR",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sportta-pagos",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -2400,
+        1500
+      ],
+      "id": "d93906b8-11c4-50f5-832f-60e0d0ca2cce",
+      "name": "Webhook pagos",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta webhook secret"
+        }
+      },
+      "webhookId": "15265c11-10ac-5744-9e07-0564f494148b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "aa586216-dcd6-5cc4-b855-554cf82c0bf7",
+              "name": "phoneNumberId",
+              "value": "CAMBIA-TU-PHONE-NUMBER-ID",
+              "type": "string"
+            },
+            {
+              "id": "f7a237e1-4cbe-5a7b-87e3-2575cfa9bf52",
+              "name": "graphVersion",
+              "value": "v21.0",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2200,
+        1500
+      ],
+      "id": "6b22fd07-2a70-54d3-9e26-870c8dc68407",
+      "name": "Config pagos"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2400,
+        1900
+      ],
+      "id": "4f71eaaf-145e-5f81-ba7d-3774f4d5b64a",
+      "name": "Cada hora"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "41cc935d-a75f-5154-8983-234e01020d31",
+              "name": "apiBase",
+              "value": "https://CAMBIA-ESTO.example.com/api/agent",
+              "type": "string"
+            },
+            {
+              "id": "c3842cc7-38f0-5620-bbd7-3b26b487c3dd",
+              "name": "phoneNumberId",
+              "value": "CAMBIA-TU-PHONE-NUMBER-ID",
+              "type": "string"
+            },
+            {
+              "id": "0baa88ab-7e41-526e-9682-d0d9f9fceb5d",
+              "name": "graphVersion",
+              "value": "v21.0",
+              "type": "string"
+            },
+            {
+              "id": "be1fd568-24a7-5301-bf48-390f91bda9c7",
+              "name": "today",
+              "value": "={{ $now.setZone('America/Bogota').toFormat('yyyy-LL-dd') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2200,
+        1900
+      ],
+      "id": "7fe88ed9-47c2-5a66-952d-d262ea5832b2",
+      "name": "Config recordatorios"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.apiBase }}/pending-confirmations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "date",
+              "value": "={{ $json.today }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -2000,
+        1900
+      ],
+      "id": "b7647b17-572c-5b6a-8b1d-90e4d690f38e",
+      "name": "API pendientes",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const cfg = $('Config recordatorios').first().json;\nconst response = $input.first().json;\nif (response.statusCode !== 200 || !Array.isArray(response.body)) return [];\nconst now = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Bogota' }));\nconst hour = now.getHours();\nreturn response.body\n  .filter((b) => b.startHour > hour && b.startHour - hour <= 3)\n  .map((b) => ({ json: {\n    bookingId: b.bookingId, phone: b.customerPhone, courtName: b.courtName,\n    date: cfg.today, startHour: b.startHour, endHour: b.endHour,\n    phoneNumberId: cfg.phoneNumberId, graphVersion: cfg.graphVersion,\n  } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1800,
+        1900
+      ],
+      "id": "7191c5a8-bcc8-5a47-aa8e-bd0a99acdd74",
+      "name": "Recordatorios"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "sent",
+        "key": "=reminded_{{ $json.bookingId }}",
+        "keyType": "string",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1600,
+        1900
+      ],
+      "id": "f47fac39-f9fb-5737-83b3-64054d5d8f6a",
+      "name": "Redis ya recordado",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f91c359d-0f5b-5914-a76c-e2413d8b39cd",
+              "leftValue": "={{ $json.sent ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1400,
+        1900
+      ],
+      "id": "c667b4db-5927-52a4-b0dd-69ed314264f7",
+      "name": "Sin recordar"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=reminded_{{ $('Recordatorios').item.json.bookingId }}",
+        "value": "1",
+        "keyType": "string",
+        "expire": true,
+        "ttl": 86400
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1200,
+        1900
+      ],
+      "id": "1d8df0c5-339e-5de7-b06e-87b9c54ed2d4",
+      "name": "Marcar recordado",
+      "credentials": {
+        "redis": {
+          "id": "Oj74XMLRvhDi7poP",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1000,
+        1900
+      ],
+      "id": "f0c1506f-efa1-5d9e-b21f-a187beef5771",
+      "name": "Tag recordatorio"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst prev = $prevNode.name;\nconst clean = (s) => String(s ?? '').replace(/\\s+/g, ' ').trim();\nconst money = (n) => '$ ' + String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\nconst hour = (h) => { const x = ((Number(h) % 24) + 24) % 24; return `${x % 12 === 0 ? 12 : x % 12} ${x < 12 ? 'AM' : 'PM'}`; };\nconst range = (a, b) => `${hour(a)} a ${hour(b)}`;\nconst DAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];\nconst MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];\nconst day = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`; };\nconst waNumber = (p) => { const digits = String(p).replace(/\\D/g, ''); return digits.length === 10 ? '57' + digits : digits; };\nconst template = (name, body = [], extra = []) => ({ type: 'template', template: { name, language: { code: 'es' }, components: [\n  ...extra.filter((c) => c.type === 'header'),\n  ...(body.length ? [{ type: 'body', parameters: body.map((t) => ({ type: 'text', text: clean(t) || '-' })) }] : []),\n  ...extra.filter((c) => c.type !== 'header'),\n] } });\nconst quick = (payloads) => payloads.map((payload, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));\nconst MENU = ['MENU|DISPONIBILIDAD', 'MENU|MIS_RESERVAS', 'MENU|CANCELAR'];\n\nconst chat = safe(() => $('Normalizar').first().json);\nconst chatCfg = safe(() => $('Config chat').first().json);\nlet to = chat ? chat.from : '';\nlet cfg = chatCfg || {};\nlet reminder = null;\nlet notice = null;\nif (prev === 'Tag recordatorio') {\n  reminder = $('Recordatorios').item.json;\n  to = reminder.phone;\n  cfg = reminder;\n} else if (prev === 'Config pagos') {\n  notice = $json.body;\n  to = notice.customer.phone;\n  cfg = $json;\n}\n\nconst body = $json.body;\nconst status = $json.statusCode;\nconst code = body && body.code;\nconst fail = () => template('error_tecnico');\nlet message;\n\nswitch (prev) {\n  case 'Tag solo_texto': message = template('solo_texto'); break;\n  case 'Tag pedir_fecha': message = template('pedir_fecha'); break;\n  case 'Tag no_entendido': message = template('no_entendido', [], quick(MENU)); break;\n  case 'Tag menu': message = template('menu_bienvenida', [], quick(MENU)); break;\n  case 'Guardar espera nombre': message = template('pedir_nombre'); break;\n  case 'API disponibilidad': {\n    const date = safe(() => $('Parsear intención').first().json.fecha) || '';\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    let left = 10;\n    const sections = [];\n    for (const court of body) {\n      const rows = [];\n      for (const h of court.hours) {\n        if (left === 0) break;\n        left -= 1;\n        rows.push({\n          id: `BOOK|${court.courtId}|${date}|${h.hour}|${h.hour + 1}`,\n          title: `${hour(h.hour)} · ${money(h.price)}`.slice(0, 24),\n          description: clean(`${court.courtName}${court.advancePercentage ? ' · anticipo ' + court.advancePercentage + '%' : ''}`).slice(0, 72),\n        });\n      }\n      if (rows.length) sections.push({ title: clean(court.courtName).slice(0, 24), rows });\n    }\n    message = sections.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: `Horarios disponibles para ${day(date)}. Elige uno para reservar.` }, action: { button: 'Ver horarios', sections } } }\n      : template('sin_disponibilidad', [day(date)]);\n    break;\n  }\n  case 'API mis reservas': {\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    message = body.length\n      ? template('mis_reservas', [body.map((b) => `${day(b.date)} ${range(b.startHour, b.endHour)} en ${b.courtName}`).join(' · ')])\n      : template('sin_reservas');\n    break;\n  }\n  case 'API reservas para cancelar': {\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    const rows = body.slice(0, 10).map((b) => ({\n      id: `CANCEL|${b.id}`,\n      title: `${day(b.date)} ${hour(b.startHour)}`.slice(0, 24),\n      description: clean(b.courtName).slice(0, 72),\n    }));\n    message = rows.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: '¿Cuál reserva quieres cancelar?' }, action: { button: 'Ver reservas', sections: [{ title: 'Tus reservas', rows }] } } }\n      : template('sin_reservas');\n    break;\n  }\n  case 'API cancelar':\n    if (status === 200) message = template('cancelacion_ok', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'CANCELLATION_TOO_LATE') message = template('cancelacion_tardia');\n    else message = fail();\n    break;\n  case 'API confirmar':\n    if (status === 200) message = template('reserva_confirmada', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'PAYMENT_PENDING') message = template('pago_pendiente');\n    else message = fail();\n    break;\n  case 'Con QR':\n  case 'API crear reserva':\n    if (status === 201 && !(body.payment && body.payment.qr)) {\n      message = template('reserva_creada', [body.courtName, day(body.date), range(body.startHour, body.endHour), money(body.totalPrice)], quick([`CONFIRM|${body.id}`, `CANCEL|${body.id}`]));\n    } else if (code === 'TIME_CONFLICT') message = template('horario_no_disponible');\n    else message = fail();\n    break;\n  case 'Subir QR': {\n    const b = $('API crear reserva').first().json.body;\n    message = template('pago_qr', [b.courtName, day(b.date), range(b.startHour, b.endHour), money(b.payment.amount), b.payment.brebKey, '20'],\n      [{ type: 'header', parameters: [{ type: 'image', image: { id: $json.id } }] }]);\n    break;\n  }\n  case 'Config pagos':\n    if (notice.event === 'payment.settled') {\n      const pending = notice.booking.pending;\n      message = template('pago_recibido', [money(notice.payment.amount), notice.booking.courtName, day(notice.booking.date), range(notice.booking.startHour, notice.booking.endHour),\n        pending > 0 ? `Saldo pendiente: ${money(pending)}.` : 'Tu reserva está pagada por completo.']);\n    } else message = template('pago_en_revision');\n    break;\n  case 'Tag recordatorio':\n    message = template('recordatorio_confirmar', [reminder.courtName, day(reminder.date), range(reminder.startHour, reminder.endHour)], quick([`CONFIRM|${reminder.bookingId}`, `CANCEL|${reminder.bookingId}`]));\n    break;\n  default: message = fail();\n}\n\nreturn { json: { phoneNumberId: cfg.phoneNumberId, graphVersion: cfg.graphVersion || 'v21.0', payload: { messaging_product: 'whatsapp', to: waNumber(to), ...message } } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        700
+      ],
+      "id": "1299ffb7-6b23-59d5-97a8-773ad7337b93",
+      "name": "Plantillas"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/{{ $json.graphVersion }}/{{ $json.phoneNumberId }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1640,
+        700
+      ],
+      "id": "338a29b2-00ee-5d24-a664-e7a91aac060f",
+      "name": "Enviar WhatsApp",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud token"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config chat": {
+      "main": [
+        [
+          {
+            "node": "Es mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es mensaje": {
+      "main": [
+        [
+          {
+            "node": "Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ignorar estado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar": {
+      "main": [
+        [
+          {
+            "node": "Tipo de mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo de mensaje": {
+      "main": [
+        [
+          {
+            "node": "Redis agregar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parsear acción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parsear acción",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag solo_texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis agregar": {
+      "main": [
+        [
+          {
+            "node": "Redis leer buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis leer buffer": {
+      "main": [
+        [
+          {
+            "node": "Buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buffer": {
+      "main": [
+        [
+          {
+            "node": "Buffer ignorado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis borrar buffer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Esperar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar": {
+      "main": [
+        [
+          {
+            "node": "Redis leer buffer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis borrar buffer": {
+      "main": [
+        [
+          {
+            "node": "Unir texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unir texto": {
+      "main": [
+        [
+          {
+            "node": "Esperando nombre",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperando nombre": {
+      "main": [
+        [
+          {
+            "node": "Hay nombre pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay nombre pendiente": {
+      "main": [
+        [
+          {
+            "node": "Borrar espera nombre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Intérprete IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intérprete IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intérprete IA": {
+      "main": [
+        [
+          {
+            "node": "Parsear intención",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear intención": {
+      "main": [
+        [
+          {
+            "node": "Intención",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intención": {
+      "main": [
+        [
+          {
+            "node": "Hay fecha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API mis reservas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API reservas para cancelar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag menu",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag no_entendido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hay fecha": {
+      "main": [
+        [
+          {
+            "node": "API disponibilidad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag pedir_fecha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear acción": {
+      "main": [
+        [
+          {
+            "node": "Acción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acción": {
+      "main": [
+        [
+          {
+            "node": "Preparar reserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API confirmar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API cancelar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag pedir_fecha",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API mis reservas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API reservas para cancelar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag no_entendido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar espera nombre": {
+      "main": [
+        [
+          {
+            "node": "Preparar reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar reserva": {
+      "main": [
+        [
+          {
+            "node": "API crear reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API crear reserva": {
+      "main": [
+        [
+          {
+            "node": "Cliente nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cliente nuevo": {
+      "main": [
+        [
+          {
+            "node": "Guardar espera nombre",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Con QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Con QR": {
+      "main": [
+        [
+          {
+            "node": "QR a binario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QR a binario": {
+      "main": [
+        [
+          {
+            "node": "Subir QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook pagos": {
+      "main": [
+        [
+          {
+            "node": "Config pagos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada hora": {
+      "main": [
+        [
+          {
+            "node": "Config recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config recordatorios": {
+      "main": [
+        [
+          {
+            "node": "API pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API pendientes": {
+      "main": [
+        [
+          {
+            "node": "Recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Redis ya recordado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis ya recordado": {
+      "main": [
+        [
+          {
+            "node": "Sin recordar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sin recordar": {
+      "main": [
+        [
+          {
+            "node": "Marcar recordado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar recordado": {
+      "main": [
+        [
+          {
+            "node": "Tag recordatorio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plantillas": {
+      "main": [
+        [
+          {
+            "node": "Enviar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag solo_texto": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag pedir_fecha": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag menu": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag no_entendido": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API disponibilidad": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API mis reservas": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API reservas para cancelar": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API confirmar": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API cancelar": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar espera nombre": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir QR": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config pagos": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
