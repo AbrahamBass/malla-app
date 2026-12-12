@@ -26,3 +26,14 @@ Pages `/centros`, `/centros/{ciudad}` and `/centros/{ciudad}/{slug}` with search
 ## Open items
 Who on our side moderates; initial cities; list of sports; whether "precio desde" is shown; retention of rejected photos.
 Status: planned, not built.
+
+## API contract (agreed before building)
+Business admin (JWT, Admin), camelCase JSON:
+- `GET /api/public-profile` -> `{ slug, city, department, address, latitude, longitude, description, sports: string[], whatsapp, isListed, status: 'draft'|'pendingReview'|'published'|'rejected', rejectionReason, photos: [{ id, position, url400, url800, url1600 }], publicUrl, canSubmit, missing: string[] }` (`missing` uses `city`, `address`, `description`, `whatsapp`, `sport`, `photo`).
+- `PUT /api/public-profile` `{ city, department?, address, latitude?, longitude?, description, sports (1 to 6), whatsapp (10 to 15 digits), isListed }` -> profile. Editing a published profile keeps it published; the first publication needs approval.
+- `POST /api/public-profile/submit` -> profile in `pendingReview` (409 `PROFILE_INCOMPLETE` when something is missing).
+- `POST /api/public-profile/photos` multipart field `file` (jpeg, png or webp, up to 5 MB, up to 8 photos) -> photo; errors `INVALID_IMAGE`, `PHOTO_TOO_LARGE`, `PHOTO_LIMIT`.
+- `DELETE /api/public-profile/photos/{id}`; `PUT /api/public-profile/photos/order` `{ ids: string[] }` (first is the cover).
+Platform (header `X-Platform-Key`): `GET /api/platform/profiles?status=&page=&pageSize=`, `POST /api/platform/profiles/{id}/approve`, `POST .../reject` `{ reason }`, `POST .../unpublish`.
+Public (anonymous, cached): `GET /api/public/cities` -> `[{ city, citySlug, centers }]`; `GET /api/public/centers?city=&sport=&q=&page=&pageSize=` -> `{ items: [{ slug, name, city, citySlug, address, sports, priceFrom, courtCount, cover: { url400, url800 } | null }], total }`; `GET /api/public/centers/{slug}` -> center with `description`, `latitude`, `longitude`, `mapsUrl`, `whatsapp`, `whatsappUrl`, `photos`, `courts: [{ name, category, pricePerHour }]`, `hours: [{ weekday, opensAt, closesAt }]` (404 unless published and listed).
+Storage: `Storage:Provider` `supabase` (bucket `centers`, public read) or `local` (development), keys in `appsettings.Local.json`.
