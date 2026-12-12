@@ -3,7 +3,6 @@ import { RejectedChangeError } from '../../../core/http/rejected-change-error';
 import { OpeningHours } from '../../../core/opening-hours';
 import { IsoDate, toIsoDate } from '../../../shared/domain/iso-date';
 import { Booking } from '../domain/booking';
-import { StatusChange } from '../domain/booking-actions';
 import { datesWithBookings, filterBookings } from '../domain/booking-filters';
 import { BookingRepository } from '../domain/booking-repository';
 import { BookingWindow, bookingWindow, isInWindow } from '../domain/booking-window';
@@ -19,6 +18,7 @@ export class BookingCalendarState {
   private readonly courtsState = signal(inject(INITIAL_COURTS));
   private readonly bookingsState = signal(inject(INITIAL_BOOKINGS));
   private readonly failureCode = signal<string | null>(null);
+  private readonly loading = signal(false);
   private loadedWindow: BookingWindow | null = null;
 
   private readonly modeState = signal<CalendarMode>('week');
@@ -29,6 +29,7 @@ export class BookingCalendarState {
   private readonly openedBookingState = signal<Booking | null>(null);
 
   readonly failure = this.failureCode.asReadonly();
+  readonly isLoading = this.loading.asReadonly();
 
   readonly mode = this.modeState.asReadonly();
   readonly selectedDate = this.selectedDateState.asReadonly();
@@ -56,12 +57,14 @@ export class BookingCalendarState {
   }
 
   async load(): Promise<void> {
+    this.loading.set(true);
     await this.attempt(async () => {
       const [courts] = await Promise.all([this.repository.listCourts(), this.openingHours.load()]);
       this.courtsState.set(courts);
       this.showAllCourts();
     });
     await this.refresh();
+    this.loading.set(false);
   }
 
   refresh(): Promise<void> {
@@ -71,20 +74,9 @@ export class BookingCalendarState {
       const bookings = await this.repository.list(window);
       if (this.loadedWindow === window) {
         this.bookingsState.set(bookings);
+        this.syncOpenedBooking();
       }
     });
-  }
-
-  async changeOpenedBooking(status: StatusChange): Promise<void> {
-    const booking = this.openedBooking();
-    if (!booking) {
-      return;
-    }
-    this.closeBooking();
-    await this.attempt(() => this.repository.changeStatus(booking.id, status));
-    if (!this.failure()) {
-      await this.refresh();
-    }
   }
 
   setMode(mode: CalendarMode): void {
@@ -130,6 +122,12 @@ export class BookingCalendarState {
 
   closeBooking(): void {
     this.openedBookingState.set(null);
+  }
+
+  private syncOpenedBooking(): void {
+    this.openedBookingState.update(
+      (opened) => this.bookings.find((booking) => booking.id === opened?.id) ?? opened,
+    );
   }
 
   private refreshIfOutsideWindow(): void {

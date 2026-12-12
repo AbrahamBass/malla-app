@@ -32,5 +32,9 @@
       <label nz-radio-button nzValue="day">Día</label>
     </nz-radio-group>
   </div>
-  <app-booking-grid />
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 10 }" />
+  } @else {
+    <app-booking-grid />
+  }
 </nz-card>

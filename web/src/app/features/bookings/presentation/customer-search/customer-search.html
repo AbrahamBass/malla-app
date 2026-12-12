@@ -1,0 +1,72 @@
+<div class="search">
+  <nz-input-wrapper>
+    <nz-icon nzInputPrefix nzType="search" />
+    <input
+      nz-input
+      id="customer-search"
+      autocomplete="off"
+      maxlength="80"
+      placeholder="Buscar por nombre o teléfono"
+      aria-label="Buscar cliente"
+      [ngModel]="search.term()"
+      (ngModelChange)="search.type($event)"
+    />
+  </nz-input-wrapper>
+  <div class="panel" aria-live="polite">
+    @switch (search.phase()) {
+      @case ('idle') {
+        <p class="panel__message">
+          Escribe al menos {{ minLength }} caracteres para buscar por nombre o teléfono.
+        </p>
+      }
+      @case ('searching') {
+        <p class="panel__message">
+          <nz-spin nzSimple nzSize="small" />
+          Buscando clientes…
+        </p>
+      }
+      @case ('failed') {
+        <p class="panel__message panel__message--error">
+          No fue posible buscar clientes.
+          <button nz-button nzType="link" nzSize="small" type="button" (click)="search.retry()">
+            Reintentar
+          </button>
+        </p>
+      }
+      @case ('done') {
+        @if (search.isEmpty()) {
+          <p class="panel__message">No encontramos clientes con «{{ search.term().trim() }}».</p>
+        } @else {
+          <ul class="results" aria-label="Clientes encontrados">
+            @for (row of rows(); track row.customer.id) {
+              <li>
+                <button type="button" class="result" (click)="select(row.customer)">
+                  <nz-avatar class="result__avatar" nzSize="small" [nzText]="row.initials" />
+                  <span class="result__text">
+                    <span class="result__name">
+                      <app-highlighted-text [text]="row.customer.fullName" [term]="search.term()" />
+                    </span>
+                    <span class="result__phone">
+                      <app-highlighted-text [text]="row.customer.phone" [term]="search.term()" />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+    <div class="panel__footer">
+      @if (search.hasMore()) {
+        <span class="panel__count">
+          Mostrando {{ search.customers().length }} de {{ search.total() }}
+        </span>
+      }
+      <button nz-button nzType="link" nzSize="small" type="button" (click)="requestNew()">
+        <nz-icon nzType="user-add" />
+        Crear cliente nuevo
+      </button>
+    </div>
+  </div>
+</div>

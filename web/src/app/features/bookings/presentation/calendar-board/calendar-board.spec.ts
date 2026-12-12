@@ -104,4 +104,16 @@ describe('CalendarBoard', () => {
   it('renders the booking grid', () => {
     expect(element.querySelector('app-booking-grid')).not.toBeNull();
   });
+
+  it('shows a skeleton while the data loads', async () => {
+    const loading = TestBed.inject(BookingCalendarState).load();
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).not.toBeNull();
+
+    await loading;
+    fixture.detectChanges();
+
+    expect(element.querySelector('nz-skeleton')).toBeNull();
+  });
 });

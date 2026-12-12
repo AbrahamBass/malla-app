@@ -1,14 +1,197 @@
+.summary {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  min-width: 0;
+
+  &__row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    &--name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+  }
+
+  &__icon {
+    color: var(--brand-color);
+    font-size: 20px;
+  }
+}
+
 .court-dot {
   display: inline-block;
+  flex: none;
   width: 10px;
   height: 10px;
-  margin-right: 6px;
   border-radius: 50%;
 }
 
-.actions {
+.notice {
+  margin-top: 16px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  color: var(--brand-color);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.payments {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eef0f6;
+}
+
+.balance {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  &__pending {
+    padding: 2px 10px;
+    color: #b45309;
+    font-weight: 700;
+    background: #fef3c7;
+    border-radius: 999px;
+
+    &--clear {
+      color: var(--income-color);
+      background: #dcfce7;
+    }
+  }
+}
+
+.charge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.payment-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.payment {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f2f7;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &__icon {
+    color: var(--brand-color);
+    font-size: 22px;
+  }
+
+  &__method {
+    flex: 1;
+    min-width: 96px;
+  }
+
+  &__amount {
+    color: var(--brand-color);
+  }
+
+  app-payment-qr {
+    display: block;
+    margin-top: 8px;
+  }
+}
+
+.pay {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: 16px;
+  padding: 16px;
+  background: #f7f9fd;
+  border: 1px solid #e3e6ef;
+  border-radius: 10px;
+
+  &__title {
+    margin: 0;
+    color: var(--brand-color);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  &__note,
+  &__help,
+  &__error {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  &__note,
+  &__help {
+    color: rgba(0, 0, 0, 0.65);
+  }
+
+  &__error {
+    color: var(--expense-color);
+  }
+
+  &__submit {
+    align-self: flex-end;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  nz-input-number {
+    width: 100%;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__hint {
+    margin: 0;
+    color: #b45309;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 }

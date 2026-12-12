@@ -1,0 +1,20 @@
+<div class="qr" [class.qr--large]="isLarge()">
+  @if (payment().qr; as source) {
+    <img class="qr__image" [src]="source" alt="Código QR de la transferencia" />
+  }
+  <p class="qr__amount">{{ amount() }}</p>
+  <p class="qr__hint">El cliente escanea el QR para pagar</p>
+  @if (payment().brebKey; as key) {
+    <div class="qr__key">
+      <span class="qr__key-label">Llave Bre-B</span>
+      <code class="qr__key-value">{{ key }}</code>
+      <button nz-button nzSize="small" type="button" (click)="copy(key)">
+        <nz-icon nzType="copy" />
+        {{ copyLabel() }}
+      </button>
+    </div>
+  }
+  <span class="qr__send" nz-tooltip nzTooltipTitle="Próximamente">
+    <button nz-button type="button" disabled>Enviar al cliente</button>
+  </span>
+</div>

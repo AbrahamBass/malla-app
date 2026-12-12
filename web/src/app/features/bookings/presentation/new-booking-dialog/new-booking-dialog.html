@@ -1,87 +1,164 @@
 <nz-modal
   nzTitle="Nueva reserva"
-  nzOkText="Crear reserva"
-  nzCancelText="Cerrar"
+  nzClassName="booking-modal"
+  [nzWidth]="640"
   [nzVisible]="slot() !== null"
-  [nzOkDisabled]="!canSave()"
-  [nzOkLoading]="state.isSaving()"
-  (nzOnOk)="save()"
+  [nzFooter]="footer"
   (nzOnCancel)="close()"
 >
   <ng-container *nzModalContent>
-    <p class="when">{{ date() | date: "EEEE d 'de' MMMM" }} · {{ startTime() }}</p>
-    @if (hasNoCourts()) {
-      <p role="status">No hay canchas disponibles en este horario.</p>
-    } @else {
-      <label class="field">
-        <span>Cancha</span>
-        <nz-select nzId="booking-court" [ngModel]="courtId()" (ngModelChange)="courtId.set($event)">
-          @for (court of courts(); track court.courtId) {
-            <nz-option [nzValue]="court.courtId" [nzLabel]="court.courtName" />
+    @if (slot(); as current) {
+      @if (hasNoCourts()) {
+        <p role="status">No hay canchas disponibles en este horario.</p>
+      } @else {
+        <section class="schedule">
+          <app-date-card [date]="current.date" [times]="times()" />
+          <div class="schedule__fields">
+            <label class="field">
+              <span>Cancha</span>
+              <nz-select
+                nzId="booking-court"
+                [nzCustomTemplate]="courtTemplate"
+                [ngModel]="courtId()"
+                (ngModelChange)="courtId.set($event)"
+              >
+                @for (court of courts(); track court.courtId) {
+                  <nz-option nzCustomContent [nzValue]="court.courtId" [nzLabel]="court.courtName">
+                    <span
+                      class="court-dot"
+                      [style.background-color]="colorOf(court.courtId)"
+                    ></span>
+                    {{ court.courtName }}
+                  </nz-option>
+                }
+              </nz-select>
+            </label>
+            <label class="field">
+              <span>Duración</span>
+              <nz-select
+                nzId="booking-duration"
+                [ngModel]="duration()"
+                (ngModelChange)="duration.set($event)"
+              >
+                @for (hours of durations(); track hours) {
+                  <nz-option [nzValue]="hours" [nzLabel]="hours + ' h'" />
+                }
+              </nz-select>
+            </label>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">Cliente</h3>
+          @if (selectedCustomer(); as chosen) {
+            <div class="customer-card">
+              <nz-avatar class="customer-card__avatar" [nzText]="initialsOf(chosen.fullName)" />
+              <div class="customer-card__text">
+                <strong>{{ chosen.fullName }}</strong>
+                <span>{{ chosen.phone }}</span>
+              </div>
+              <button nz-button nzType="link" type="button" (click)="changeCustomer()">
+                Cambiar
+              </button>
+            </div>
+          } @else if (customerMode() === 'new') {
+            <div class="new-customer">
+              <label class="field">
+                <span>Nombre del cliente</span>
+                <input
+                  nz-input
+                  id="booking-name"
+                  maxlength="120"
+                  [ngModel]="newName()"
+                  (ngModelChange)="newName.set($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Teléfono</span>
+                <input
+                  nz-input
+                  id="booking-phone"
+                  type="tel"
+                  maxlength="20"
+                  [ngModel]="newPhone()"
+                  (ngModelChange)="newPhone.set($event)"
+                />
+              </label>
+              @if (isPhoneInvalid()) {
+                <p class="hint hint--error" role="alert">
+                  Escribe un teléfono válido, de 7 a 20 dígitos.
+                </p>
+              }
+              <button nz-button nzType="link" type="button" (click)="backToSearch()">
+                Buscar un cliente existente
+              </button>
+            </div>
+          } @else {
+            <app-customer-search
+              (selected)="selectCustomer($event)"
+              (newRequested)="startNewCustomer($event)"
+            />
           }
-        </nz-select>
-      </label>
-      <label class="field">
-        <span>Duración</span>
-        <nz-select
-          nzId="booking-duration"
-          [ngModel]="duration()"
-          (ngModelChange)="duration.set($event)"
-        >
-          @for (hours of durations(); track hours) {
-            <nz-option [nzValue]="hours" [nzLabel]="hours + ' h'" />
-          }
-        </nz-select>
-      </label>
-      <label class="field">
-        <span>Cliente</span>
-        <input
-          nz-input
-          id="booking-name"
-          maxlength="120"
-          [ngModel]="customerName()"
-          (ngModelChange)="customerName.set($event)"
-        />
-      </label>
-      <label class="field">
-        <span>Teléfono</span>
-        <input
-          nz-input
-          id="booking-phone"
-          type="tel"
-          maxlength="20"
-          [ngModel]="customerPhone()"
-          (ngModelChange)="customerPhone.set($event)"
-        />
-      </label>
-      <label class="field">
-        <span>Pago</span>
-        <nz-select nzId="booking-method" [ngModel]="method()" (ngModelChange)="method.set($event)">
-          @for (option of paymentOptions; track option.label) {
-            <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
-          }
-        </nz-select>
-      </label>
-      @if (method() !== 'pending') {
-        <label class="field">
-          <span>Valor pagado</span>
-          <nz-input-number
-            nzId="booking-amount"
-            nzPrefix="$"
-            [nzMin]="1"
-            [nzStep]="1000"
-            [nzPrecision]="0"
-            [ngModel]="amount()"
-            (ngModelChange)="amount.set($event)"
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">Pago</h3>
+          <app-payment-method-picker
+            label="Forma de pago"
+            [options]="choiceOptions"
+            [(value)]="method"
           />
-        </label>
+          @if (method() !== 'pending') {
+            <label class="field field--amount">
+              <span>Valor pagado</span>
+              <nz-input-number
+                nzId="booking-amount"
+                nzPrefix="$"
+                [nzMin]="1"
+                [nzMax]="total()"
+                [nzStep]="1000"
+                [nzPrecision]="0"
+                [nzFormatter]="formatMoney"
+                [nzParser]="parseMoney"
+                [ngModel]="amount()"
+                (ngModelChange)="amount.set($event)"
+              />
+            </label>
+            @if (isAmountTooHigh()) {
+              <p class="hint hint--error" role="alert">
+                El pago no puede superar el total ({{ totalLabel() }}).
+              </p>
+            }
+          }
+        </section>
+
+        <div class="total">
+          <span>Total a pagar</span>
+          <strong class="total__amount">{{ totalLabel() }}</strong>
+        </div>
       }
-      <p class="total">
-        Total: <strong>{{ totalLabel() }}</strong>
-      </p>
-    }
-    @if (failure(); as message) {
-      <p role="alert">{{ message }}</p>
+      @if (failure(); as message) {
+        <nz-alert class="notice" nzType="error" nzShowIcon [nzMessage]="message" />
+      }
     }
   </ng-container>
 </nz-modal>
+
+<ng-template #courtTemplate let-selected>
+  <span class="court-dot" [style.background-color]="selectedCourtColor()"></span>
+  {{ selected.nzLabel }}
+</ng-template>
+
+<ng-template #footer>
+  <button nz-button type="button" (click)="close()">Cerrar</button>
+  <button
+    nz-button
+    nzType="primary"
+    type="button"
+    [disabled]="!canSave()"
+    [nzLoading]="state.isSaving()"
+    (click)="save()"
+  >
+    Crear reserva
+  </button>
+</ng-template>

@@ -2,8 +2,7 @@
   <ul class="legend">
     @for (status of statuses; track status) {
       <li class="legend__item">
-        <span class="swatch" [class]="'swatch--' + status" aria-hidden="true"></span>
-        {{ labels[status] }}
+        <app-booking-status-tag [status]="status" />
       </li>
     }
   </ul>

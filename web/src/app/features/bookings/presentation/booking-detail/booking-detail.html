@@ -1,47 +1,224 @@
 <nz-modal
   nzTitle="Detalle de la reserva"
-  nzOkText="Cerrar"
+  nzClassName="booking-modal"
+  [nzWidth]="600"
   [nzVisible]="booking() !== null"
-  [nzCancelText]="null"
   [nzClosable]="true"
-  (nzOnOk)="close()"
+  [nzFooter]="footer"
   (nzOnCancel)="close()"
 >
   <ng-container *nzModalContent>
-    @if (booking(); as current) {
-      <nz-descriptions nzBordered nzSize="small" [nzColumn]="1">
-        <nz-descriptions-item nzTitle="Cliente">{{ current.customerName }}</nz-descriptions-item>
-        <nz-descriptions-item nzTitle="Cancha">
-          <span class="court-dot" [style.background-color]="courtColor()"></span>
-          {{ court()?.name }} · {{ court()?.category }}
-        </nz-descriptions-item>
-        <nz-descriptions-item nzTitle="Fecha">
-          {{ date() | date: "EEEE d 'de' MMMM 'de' y" }}
-        </nz-descriptions-item>
-        <nz-descriptions-item nzTitle="Horario">{{ times() }}</nz-descriptions-item>
-        <nz-descriptions-item nzTitle="Total">{{ total() }}</nz-descriptions-item>
-        <nz-descriptions-item nzTitle="Estado">
-          <nz-tag>{{ statusLabel() }}</nz-tag>
-        </nz-descriptions-item>
-      </nz-descriptions>
-      @if (actions().length > 0) {
-        <div class="actions">
-          @for (action of actions(); track action.status) {
-            <button
-              nz-button
-              type="button"
-              [nzDanger]="action.isDanger"
-              nz-popconfirm
-              [nzPopconfirmTitle]="action.question"
-              nzOkText="Sí"
-              nzCancelText="No"
-              (nzOnConfirm)="change(action.status)"
-            >
-              {{ action.label }}
-            </button>
+    @if (view(); as current) {
+      <div class="summary">
+        <app-date-card [date]="current.date" [times]="times()" />
+        <div class="info">
+          <div class="info__row info__row--name">
+            <nz-icon class="info__icon" nzType="booking-customer" nzTheme="fill" />
+            <span>{{ current.customerName }}</span>
+          </div>
+          @if (detail(); as loaded) {
+            <div class="info__row">
+              <nz-icon class="info__icon" nzType="booking-phone" nzTheme="fill" />
+              <span>{{ loaded.customerPhone }}</span>
+            </div>
           }
+          <div class="info__row">
+            <nz-icon class="info__icon" nzType="booking-court" nzTheme="fill" />
+            <span class="court-dot" [style.background-color]="courtColor()"></span>
+            <span>{{ court()?.name }} · {{ court()?.category }}</span>
+          </div>
+          <div class="info__row">
+            <app-booking-status-tag [status]="current.status" />
+          </div>
         </div>
+      </div>
+      @if (failure(); as message) {
+        <nz-alert
+          class="notice"
+          nzType="error"
+          nzShowIcon
+          [nzMessage]="message"
+          [nzAction]="retryAction"
+        />
       }
+      <section class="payments">
+        <h3 class="section-title">Pagos</h3>
+        @if (state.isLoading()) {
+          <nz-skeleton class="payments__skeleton" [nzActive]="true" [nzParagraph]="{ rows: 3 }" />
+        } @else if (detail(); as loaded) {
+          <nz-progress
+            [nzPercent]="paidPercent()"
+            [nzShowInfo]="false"
+            [nzStrokeWidth]="10"
+            [nzStrokeColor]="isFullyPaid() ? 'var(--income-color)' : 'var(--action-color)'"
+          />
+          <div class="balance">
+            <span>
+              Pagado <strong>{{ paidLabel() }}</strong> de {{ totalLabel() }}
+            </span>
+            @if (isFullyPaid()) {
+              <span class="balance__pending balance__pending--clear">Pago completo</span>
+            } @else {
+              <span class="balance__pending">Pendiente {{ pendingLabel() }}</span>
+            }
+          </div>
+          @if (charge(); as pendingCharge) {
+            <div class="charge">
+              <app-payment-qr [payment]="pendingCharge" size="large" />
+              <button
+                nz-button
+                nzType="link"
+                nzSize="small"
+                type="button"
+                (click)="state.dismissCharge()"
+              >
+                Ocultar QR
+              </button>
+            </div>
+          }
+          @if (loaded.payments.length > 0) {
+            <ul class="payment-list">
+              @for (payment of loaded.payments; track payment.id) {
+                <li class="payment">
+                  <div class="payment__row">
+                    <nz-icon
+                      class="payment__icon"
+                      [nzType]="methodAppearance[payment.method].icon"
+                      nzTheme="fill"
+                    />
+                    <span class="payment__method">{{
+                      methodAppearance[payment.method].label
+                    }}</span>
+                    <strong class="payment__amount">{{ formatPrice(payment.amount) }}</strong>
+                    <nz-tag [nzColor]="paymentStatus[payment.status].color">
+                      {{ paymentStatus[payment.status].label }}
+                    </nz-tag>
+                    @if (
+                      payment.status === 'pending' && payment.qr && payment.id !== charge()?.id
+                    ) {
+                      <button
+                        nz-button
+                        nzType="link"
+                        nzSize="small"
+                        type="button"
+                        (click)="toggleQr(payment.id)"
+                      >
+                        {{ expandedQrId() === payment.id ? 'Ocultar QR' : 'Ver QR' }}
+                      </button>
+                    }
+                  </div>
+                  @if (expandedQrId() === payment.id) {
+                    <app-payment-qr [payment]="payment" />
+                  }
+                </li>
+              }
+            </ul>
+            @if (state.hasPendingCharge()) {
+              <button
+                nz-button
+                nzType="link"
+                nzSize="small"
+                type="button"
+                (click)="state.refresh()"
+              >
+                Actualizar pagos
+              </button>
+            }
+          }
+          @if (canPay()) {
+            <div class="pay">
+              <h4 class="pay__title">Registrar pago</h4>
+              @if (maxAmount() === 0) {
+                <p class="pay__note">
+                  Hay un cobro por transferencia pendiente que cubre el saldo. Espera a que el
+                  cliente pague.
+                </p>
+              } @else {
+                <app-payment-method-picker [options]="methodOptions" [(value)]="method" />
+                <label class="field">
+                  <span>Valor a pagar</span>
+                  <nz-input-number
+                    nzId="payment-amount"
+                    nzPrefix="$"
+                    [nzMin]="1"
+                    [nzMax]="maxAmount()"
+                    [nzStep]="1000"
+                    [nzPrecision]="0"
+                    [nzFormatter]="formatMoney"
+                    [nzParser]="parseMoney"
+                    [ngModel]="amount()"
+                    (ngModelChange)="amount.set($event)"
+                  />
+                </label>
+                @if (amountError(); as error) {
+                  <p class="pay__error" role="alert">{{ error }}</p>
+                } @else {
+                  <p class="pay__help">
+                    Máximo a registrar: <strong>{{ maxAmountLabel() }}</strong>
+                    @if (hasOpenCharge()) {
+                      · hay un cobro por transferencia pendiente
+                    }
+                  </p>
+                }
+                <button
+                  nz-button
+                  nzType="primary"
+                  type="button"
+                  class="pay__submit"
+                  [nzLoading]="state.isSaving()"
+                  [disabled]="!canSubmit()"
+                  (click)="submitPayment()"
+                >
+                  {{ submitLabel() }}
+                </button>
+              }
+            </div>
+          }
+        }
+      </section>
     }
   </ng-container>
 </nz-modal>
+
+<ng-template #retryAction>
+  @if (!detail()) {
+    <button nz-button nzSize="small" type="button" (click)="state.retry()">Reintentar</button>
+  }
+</ng-template>
+
+<ng-template #footer>
+  <div class="footer">
+    @if (finishHint(); as hint) {
+      <p class="footer__hint" role="status">{{ hint }}</p>
+    }
+    <div class="footer__actions">
+      <div class="footer__group">
+        @for (action of secondaryActions(); track action.status) {
+          <button
+            nz-button
+            type="button"
+            nzDanger
+            [disabled]="action.isDisabled"
+            (click)="ask(action.status)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
+      <div class="footer__group">
+        <button nz-button type="button" (click)="close()">Cerrar</button>
+        @for (action of primaryActions(); track action.status) {
+          <button
+            nz-button
+            type="button"
+            nzType="primary"
+            [disabled]="action.isDisabled"
+            (click)="ask(action.status)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+</ng-template>

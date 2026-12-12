@@ -1,15 +1,19 @@
+import { CopyOutline, SearchOutline, UserAddOutline } from '@ant-design/icons-angular/icons';
 import { EnvironmentProviders, Provider, signal } from '@angular/core';
 import { OpeningHours } from '../../../core/opening-hours';
 import { DaySchedule } from '../../../shared/domain/day-schedule';
 import { WEEKDAYS } from '../../../shared/domain/weekday';
+import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { provideUiTesting } from '../../../shared/testing/provide-ui-testing';
 import { BookingCalendarState } from '../application/booking-calendar-state';
 import { INITIAL_BOOKINGS, INITIAL_COURTS } from '../application/initial-calendar';
+import { BookingDetailState } from '../application/booking-detail-state';
 import { NewBookingState } from '../application/new-booking-state';
 import { BookingRepository } from '../domain/booking-repository';
 import { FakeBookingRepository } from './fake-booking-repository';
 import { Booking } from '../domain/booking';
 import { Court } from '../domain/court';
+import { BOOKING_ICONS } from '../presentation/booking-icons';
 import { aCourt } from './builders';
 
 export const TEST_TODAY = new Date(2026, 9, 8, 10, 0);
@@ -37,7 +41,9 @@ export function provideBookingsTesting(
   ];
   return [
     ...provideUiTesting(),
+    provideNzIcons([...BOOKING_ICONS, CopyOutline, SearchOutline, UserAddOutline]),
     BookingCalendarState,
+    BookingDetailState,
     NewBookingState,
     {
       provide: BookingRepository,

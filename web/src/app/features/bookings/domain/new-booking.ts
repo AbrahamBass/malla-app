@@ -1,11 +1,5 @@
 import { IsoDate } from '../../../shared/domain/iso-date';
-
-export type ManualPaymentMethod = 'cash' | 'card_terminal' | 'transfer';
-
-export interface ManualPayment {
-  readonly method: ManualPaymentMethod;
-  readonly amount: number;
-}
+import { NewPayment } from './booking-payment';
 
 export interface NewBooking {
   readonly courtId: string;
@@ -14,5 +8,5 @@ export interface NewBooking {
   readonly endHour: number;
   readonly customerName: string;
   readonly customerPhone: string;
-  readonly payment: ManualPayment | null;
+  readonly payment: NewPayment | null;
 }

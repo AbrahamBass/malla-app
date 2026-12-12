@@ -1,11 +1,19 @@
 const MESSAGES: Readonly<Record<string, string>> = {
+  BOOKING_NOT_PAID: 'La reserva debe estar pagada por completo para finalizarla.',
+  BOOKING_NOT_PAYABLE: 'La reserva ya no admite pagos.',
   BOOKING_NOT_STARTED: 'La reserva todavía no ha empezado.',
+  AMOUNT_NOT_CHARGEABLE:
+    'La transferencia debe ser de mínimo $ 1.000 y no puede superar el límite del proveedor de pagos.',
   ALREADY_VOIDED: 'El movimiento ya estaba anulado.',
   CANNOT_REMOVE_YOURSELF: 'No puedes eliminar tu propio usuario.',
   DUPLICATE: 'Ya existe un registro con ese nombre.',
+  INVALID_METHOD: 'El método de pago no es válido.',
   PAST_DATE: 'No se permiten fechas pasadas.',
+  PAYMENTS_NOT_CONFIGURED:
+    'Los pagos por transferencia no están configurados. Revisa la configuración de pagos.',
+  PAYMENT_PROVIDER_ERROR: 'No fue posible generar el cobro. Intenta de nuevo en unos minutos.',
   POLICY_IN_USE: 'Hay canchas que usan esta política.',
-  PAYMENT_TOO_HIGH: 'El pago supera el total de la reserva.',
+  PAYMENT_TOO_HIGH: 'El pago supera el saldo pendiente de la reserva.',
   RATE_OVERLAP: 'Ya existe una tarifa en ese horario.',
   TIME_CONFLICT: 'Ese horario ya no está disponible.',
   USERNAME_TAKEN: 'El usuario ya existe.',

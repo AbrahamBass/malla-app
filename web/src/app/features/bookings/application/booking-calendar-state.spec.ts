@@ -154,4 +154,45 @@ describe('BookingCalendarState', () => {
     state.closeBooking();
     expect(state.openedBooking()).toBeNull();
   });
+
+  it('keeps the opened booking in sync with the refreshed calendar', async () => {
+    const refreshed = { ...thursdayCourtOne, status: 'completed' } as const;
+    const repository = TestBed.inject(BookingRepository) as FakeBookingRepository;
+    vi.spyOn(repository, 'list').mockResolvedValue([refreshed]);
+    state.openBooking(thursdayCourtOne);
+
+    await state.refresh();
+
+    expect(state.openedBooking()).toEqual(refreshed);
+  });
+
+  it('keeps the opened booking when the refreshed calendar no longer lists it', async () => {
+    const repository = TestBed.inject(BookingRepository) as FakeBookingRepository;
+    vi.spyOn(repository, 'list').mockResolvedValue([]);
+    state.openBooking(thursdayCourtOne);
+
+    await state.refresh();
+
+    expect(state.openedBooking()).toBe(thursdayCourtOne);
+  });
+
+  it('is not loading before the first load', () => {
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('is loading until the first load resolves', async () => {
+    const loading = state.load();
+
+    expect(state.isLoading()).toBe(true);
+    await loading;
+    expect(state.isLoading()).toBe(false);
+  });
+
+  it('is not loading when moving to a date outside the loaded window', async () => {
+    await state.load();
+
+    state.selectDate('2026-12-01');
+
+    expect(state.isLoading()).toBe(false);
+  });
 });

@@ -1,0 +1,45 @@
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 8px;
+  color: rgba(0, 0, 0, 0.75);
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #d9dce6;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    border-color: var(--action-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--action-color);
+    outline-offset: 2px;
+  }
+
+  &--selected {
+    color: var(--brand-color);
+    font-weight: 600;
+    background: var(--brand-tint);
+    border-color: var(--action-color);
+    box-shadow: 0 0 0 1px var(--action-color);
+  }
+
+  &__icon {
+    color: var(--brand-color);
+    font-size: 26px;
+  }
+}

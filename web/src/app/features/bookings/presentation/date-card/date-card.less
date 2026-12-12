@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  flex: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 132px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #d9dce6;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 31, 97, 0.08);
+
+  &__month {
+    width: 100%;
+    padding: 4px 0;
+    color: var(--brand-color);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--brand-tint);
+  }
+
+  &__day {
+    margin-top: 6px;
+    color: var(--brand-color);
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  &__weekday {
+    color: rgba(0, 0, 0, 0.65);
+    font-size: 13px;
+    text-transform: capitalize;
+  }
+
+  &__times {
+    width: 100%;
+    margin-top: 8px;
+    padding: 6px 4px;
+    color: var(--action-color);
+    font-size: 12px;
+    font-weight: 600;
+    border-top: 1px dashed #d9dce6;
+  }
+}

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzCardModule } from 'ng-zorro-antd/card';
+import { NzSkeletonModule } from 'ng-zorro-antd/skeleton';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzRadioModule } from 'ng-zorro-antd/radio';
 import { BookingCalendarState } from '../../application/booking-calendar-state';
@@ -11,7 +12,15 @@ import { describeVisibleRange } from '../calendar-format';
 
 @Component({
   selector: 'app-calendar-board',
-  imports: [FormsModule, NzCardModule, NzButtonModule, NzIconModule, NzRadioModule, BookingGrid],
+  imports: [
+    FormsModule,
+    NzCardModule,
+    NzSkeletonModule,
+    NzButtonModule,
+    NzIconModule,
+    NzRadioModule,
+    BookingGrid,
+  ],
   templateUrl: './calendar-board.html',
   styleUrl: './calendar-board.less',
   changeDetection: ChangeDetectionStrategy.OnPush,

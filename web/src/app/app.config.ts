@@ -10,11 +10,14 @@ import {
   CloudFill,
   CopyOutline,
   DeleteOutline,
+  ExclamationCircleOutline,
   LockOutline,
   LogoutOutline,
   MenuFoldOutline,
   MenuUnfoldOutline,
   PlusOutline,
+  SearchOutline,
+  UserAddOutline,
   UserOutline,
 } from '@ant-design/icons-angular/icons';
 import { provideNzNativeDateAdapter } from 'ng-zorro-antd/core/time';
@@ -23,6 +26,7 @@ import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { routes } from './app.routes';
 import { OpeningHours } from './core/opening-hours';
 import { WeeklyScheduleState } from './features/availability/application/weekly-schedule-state';
+import { BOOKING_ICONS } from './features/bookings/presentation/booking-icons';
 import { NAV_ICONS } from './layout/sidebar/nav-icons';
 
 registerLocaleData(es);
@@ -41,13 +45,17 @@ export const appConfig: ApplicationConfig = {
       CloudFill,
       CopyOutline,
       DeleteOutline,
+      ExclamationCircleOutline,
       LockOutline,
       LogoutOutline,
       MenuFoldOutline,
       MenuUnfoldOutline,
       PlusOutline,
+      SearchOutline,
+      UserAddOutline,
       UserOutline,
       ...NAV_ICONS,
+      ...BOOKING_ICONS,
     ]),
   ],
 };
