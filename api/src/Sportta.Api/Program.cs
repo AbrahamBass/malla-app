@@ -14,6 +14,7 @@ using Sportta.Api.Repositories;
 using Sportta.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
 var services = builder.Services;
 var configuration = builder.Configuration;
 
@@ -51,6 +52,9 @@ services.AddScoped<IPaymentRepository, PaymentRepository>();
 services.AddScoped<PaymentGatewayService>();
 services.AddScoped<PaymentSettlement>();
 services.AddScoped<IJobHandler, VerifyPaymentJob>();
+services.AddScoped<BookingPaymentService>();
+services.AddScoped<ICustomerRepository, CustomerRepository>();
+services.AddScoped<CustomerService>();
 services.AddScoped<AgentBookingService>();
 services.AddExceptionHandler<ApiExceptionHandler>();
 services.AddProblemDetails();
