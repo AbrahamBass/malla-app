@@ -1,3 +1,5 @@
+@import (reference) '../status-markers.less';
+
 .legend {
   display: flex;
   flex-direction: column;
@@ -9,5 +11,20 @@
   &__item {
     display: flex;
     align-items: center;
+    gap: 8px;
   }
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 18px;
+  color: #fff;
+  font-size: 12px;
+  background: var(--brand-color);
+  border-radius: 4px;
+
+  .status-markers();
 }
