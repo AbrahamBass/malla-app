@@ -12,6 +12,12 @@ namespace Sportta.Api.Infrastructure.Payments;
 
 public record FactusCredentials(Guid BusinessId, string Email, string Password);
 
+public class FactusLimits
+{
+    public int MinimumCharge { get; set; } = 10_000;
+    public int MaximumCharge { get; set; } = 12_100_000;
+}
+
 public record Collection(string ReferenceCode, string Status, decimal Amount, string? BrebKey, string? Qr)
 {
     public bool IsPaid => Status == "paid";
@@ -48,8 +54,10 @@ public class FactusTokens
     public void Forget(Guid businessId) => _tokens.TryRemove(businessId, out _);
 }
 
-public class FactusPayClient(HttpClient http, FactusTokens tokens) : IFactusPayClient
+public class FactusPayClient(HttpClient http, FactusTokens tokens, ILogger<FactusPayClient> logger) : IFactusPayClient
 {
+    private const int MaxMessageLength = 200;
+
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
         NumberHandling = JsonNumberHandling.AllowReadingFromString
@@ -82,7 +90,7 @@ public class FactusPayClient(HttpClient http, FactusTokens tokens) : IFactusPayC
         using (response)
         {
             if (!response.IsSuccessStatusCode)
-                throw Failure($"status {(int)response.StatusCode}");
+                throw await RejectionAsync(response, token);
             var envelope = await ReadAsync<CollectionEnvelope>(response, token);
             var data = envelope.Data ?? throw Failure("empty response");
             return new Collection(data.ReferenceCode, data.Status, data.Amount, data.BrebKey, data.Qr);
@@ -107,8 +115,64 @@ public class FactusPayClient(HttpClient http, FactusTokens tokens) : IFactusPayC
     private static StringContent Body(object value) =>
         new(JsonSerializer.Serialize(value), Encoding.UTF8, "application/json");
 
-    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken token) =>
-        JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(token), Json) ?? throw Failure("unreadable response");
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken token)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<T>(await response.Content.ReadAsStringAsync(token), Json)
+                ?? throw Failure("unreadable response");
+        }
+        catch (JsonException)
+        {
+            throw Failure("unreadable response");
+        }
+    }
+
+    private async Task<DomainException> RejectionAsync(HttpResponseMessage response, CancellationToken token)
+    {
+        var status = (int)response.StatusCode;
+        var message = await ProviderMessageAsync(response, token);
+        logger.LogWarning("Factus Pay answered {StatusCode} to {Method} {Path}: {ProviderMessage}",
+            status, response.RequestMessage?.Method, response.RequestMessage?.RequestUri?.AbsolutePath, message ?? "no message");
+        var isRejection = status is 400 or 422 && message is not null;
+        return isRejection
+            ? new DomainException("PAYMENT_PROVIDER_REJECTED", $"Factus Pay rechazó el cobro: {message}", StatusCodes.Status422UnprocessableEntity)
+            : Failure($"status {status}");
+    }
+
+    private static async Task<string?> ProviderMessageAsync(HttpResponseMessage response, CancellationToken token)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(token));
+            var root = document.RootElement;
+            if (root.TryGetProperty("errors", out var errors) && FirstError(errors) is { } detail)
+                return Trim(detail);
+            return root.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
+                ? Trim(message.GetString()!)
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static string? FirstError(JsonElement errors)
+    {
+        if (errors.ValueKind != JsonValueKind.Object)
+            return null;
+        foreach (var field in errors.EnumerateObject())
+        {
+            var first = field.Value.ValueKind == JsonValueKind.Array ? field.Value.EnumerateArray().FirstOrDefault() : field.Value;
+            if (first.ValueKind == JsonValueKind.String)
+                return first.GetString();
+        }
+
+        return null;
+    }
+
+    private static string Trim(string message) => message.Length <= MaxMessageLength ? message : message[..MaxMessageLength];
 
     private static DomainException Failure(string detail) =>
         new("PAYMENT_PROVIDER_ERROR", $"Factus Pay no respondió correctamente ({detail}).", StatusCodes.Status502BadGateway);
@@ -168,12 +232,15 @@ public static class PaymentsSetup
     {
         services.AddSingleton<SecretBox>();
         services.AddSingleton<FactusTokens>();
+        services.AddSingleton(provider =>
+            provider.GetRequiredService<IConfiguration>().GetSection("Factus").Get<FactusLimits>() ?? new FactusLimits());
         services.AddHttpClient<IFactusPayClient, FactusPayClient>((provider, client) =>
         {
             var url = provider.GetRequiredService<IConfiguration>()["Factus:BaseUrl"] ?? SandboxUrl;
             client.BaseAddress = new Uri(url.TrimEnd('/') + "/");
             client.Timeout = CallTimeout;
-        });
+            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
         return services;
     }
 }

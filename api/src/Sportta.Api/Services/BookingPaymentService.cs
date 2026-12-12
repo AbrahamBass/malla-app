@@ -15,11 +15,10 @@ public class BookingPaymentService(
     PaymentGatewayService gateway,
     IFactusPayClient factus,
     IJobQueue jobs,
+    FactusLimits limits,
     TimeProvider clock,
     ILogger<BookingPaymentService> logger)
 {
-    private const int MinimumTransfer = 1000;
-    private const int MaximumTransfer = 12_100_000;
     private static readonly TimeSpan QrLifetime = TimeSpan.FromMinutes(20);
     private static readonly PaymentMethod[] Accepted = [PaymentMethod.Cash, PaymentMethod.CardTerminal, PaymentMethod.Transfer];
     private static readonly BookingStatus[] Payable = [BookingStatus.Pending, BookingStatus.Confirmed];
@@ -88,8 +87,10 @@ public class BookingPaymentService(
 
     private async Task<BookingPaymentResponse> RequestTransferAsync(Booking booking, int amount, CancellationToken token)
     {
-        if (amount is < MinimumTransfer or > MaximumTransfer)
-            throw DomainException.Conflict("AMOUNT_NOT_CHARGEABLE", "El valor no se puede cobrar por Factus Pay.");
+        if (amount < limits.MinimumCharge)
+            throw DomainException.Conflict("AMOUNT_NOT_CHARGEABLE", $"El valor mínimo para pagar por transferencia es ${limits.MinimumCharge:N0}.");
+        if (amount > limits.MaximumCharge)
+            throw DomainException.Conflict("AMOUNT_NOT_CHARGEABLE", $"El valor máximo para pagar por transferencia es ${limits.MaximumCharge:N0}.");
         var credentials = await gateway.CredentialsAsync(token);
         var payment = new BookingPayment
         {
@@ -114,12 +115,13 @@ public class BookingPaymentService(
             await payments.SaveAsync(token);
             return Describe(payment);
         }
-        catch (Exception exception) when (exception is DomainException or HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (!token.IsCancellationRequested)
         {
             payment.Status = PaymentStatus.Failed;
             await payments.SaveAsync(CancellationToken.None);
             logger.LogError(exception, "Charge for payment {PaymentId} failed", payment.Id);
-            throw new DomainException("PAYMENT_PROVIDER_ERROR", "No fue posible generar el cobro. Intenta de nuevo.", StatusCodes.Status502BadGateway);
+            throw exception as DomainException
+                ?? new DomainException("PAYMENT_PROVIDER_ERROR", "No fue posible generar el cobro. Intenta de nuevo.", StatusCodes.Status502BadGateway);
         }
     }
 

@@ -25,12 +25,12 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
 
-        var response = await Pay(client, id, "cash", 500);
+        var response = await Pay(client, id, "cash", 5000);
         var detail = await Detail(client, id);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-        Assert.Equal(500, detail.GetProperty("paidAmount").GetInt32());
-        Assert.Equal(1500, detail.GetProperty("pendingAmount").GetInt32());
+        Assert.Equal(5000, detail.GetProperty("paidAmount").GetInt32());
+        Assert.Equal(15000, detail.GetProperty("pendingAmount").GetInt32());
         Assert.Single(detail.GetProperty("payments").EnumerateArray());
     }
 
@@ -40,11 +40,11 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
 
-        await Pay(client, id, "cardTerminal", 700);
+        await Pay(client, id, "cardTerminal", 7000);
         var page = await client.GetFromJsonAsync<JsonElement>("/api/cash-movements?category=booking");
 
         Assert.Equal(1, page.GetProperty("total").GetInt32());
-        Assert.Equal(700, page.GetProperty("items")[0].GetProperty("amount").GetInt32());
+        Assert.Equal(7000, page.GetProperty("items")[0].GetProperty("amount").GetInt32());
     }
 
     [Fact]
@@ -52,9 +52,9 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
     {
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
-        await Pay(client, id, "cash", 1500);
+        await Pay(client, id, "cash", 15000);
 
-        var response = await Pay(client, id, "cash", 501);
+        var response = await Pay(client, id, "cash", 5001);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -67,7 +67,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
 
-        var response = await Pay(client, id, method, 500);
+        var response = await Pay(client, id, method, 5000);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -77,7 +77,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
     {
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
-        await Pay(client, id, "cash", 500);
+        await Pay(client, id, "cash", 5000);
         await MoveToThePast(id);
 
         var response = await client.PostAsJsonAsync($"/api/bookings/{id}/status", new { status = "completed" });
@@ -90,8 +90,8 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
     {
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
-        await Pay(client, id, "cash", 500);
-        await Pay(client, id, "cardTerminal", 1500);
+        await Pay(client, id, "cash", 5000);
+        await Pay(client, id, "cardTerminal", 15000);
         await MoveToThePast(id);
 
         var response = await client.PostAsJsonAsync($"/api/bookings/{id}/status", new { status = "completed" });
@@ -106,8 +106,8 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         await ConfigureGateway(client);
         var id = await BookTwoHours(client, court);
 
-        var transfer = await Pay(client, id, "transfer", 1500);
-        var tooMuch = await Pay(client, id, "cash", 501);
+        var transfer = await Pay(client, id, "transfer", 15000);
+        var tooMuch = await Pay(client, id, "cash", 5001);
         var detail = await Detail(client, id);
 
         Assert.Equal(HttpStatusCode.Created, transfer.StatusCode);
@@ -124,14 +124,14 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var (client, court) = await BusinessWithCourt();
         await ConfigureGateway(client);
         var id = await BookTwoHours(client, court);
-        await Pay(client, id, "transfer", 2000);
+        await Pay(client, id, "transfer", 20000);
 
         _api.Factus.MarkPaid(_api.Factus.References.Single());
         using (var scope = _api.Services.CreateScope())
             await SettleAsync(scope, id);
         var detail = await Detail(client, id);
 
-        Assert.Equal(2000, detail.GetProperty("paidAmount").GetInt32());
+        Assert.Equal(20000, detail.GetProperty("paidAmount").GetInt32());
         Assert.Equal(0, detail.GetProperty("pendingAmount").GetInt32());
     }
 
@@ -141,9 +141,26 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var (client, court) = await BusinessWithCourt();
         var id = await BookTwoHours(client, court);
 
-        var response = await Pay(client, id, "transfer", 1000);
+        var response = await Pay(client, id, "transfer", 10000);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Refuses_a_transfer_below_the_minimum_without_calling_the_provider()
+    {
+        var (client, court) = await BusinessWithCourt();
+        await ConfigureGateway(client);
+        var id = await BookTwoHours(client, court);
+
+        var charged = _api.Factus.References.Count;
+
+        var response = await Pay(client, id, "transfer", 3000);
+        var detail = await Detail(client, id);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(charged, _api.Factus.References.Count);
+        Assert.Empty(detail.GetProperty("payments").EnumerateArray());
     }
 
     [Fact]
@@ -154,7 +171,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
         var id = await BookTwoHours(client, court);
         _api.Factus.IsDown = true;
 
-        var response = await Pay(client, id, "transfer", 1000);
+        var response = await Pay(client, id, "transfer", 10000);
         _api.Factus.IsDown = false;
         var detail = await Detail(client, id);
 
@@ -264,7 +281,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
             week = new[] { "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday" }
                 .Select(weekday => new { weekday, isActive = true, opensAt = "08:00", closesAt = "22:00" })
         });
-        var court = await (await Post(client, "/api/courts", new CourtRequest("Cancha", "Pádel", 1000, null)))
+        var court = await (await Post(client, "/api/courts", new CourtRequest("Cancha", "Pádel", 10_000, null)))
             .Content.ReadFromJsonAsync<CourtResponse>();
         return (client, court!.Id);
     }

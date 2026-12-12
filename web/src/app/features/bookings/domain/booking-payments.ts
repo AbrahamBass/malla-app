@@ -5,7 +5,7 @@ import { BookingPayment, PaymentMethod } from './booking-payment';
 const PAYABLE_STATUSES: readonly BookingStatus[] = ['pending', 'confirmed'];
 const CHARGE_LIFETIME_MS = 20 * 60 * 1000;
 const MIN_AMOUNT = 1;
-const MIN_TRANSFER_AMOUNT = 1000;
+const MIN_TRANSFER_AMOUNT = 10_000;
 
 export function canPay(detail: Pick<BookingDetail, 'status' | 'pendingAmount'>): boolean {
   return PAYABLE_STATUSES.includes(detail.status) && detail.pendingAmount > 0;

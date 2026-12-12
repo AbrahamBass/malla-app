@@ -18,11 +18,10 @@ public class AgentBookingService(
     PaymentGatewayService gateway,
     IFactusPayClient factus,
     IJobQueue jobs,
+    FactusLimits limits,
     TimeProvider clock,
     ILogger<AgentBookingService> logger)
 {
-    private const int MinimumCharge = 1000;
-    private const int MaximumCharge = 12_100_000;
     private static readonly TimeSpan Hold = TimeSpan.FromMinutes(20);
 
     public async Task<List<AgentCourtResponse>> AvailabilityAsync(DateOnly date, CancellationToken token)
@@ -148,7 +147,7 @@ public class AgentBookingService(
             var collection = await factus.CreateAsync(credentials, payment.Reference, payment.Amount, Hold, token);
             return new AgentPaymentResponse(payment.Amount, payment.Status, collection.Qr, collection.BrebKey, booking.HoldExpiresAt);
         }
-        catch (Exception exception) when (exception is DomainException or HttpRequestException or TaskCanceledException)
+        catch (Exception exception) when (!token.IsCancellationRequested)
         {
             booking.Status = BookingStatus.Cancelled;
             payment.Status = PaymentStatus.Failed;
@@ -223,14 +222,14 @@ public class AgentBookingService(
     private static int PercentageOf(Court court, Dictionary<Guid, int> percentages) =>
         court.PaymentPolicyId is { } id ? percentages.GetValueOrDefault(id) : 0;
 
-    private static int Advance(int total, int percentage)
+    private int Advance(int total, int percentage)
     {
         if (percentage == 0)
             return 0;
         var advance = (int)Math.Ceiling(total * (long)percentage / 100m);
-        if (total < MinimumCharge || advance > MaximumCharge)
+        if (total < limits.MinimumCharge || advance > limits.MaximumCharge)
             throw DomainException.Conflict("AMOUNT_NOT_CHARGEABLE", "El valor no se puede cobrar por Factus Pay.");
-        return Math.Max(advance, MinimumCharge);
+        return Math.Max(advance, limits.MinimumCharge);
     }
 
     private static DomainException CustomerNotFound() => DomainException.NotFound("CUSTOMER_NOT_FOUND", "El cliente no existe.");
