@@ -11,10 +11,13 @@ public static class DatabaseSetup
     public static IServiceCollection AddDatabase(this IServiceCollection services)
     {
         services.AddSingleton<SlowQueryInterceptor>();
+        services.AddSingleton<AuditInterceptor>();
         services.AddDbContext<AppDbContext>((provider, options) =>
         {
             Configure(options, provider.GetRequiredService<IConfiguration>().GetConnectionString("Default"));
-            options.AddInterceptors(provider.GetRequiredService<SlowQueryInterceptor>());
+            options.AddInterceptors(
+                provider.GetRequiredService<SlowQueryInterceptor>(),
+                provider.GetRequiredService<AuditInterceptor>());
         });
         return services;
     }

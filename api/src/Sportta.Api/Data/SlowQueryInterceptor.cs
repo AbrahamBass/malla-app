@@ -30,7 +30,7 @@ public class SlowQueryInterceptor(ILogger<SlowQueryInterceptor> logger) : DbComm
     private void Report(DbCommand command, CommandExecutedEventData eventData)
     {
         if (eventData.Duration > Budget)
-            logger.LogWarning("Slow query {CommandId} took {ElapsedMs} ms: {Sql}",
-                eventData.CommandId, (long)eventData.Duration.TotalMilliseconds, command.CommandText);
+            logger.LogWarning("Slow database command {CommandId} took {ElapsedMs} ms",
+                eventData.CommandId, (long)eventData.Duration.TotalMilliseconds);
     }
 }

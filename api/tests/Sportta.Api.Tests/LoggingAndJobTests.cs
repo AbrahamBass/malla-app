@@ -64,6 +64,47 @@ public class LoggingAndJobTests
         Assert.Single(Directory.GetFiles(_options.Directory, "app-*.jsonl"));
     }
 
+    [Fact]
+    public async Task Writes_the_daily_file_even_when_the_store_is_up()
+    {
+        var sink = new FakeSink();
+        var files = new LogFiles(_options);
+
+        await new LogDispatcher(files, _options, sink).DispatchAsync([Entry()], default);
+
+        Assert.Single(sink.Stored);
+        Assert.Single(Directory.GetFiles(_options.Directory, "app-*.jsonl"));
+    }
+
+    [Fact]
+    public async Task Keeps_the_user_of_an_entry_through_a_pending_file()
+    {
+        var sink = new FakeSink { IsDown = true };
+        var files = new LogFiles(_options);
+        var entry = Entry() with { UserId = "user-1" };
+
+        await new LogDispatcher(files, _options, sink).DispatchAsync([entry], default);
+        var stored = await files.ReadAsync(files.PendingPaths(1).Single(), default);
+
+        Assert.Equal("user-1", stored.Single().UserId);
+    }
+
+    [Fact]
+    public void Removes_daily_files_older_than_the_retention_period()
+    {
+        var files = new LogFiles(_options);
+        var old = Path.Combine(_options.Directory, "app-2020-01-01.jsonl");
+        var recent = Path.Combine(_options.Directory, "app-2099-01-01.jsonl");
+        File.WriteAllText(old, "");
+        File.WriteAllText(recent, "");
+        File.SetLastWriteTimeUtc(old, DateTime.UtcNow.AddDays(-40));
+
+        files.DeleteOlderThan(30);
+
+        Assert.False(File.Exists(old));
+        Assert.True(File.Exists(recent));
+    }
+
     [Theory]
     [InlineData(1, JobStatus.Pending)]
     [InlineData(6, JobStatus.Dead)]

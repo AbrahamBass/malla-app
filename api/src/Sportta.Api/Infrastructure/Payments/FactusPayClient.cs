@@ -21,7 +21,9 @@ public class FactusLimits
 public record Collection(string ReferenceCode, string Status, decimal Amount, string? BrebKey, string? Qr)
 {
     public bool IsPaid => Status == "paid";
-    public bool HasFailed => Status == "failed";
+    public const string NotFound = "not_found";
+
+    public bool HasFailed => Status is "failed" or NotFound;
 }
 
 public interface IFactusPayClient
@@ -89,6 +91,8 @@ public class FactusPayClient(HttpClient http, FactusTokens tokens, ILogger<Factu
 
         using (response)
         {
+            if (response.StatusCode == HttpStatusCode.NotFound && build().Method == HttpMethod.Get)
+                return new Collection(string.Empty, Collection.NotFound, 0, null, null);
             if (!response.IsSuccessStatusCode)
                 throw await RejectionAsync(response, token);
             var envelope = await ReadAsync<CollectionEnvelope>(response, token);

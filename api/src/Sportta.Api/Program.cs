@@ -27,7 +27,7 @@ services.AddAppAuth();
 services.AddScoped<IAccountRepository, AccountRepository>();
 services.AddScoped<AuthService>();
 services.AddScoped<AgentTokenService>();
-services.AddPersistentLogging(configuration);
+services.AddPersistentLogging(configuration, builder.Environment.ContentRootPath);
 services.AddBackgroundJobs(configuration);
 services.AddSingleton<IIdempotencyStore, IdempotencyStore>();
 services.AddScoped<IdempotencyFilter>();
@@ -54,6 +54,7 @@ services.AddScoped<PaymentSettlement>();
 services.AddScoped<IJobHandler, VerifyPaymentJob>();
 services.AddScoped<BookingPaymentService>();
 services.AddScoped<ICustomerRepository, CustomerRepository>();
+services.AddScoped<IAuditRepository, AuditRepository>();
 services.AddScoped<CustomerService>();
 services.AddScoped<AgentBookingService>();
 services.AddExceptionHandler<ApiExceptionHandler>();
@@ -81,6 +82,10 @@ if (app.Configuration.GetValue("Proxy:Enabled", false))
     forwarded.KnownProxies.Clear();
     app.UseForwardedHeaders(forwarded);
 }
+
+var logOptions = app.Services.GetRequiredService<LogOptions>();
+app.Logger.LogInformation("Logs are written to {LogDirectory} ({Store})",
+    logOptions.Directory, string.IsNullOrWhiteSpace(logOptions.MongoConnectionString) ? "files only" : "files and MongoDB");
 
 app.UseMiddleware<RequestLogging>();
 app.UseExceptionHandler();

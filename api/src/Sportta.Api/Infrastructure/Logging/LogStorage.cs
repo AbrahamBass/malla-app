@@ -10,6 +10,7 @@ public class LogOptions
     public string MongoDatabase { get; set; } = "sportta_logs";
     public string Directory { get; set; } = "logs";
     public int MaxAttempts { get; set; } = 3;
+    public int RetentionDays { get; set; } = 30;
     public TimeSpan RetryDelay { get; set; } = TimeSpan.FromMilliseconds(500);
 }
 
@@ -54,6 +55,7 @@ public class MongoLogSink : ILogSink
         { "message", entry.Message },
         { "correlationId", Optional(entry.CorrelationId) },
         { "businessId", Optional(entry.BusinessId) },
+        { "userId", Optional(entry.UserId) },
         { "exception", Optional(entry.Exception) }
     };
 
@@ -78,6 +80,15 @@ public class LogFiles(LogOptions options)
         return File.WriteAllLinesAsync(path, Serialize(entries), token);
     }
 
+    public void DeleteOlderThan(int days)
+    {
+        if (!Directory.Exists(options.Directory))
+            return;
+        var limit = DateTime.UtcNow.AddDays(-days);
+        foreach (var path in Directory.GetFiles(options.Directory, "app-*.jsonl").Where(file => File.GetLastWriteTimeUtc(file) < limit))
+            File.Delete(path);
+    }
+
     public IReadOnlyList<string> PendingPaths(int limit) =>
         Directory.Exists(PendingDirectory)
             ? [.. Directory.GetFiles(PendingDirectory, "*.jsonl").Order().Take(limit)]
@@ -99,11 +110,9 @@ public class LogDispatcher(LogFiles files, LogOptions options, ILogSink? sink = 
 
     public async Task DispatchAsync(IReadOnlyList<LogEntry> entries, CancellationToken token)
     {
+        await files.AppendDailyAsync(entries, token);
         if (sink is null)
-        {
-            await files.AppendDailyAsync(entries, token);
             return;
-        }
 
         if (!await TrySendAsync(sink, entries, token))
         {
@@ -145,13 +154,14 @@ public class LogDispatcher(LogFiles files, LogOptions options, ILogSink? sink = 
     }
 }
 
-public class LogShipper(LogQueue queue, LogDispatcher dispatcher) : BackgroundService
+public class LogShipper(LogQueue queue, LogDispatcher dispatcher, LogFiles files, LogOptions options) : BackgroundService
 {
     private const int BatchSize = 100;
     private static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(5);
 
     protected override async Task ExecuteAsync(CancellationToken token)
     {
+        TryCleanOldFiles();
         while (await queue.Reader.WaitToReadAsync(token))
             await TryDispatchAsync(NextBatch(), CancellationToken.None);
     }
@@ -165,6 +175,18 @@ public class LogShipper(LogQueue queue, LogDispatcher dispatcher) : BackgroundSe
         {
             await TryDispatchAsync(remaining, limit.Token);
             remaining = NextBatch();
+        }
+    }
+
+    private void TryCleanOldFiles()
+    {
+        try
+        {
+            files.DeleteOlderThan(options.RetentionDays);
+        }
+        catch (IOException exception)
+        {
+            Console.Error.WriteLine($"Old log files could not be removed: {exception.GetType().Name}");
         }
     }
 
@@ -191,9 +213,10 @@ public class LogShipper(LogQueue queue, LogDispatcher dispatcher) : BackgroundSe
 
 public static class LoggingSetup
 {
-    public static IServiceCollection AddPersistentLogging(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddPersistentLogging(this IServiceCollection services, IConfiguration configuration, string contentRoot)
     {
         var options = configuration.GetSection("Logs").Get<LogOptions>() ?? new LogOptions();
+        options.Directory = Path.GetFullPath(options.Directory, contentRoot);
         services.AddSingleton(options);
         services.AddSingleton<LogQueue>();
         services.AddSingleton<LogFiles>();

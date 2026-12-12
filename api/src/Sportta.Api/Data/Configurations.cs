@@ -103,6 +103,19 @@ public class BookingPaymentConfiguration : IEntityTypeConfiguration<BookingPayme
     }
 }
 
+public class AuditEventConfiguration : IEntityTypeConfiguration<AuditEvent>
+{
+    public void Configure(EntityTypeBuilder<AuditEvent> builder)
+    {
+        builder.Property(e => e.Action).HasMaxLength(60);
+        builder.Property(e => e.EntityType).HasMaxLength(40);
+        builder.Property(e => e.Detail).HasMaxLength(300);
+        builder.Property(e => e.CorrelationId).HasMaxLength(64);
+        builder.HasIndex(e => new { e.BusinessId, e.CreatedAt });
+        builder.HasIndex(e => new { e.BusinessId, e.EntityType, e.EntityId });
+    }
+}
+
 public class WeeklyScheduleConfiguration : IEntityTypeConfiguration<WeeklySchedule>
 {
     public void Configure(EntityTypeBuilder<WeeklySchedule> builder) =>

@@ -66,6 +66,17 @@ public class FactusPayClientTests
     }
 
     [Fact]
+    public async Task Treats_an_unknown_collection_as_failed_instead_of_an_error()
+    {
+        var factus = new Handler { Collections = () => Reply(HttpStatusCode.NotFound, """{"message":"Recaudo no encontrado"}""") };
+
+        var collection = await ClientFor(factus).GetAsync(Credentials, "BK-404", default);
+
+        Assert.True(collection.HasFailed);
+        Assert.False(collection.IsPaid);
+    }
+
+    [Fact]
     public async Task Asks_the_provider_for_json()
     {
         var factus = new Handler();

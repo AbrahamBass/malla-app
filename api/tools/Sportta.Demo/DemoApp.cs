@@ -28,7 +28,8 @@ public class DemoHost : WebApplicationFactory<global::Program>
         {
             services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
-            services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase("demo"));
+            services.AddDbContext<AppDbContext>((provider, options) =>
+                options.UseInMemoryDatabase("demo").AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
         });
     }
 

@@ -12,7 +12,8 @@ public record LogEntry(
     string Message,
     string? CorrelationId,
     string? BusinessId,
-    string? Exception);
+    string? Exception,
+    string? UserId = null);
 
 public static partial class SensitiveData
 {
@@ -87,7 +88,8 @@ public sealed class QueueLoggerProvider(LogQueue queue, IHttpContextAccessor acc
                 SensitiveData.Redact(formatter(state, exception)),
                 context?.TraceIdentifier,
                 context?.User.FindFirst(AppClaims.BusinessId)?.Value,
-                exception is null ? null : SensitiveData.Redact(exception.ToString())));
+                exception is null ? null : SensitiveData.Redact(exception.ToString()),
+                context?.User.FindFirst(AppClaims.Subject)?.Value));
         }
     }
 }

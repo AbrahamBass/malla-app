@@ -128,6 +128,17 @@ public class PaymentGatewayConfig : TenantEntity
     public required string WebhookKeyHash { get; set; }
 }
 
+public class AuditEvent : TenantEntity
+{
+    public Guid? EmployeeId { get; set; }
+    public required string Action { get; set; }
+    public required string EntityType { get; set; }
+    public Guid? EntityId { get; set; }
+    public string? Detail { get; set; }
+    public string? CorrelationId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
+
 public class CashMovement : TenantEntity
 {
     public DateOnly Date { get; set; }

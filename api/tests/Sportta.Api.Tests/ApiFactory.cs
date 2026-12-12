@@ -27,7 +27,8 @@ public class ApiFactory : WebApplicationFactory<Program>
     protected virtual bool RunsJobs => false;
 
     protected virtual void ConfigureDatabase(IServiceCollection services) =>
-        services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(_database));
+        services.AddDbContext<AppDbContext>((provider, options) =>
+            options.UseInMemoryDatabase(_database).AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
