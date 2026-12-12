@@ -22,6 +22,7 @@
 | 18 Factus charge errors and minimum amount | 2026-12-12 | Done (minimum corrected by quick 20) |
 | 19 Logs, audit trail and traceability | 2026-12-12 | Done (API only), PostgreSQL migration AuditTrail applied on next start |
 | 20 Factus minimum back to 1.000 (per official docs) | 2026-12-12 | Done |
+| 21 Factus minimum 10.000 (confirmed by sandbox answer) | 2026-12-12 | Done |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
