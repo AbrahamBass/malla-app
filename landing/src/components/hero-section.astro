@@ -1,0 +1,88 @@
+---
+import Icon from './icon.astro';
+import PhoneChat from './phone-chat.astro';
+import WhatsappButton from './whatsapp-button.astro';
+
+const chips = [
+  { label: 'Canchas', icon: 'ball', position: 'top-[10%] left-[1%]', delay: '0s', strong: true },
+  { label: 'Horarios', icon: 'clock', position: 'top-[20%] right-[0%]', delay: '-2s', strong: false },
+  { label: 'Pagos con QR', icon: 'qr', position: 'top-[56%] right-[-2%]', delay: '-4s', strong: true },
+  { label: 'Recordatorios', icon: 'bell', position: 'bottom-[18%] left-[-2%]', delay: '-1s', strong: false },
+  { label: 'Caja y reportes', icon: 'chart', position: 'bottom-[-2%] right-[-1%]', delay: '-3s', strong: false },
+];
+---
+
+<section class="relative overflow-hidden" aria-labelledby="hero-title">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 px-6 pt-14 pb-20 lg:grid-cols-[1.2fr_1fr] lg:gap-6 lg:pt-20 lg:pb-28">
+    <div>
+      <p class="eyebrow rise" style="--i:0">Reservas por WhatsApp para centros deportivos</p>
+      <h1
+        id="hero-title"
+        class="mt-6 text-[clamp(2.5rem,5.4vw,4rem)] leading-[1.02] text-navy"
+      >
+        Llena tus canchas,<br />
+        <span class="text-brand">no tus chats.</span>
+      </h1>
+      <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+        Malla atiende a tus jugadores por WhatsApp, muestra las horas libres, cobra con QR Bre-B y llena la agenda de
+        tus canchas sin que tengas que contestar un solo mensaje.
+      </p>
+      <div class="rise mt-9 flex flex-col gap-3 sm:flex-row" style="--i:3">
+        <WhatsappButton />
+        <a href="/centros" class="btn btn-ghost">Ver centros</a>
+      </div>
+      <ul class="rise mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted" style="--i:4">
+        {
+          ['Atiende 24/7', 'Pago con QR Bre-B', 'Tus jugadores no descargan nada'].map((item) => (
+            <li class="flex items-center gap-2">
+              <Icon name="check" size={16} class="text-brand" />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="relative mx-auto flex aspect-square w-full max-w-[34rem] items-center justify-center">
+      <svg
+        viewBox="0 0 600 600"
+        class="absolute inset-0 h-full w-full"
+        fill="none"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="300" cy="300" r="276" stroke="#c8d6ec" stroke-dasharray="2 8" stroke-linecap="round"></circle>
+        <circle cx="300" cy="300" r="214" stroke="#c8d6ec"></circle>
+        <circle cx="300" cy="300" r="150" stroke="#c8d6ec"></circle>
+        <path d="M24 300h552M300 24v552" stroke="#c8d6ec" stroke-opacity=".55"></path>
+      </svg>
+      <div class="animate-orbit pointer-events-none absolute inset-0 will-change-transform" aria-hidden="true">
+        <span class="absolute top-[14%] left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-brand"></span>
+        <span class="absolute top-1/2 right-[14%] h-2 w-2 rounded-full bg-brand/45"></span>
+      </div>
+      <div class="animate-orbit-slow pointer-events-none absolute inset-0 will-change-transform" aria-hidden="true">
+        <span class="absolute top-[25%] left-1/2 h-2 w-2 rounded-full bg-brand/60"></span>
+        <span class="absolute top-1/2 left-[25%] h-[7px] w-[7px] rounded-full bg-navy/50"></span>
+        <span class="absolute bottom-[4%] left-1/2 h-2 w-2 rounded-full bg-brand/35"></span>
+      </div>
+      <div class="pointer-events-none absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgb(0_87_215/0.16),transparent)]"></div>
+
+      <PhoneChat class="relative z-10" />
+
+      {
+        chips.map((chip) => (
+          <span
+            class:list={[
+              'animate-float absolute z-20 hidden items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-sm font-semibold text-navy shadow-soft sm:flex',
+              chip.position,
+            ]}
+            style={`animation-delay:${chip.delay}`}
+          >
+            <span class:list={['h-2 w-2 rounded-full', chip.strong ? 'bg-brand' : 'bg-[#8fb8ff]']} />
+            {chip.label}
+          </span>
+        ))
+      }
+    </div>
+  </div>
+</section>

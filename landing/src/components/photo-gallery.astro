@@ -1,0 +1,52 @@
+---
+import Icon from './icon.astro';
+import { buildSrcset } from '@/lib/media';
+import type { CenterPhoto } from '@/lib/types';
+
+interface Props {
+  photos: CenterPhoto[];
+  name: string;
+}
+
+const { photos, name } = Astro.props;
+const sorted = [...photos].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+---
+
+{
+  sorted.length === 0 ? (
+    <div class="flex aspect-[16/9] items-center justify-center rounded-3xl bg-mint text-brand">
+      <Icon name="ball" size={64} />
+    </div>
+  ) : (
+    <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {sorted.map((photo, index) => {
+        const isCover = index === 0;
+        return (
+          <li
+            class:list={[
+              'relative overflow-hidden rounded-2xl bg-mist',
+              isCover ? 'col-span-2 aspect-[4/3] md:row-span-2 md:aspect-auto' : 'aspect-[4/3]',
+            ]}
+          >
+            <img
+              src={isCover ? photo.url800 : photo.url400}
+              srcset={buildSrcset(photo)}
+              sizes={
+                isCover
+                  ? '(min-width: 1152px) 576px, (min-width: 768px) 50vw, 100vw'
+                  : '(min-width: 1152px) 288px, (min-width: 768px) 25vw, 50vw'
+              }
+              width={isCover ? 800 : 400}
+              height={isCover ? 600 : 300}
+              alt={`Foto ${index + 1} de ${name}`}
+              loading={isCover ? 'eager' : 'lazy'}
+              fetchpriority={isCover ? 'high' : undefined}
+              decoding="async"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

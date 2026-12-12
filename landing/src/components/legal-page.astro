@@ -1,0 +1,24 @@
+---
+import BaseLayout from '@/layouts/base-layout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} noindex>
+  <section class="mx-auto max-w-3xl px-6 py-16 sm:py-24">
+    <p class="eyebrow">Legal</p>
+    <h1 class="mt-5 text-[clamp(2rem,5vw,3rem)] leading-tight text-navy">{title}</h1>
+    <p class="mt-6 rounded-2xl border border-[#f0c36d] bg-[#fff8e6] p-4 text-sm font-semibold text-[#6b4a00]" role="note">
+      Texto pendiente de revisión legal. Este contenido es un marcador de posición y no tiene validez jurídica.
+    </p>
+    <div class="mt-8 space-y-5 leading-relaxed text-muted">
+      <slot />
+    </div>
+    <a href="/" class="btn btn-ghost mt-10">Volver al inicio</a>
+  </section>
+</BaseLayout>

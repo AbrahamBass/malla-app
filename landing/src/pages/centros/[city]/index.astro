@@ -1,0 +1,68 @@
+---
+import Breadcrumb from '@/components/breadcrumb.astro';
+import DirectoryView from '@/components/directory-view.astro';
+import BaseLayout from '@/layouts/base-layout.astro';
+import { api } from '@/lib/api';
+import { directoryPageSize } from '@/lib/config';
+import { applyHeaders, directoryCacheHeaders, notFoundResponse, readDirectoryFilters } from '@/lib/directory';
+import { slugify } from '@/lib/text';
+
+export const prerender = false;
+
+const citySlug = slugify(Astro.params.city ?? '');
+const filters = readDirectoryFilters(Astro.url.searchParams);
+
+const [cities, centers] = await Promise.all([
+  api.getCities(),
+  api.getCenters({
+    city: citySlug,
+    q: filters.q,
+    sport: filters.sport,
+    page: filters.page,
+    pageSize: directoryPageSize,
+  }),
+]);
+
+const city = cities.data.find((item) => item.citySlug === citySlug);
+const source = cities.source === 'api' && centers.source === 'api' ? 'api' : centers.source;
+
+if (source === 'unavailable') {
+  applyHeaders(Astro.response, directoryCacheHeaders(source));
+  Astro.response.status = 503;
+} else if (!city) {
+  return notFoundResponse();
+} else {
+  applyHeaders(Astro.response, directoryCacheHeaders(source));
+}
+
+const cityName = city?.city ?? citySlug;
+const basePath = `/centros/${citySlug}`;
+const filtered = Boolean(filters.q || filters.sport);
+const canonicalPath = filters.page > 1 && !filtered ? `${basePath}?page=${filters.page}` : basePath;
+---
+
+<BaseLayout
+  title={`Canchas en ${cityName}`}
+  description={`Centros deportivos en ${cityName}: canchas de fútbol, pádel, tenis y más. Mira horarios y reserva por WhatsApp.`}
+  canonicalPath={canonicalPath}
+  noindex={filtered || source !== 'api'}
+>
+  <DirectoryView
+    eyebrow="Directorio"
+    title={`Canchas en ${cityName}`}
+    intro={`Centros deportivos de ${cityName} donde puedes reservar por WhatsApp.`}
+    basePath={basePath}
+    cities={cities.data}
+    result={centers.data}
+    source={source}
+    page={filters.page}
+    pageSize={directoryPageSize}
+    filters={filters}
+    showCityFilter={false}
+  >
+    <Breadcrumb
+      slot="breadcrumb"
+      items={[{ label: 'Inicio', href: '/' }, { label: 'Centros', href: '/centros' }, { label: cityName }]}
+    />
+  </DirectoryView>
+</BaseLayout>

@@ -1,0 +1,59 @@
+---
+import ClosingSection from '@/components/closing-section.astro';
+import DirectoryTeaser from '@/components/directory-teaser.astro';
+import FaqSection from '@/components/faq-section.astro';
+import FeaturesSection from '@/components/features-section.astro';
+import HeroSection from '@/components/hero-section.astro';
+import JourneySection from '@/components/journey-section.astro';
+import StartSection from '@/components/start-section.astro';
+import { faqs } from '@/data/faqs';
+import BaseLayout from '@/layouts/base-layout.astro';
+import { api } from '@/lib/api';
+import { siteUrl } from '@/lib/config';
+
+const [cities, featured] = await Promise.all([api.getCities(), api.getCenters({ page: 1, pageSize: 3 })]);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Malla',
+    url: siteUrl,
+    logo: `${siteUrl}/favicon.svg`,
+    description:
+      'Malla es el software para centros deportivos en Colombia que recibe reservas de canchas por WhatsApp, cobra con QR y organiza tu caja.',
+    areaServed: { '@type': 'Country', name: 'Colombia' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Malla',
+    url: siteUrl,
+    inLanguage: 'es-CO',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Malla | Llena tus canchas, no tus chats"
+  fullTitle
+  description="Malla recibe las reservas de tus canchas por WhatsApp, cobra con QR Bre-B y organiza tu caja. Software para centros deportivos en Colombia."
+  jsonLd={jsonLd}
+>
+  <HeroSection />
+  <JourneySection />
+  <FeaturesSection />
+  <DirectoryTeaser cities={cities.data} centers={featured.data.items} />
+  <StartSection />
+  <FaqSection />
+  <ClosingSection />
+</BaseLayout>

@@ -1,0 +1,72 @@
+---
+import Icon from './icon.astro';
+
+const features = [
+  {
+    icon: 'chat',
+    title: 'Reservas 24/7 por WhatsApp',
+    text: 'Tus jugadores reservan a cualquier hora, incluso cuando el centro está cerrado, sin llamadas ni mensajes perdidos.',
+  },
+  {
+    icon: 'qr',
+    title: 'Cobro con QR y anticipo',
+    text: 'Pide un anticipo con QR Bre-B para asegurar la reserva y reduce las canchas vacías por inasistencia.',
+  },
+  {
+    icon: 'wallet',
+    title: 'Caja y reportes',
+    text: 'Consulta lo que entró en el día, quién pagó y cómo van tus canchas, sin cuadernos ni hojas de cálculo.',
+  },
+  {
+    icon: 'tag',
+    title: 'Tarifas dinámicas',
+    text: 'Define precios distintos para horas pico, entre semana o fines de semana, y cámbialos cuando quieras.',
+  },
+  {
+    icon: 'bell',
+    title: 'Recordatorios automáticos',
+    text: 'Malla avisa a cada jugador antes de su turno para que llegue a tiempo y la cancha no se quede sola.',
+  },
+  {
+    icon: 'layers',
+    title: 'Varias canchas y sedes',
+    text: 'Administra todas tus canchas y tus sedes desde un solo lugar, con la agenda de cada una al día.',
+  },
+];
+---
+
+<section id="funciones" class="bg-white py-20 sm:py-28" aria-labelledby="features-title">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="max-w-3xl">
+      <p class="eyebrow">Lo que Malla resuelve</p>
+      <h2 id="features-title" class="section-title mt-5">
+        Todo lo que tu centro necesita<br />
+        <span class="text-brand">para no perder ni una hora.</span>
+      </h2>
+    </div>
+
+    <ul class="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((feature, index) => (
+          <li
+            class:list={[
+              'rounded-3xl border p-7 transition-shadow hover:shadow-lift',
+              index === 0 ? 'border-transparent bg-navy text-white' : 'border-line/80 bg-canvas text-navy',
+            ]}
+          >
+            <span
+              class:list={[
+                'flex h-12 w-12 items-center justify-center rounded-2xl',
+                index === 0 ? 'bg-white/10 text-white' : 'bg-mint text-brand',
+              ]}
+            >
+              <Icon name={feature.icon} />
+            </span>
+            <h3 class="mt-6 text-xl">{feature.title}</h3>
+            <p class:list={['mt-2 leading-relaxed', index === 0 ? 'text-white/80' : 'text-muted']}>{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

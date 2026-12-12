@@ -1,0 +1,56 @@
+---
+interface Props {
+  class?: string;
+  seed?: number;
+}
+
+const { class: className, seed = 7 } = Astro.props;
+const size = 21;
+
+function inFinder(row: number, col: number): boolean {
+  const topLeft = row < 8 && col < 8;
+  const topRight = row < 8 && col > size - 9;
+  const bottomLeft = row > size - 9 && col < 8;
+  return topLeft || topRight || bottomLeft;
+}
+
+let state = seed * 2654435761 % 4294967296;
+function next(): number {
+  state = (state * 1664525 + 1013904223) % 4294967296;
+  return state / 4294967296;
+}
+
+let cells = '';
+for (let row = 0; row < size; row += 1) {
+  for (let col = 0; col < size; col += 1) {
+    if (!inFinder(row, col) && next() > 0.52) {
+      cells += `M${col} ${row}h1v1h-1z`;
+    }
+  }
+}
+
+const finders = [
+  [0, 0],
+  [size - 7, 0],
+  [0, size - 7],
+] as const;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox={`-1 -1 ${size + 2} ${size + 2}`}
+  class={className}
+  fill="currentColor"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  <path d={cells}></path>
+  {
+    finders.map(([x, y]) => (
+      <>
+        <path d={`M${x} ${y}h7v7h-7zM${x + 1} ${y + 1}v5h5v-5z`} fill-rule="evenodd" />
+        <rect x={x + 2} y={y + 2} width="3" height="3" />
+      </>
+    ))
+  }
+</svg>

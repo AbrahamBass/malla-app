@@ -1,0 +1,154 @@
+---
+import CenterCard from './center-card.astro';
+import Icon from './icon.astro';
+import Pagination from './pagination.astro';
+import WhatsappButton from './whatsapp-button.astro';
+import { sportOptions } from '@/lib/config';
+import type { CenterListResponse, CitySummary, DataSource } from '@/lib/types';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  basePath: string;
+  cities: CitySummary[];
+  result: CenterListResponse;
+  source: DataSource;
+  page: number;
+  pageSize: number;
+  filters: { q: string; sport: string; city: string };
+  showCityFilter: boolean;
+}
+
+const { eyebrow, title, intro, basePath, cities, result, source, page, pageSize, filters, showCityFilter } =
+  Astro.props;
+
+const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
+const preserved = new URLSearchParams();
+if (filters.q) preserved.set('q', filters.q);
+if (filters.sport) preserved.set('sport', filters.sport);
+if (showCityFilter && filters.city) preserved.set('city', filters.city);
+const hasFilters = preserved.size > 0;
+---
+
+<section class="pt-12 pb-8 sm:pt-16">
+  <div class="mx-auto max-w-6xl px-6">
+    <slot name="breadcrumb" />
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 class="mt-5 text-[clamp(2.2rem,5.4vw,3.75rem)] leading-[1.05]">{title}</h1>
+    <p class="mt-4 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>
+
+    <form
+      method="get"
+      action={basePath}
+      role="search"
+      aria-label="Buscar centros"
+      class="card mt-10 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto]"
+    >
+      <label class="block">
+        <span class="mb-1.5 block text-sm font-semibold">Buscar</span>
+        <input
+          type="search"
+          name="q"
+          value={filters.q}
+          placeholder="Nombre, barrio o dirección"
+          maxlength="80"
+          autocomplete="off"
+          class="field"
+        />
+      </label>
+      {
+        showCityFilter ? (
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-semibold">Ciudad</span>
+            <select name="city" class="field">
+              <option value="">Todas las ciudades</option>
+              {cities.map((city) => (
+                <option value={city.citySlug} selected={city.citySlug === filters.city}>
+                  {city.city}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <div class="hidden lg:block" />
+        )
+      }
+      <label class="block">
+        <span class="mb-1.5 block text-sm font-semibold">Deporte</span>
+        <select name="sport" class="field">
+          <option value="">Todos los deportes</option>
+          {
+            sportOptions.map((sport) => (
+              <option value={sport} selected={sport === filters.sport}>
+                {sport}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
+        <button type="submit" class="btn btn-primary w-full lg:w-auto">
+          <Icon name="search" size={18} />
+          Buscar
+        </button>
+      </div>
+    </form>
+
+    {
+      hasFilters && (
+        <p class="mt-4 text-sm text-muted">
+          <a href={basePath} class="font-semibold text-brand underline-offset-4 hover:underline">
+            Quitar filtros
+          </a>
+        </p>
+      )
+    }
+  </div>
+</section>
+
+<section class="pb-20 sm:pb-28" aria-live="polite">
+  <div class="mx-auto max-w-6xl px-6">
+    {
+      source === 'fixtures' && (
+        <p class="mb-6 rounded-2xl border border-dashed border-brand/40 bg-mint/50 px-4 py-3 text-sm text-navy" role="note">
+          Mostrando centros de ejemplo mientras conectamos el directorio.
+        </p>
+      )
+    }
+
+    {
+      source === 'unavailable' ? (
+        <div class="card p-10 text-center">
+          <h2 class="text-2xl">El directorio no está disponible por ahora</h2>
+          <p class="mt-3 text-muted">Intenta de nuevo en unos minutos.</p>
+        </div>
+      ) : result.items.length === 0 ? (
+        <div class="card p-10 text-center">
+          <h2 class="text-2xl">No encontramos centros con esos filtros</h2>
+          <p class="mx-auto mt-3 max-w-md text-muted">
+            Prueba con otra búsqueda o quita los filtros. Si tu centro todavía no aparece, escríbenos y lo sumamos.
+          </p>
+          <div class="mt-6 flex justify-center">
+            <WhatsappButton label="Quiero listar mi centro" message="Hola, quiero publicar mi centro deportivo en el directorio de Malla." />
+          </div>
+        </div>
+      ) : (
+        <>
+          <p class="mb-6 text-sm text-muted">
+            {result.total} {result.total === 1 ? 'centro' : 'centros'}
+            {totalPages > 1 && ` · página ${page} de ${totalPages}`}
+          </p>
+          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {result.items.map((center, index) => (
+              <li>
+                <CenterCard center={center} priority={index < 3 && page === 1} />
+              </li>
+            ))}
+          </ul>
+          <Pagination basePath={basePath} params={preserved} page={page} totalPages={totalPages} />
+        </>
+      )
+    }
+  </div>
+</section>

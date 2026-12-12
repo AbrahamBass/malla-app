@@ -1,0 +1,90 @@
+---
+import '@/styles/global.css';
+import font400 from '@fontsource/work-sans/files/work-sans-latin-400-normal.woff2?url';
+import font600 from '@fontsource/work-sans/files/work-sans-latin-600-normal.woff2?url';
+import SiteFooter from '@/components/site-footer.astro';
+import SiteHeader from '@/components/site-header.astro';
+import { siteUrl } from '@/lib/config';
+import { escapeJsonForHtml } from '@/lib/text';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string | undefined;
+  noindex?: boolean;
+  image?: string | undefined;
+  ogType?: 'website' | 'article';
+  jsonLd?: object[];
+  fullTitle?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  noindex = false,
+  image,
+  ogType = 'website',
+  jsonLd = [],
+  fullTitle = false,
+} = Astro.props;
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = `${siteUrl}${canonicalPath ?? pathname}`;
+const pageTitle = fullTitle ? title : `${title} | Malla`;
+const ogImage = image ?? `${siteUrl}/og.png`;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fafbfc" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font600} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:site_name" content="Malla" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd.map((entry) => <script type="application/ld+json" set:html={escapeJsonForHtml(entry)} />)}
+    <slot name="head" />
+  </head>
+  <body class="relative min-h-screen">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] overflow-hidden bg-[radial-gradient(70rem_36rem_at_0%_-10%,rgb(0_87_215/0.13),transparent_65%),radial-gradient(40rem_30rem_at_100%_40%,rgb(220_234_255/0.7),transparent_70%)]"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] [mask-image:radial-gradient(60rem_34rem_at_8%_0%,#000,transparent_72%)] [background-image:linear-gradient(to_right,rgb(0_87_215/0.09)_1px,transparent_1px),linear-gradient(to_bottom,rgb(0_87_215/0.09)_1px,transparent_1px)] [background-size:56px_56px]"
+      aria-hidden="true"
+    >
+    </div>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-navy focus:px-5 focus:py-3 focus:text-white"
+    >
+      Saltar al contenido
+    </a>
+    <SiteHeader />
+    <main id="contenido">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

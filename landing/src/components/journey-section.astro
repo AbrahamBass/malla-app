@@ -1,0 +1,116 @@
+---
+import Icon from './icon.astro';
+import QrMini from './qr-mini.astro';
+
+const hours = ['6:00 p. m.', '7:00 p. m.', '8:00 p. m.', '9:00 p. m.'];
+const steps = [
+  {
+    title: 'Pide su cancha',
+    text: 'El jugador escribe por WhatsApp a cualquier hora y Malla le responde al instante.',
+  },
+  {
+    title: 'Elige su hora',
+    text: 'Ve solo las horas libres de cada cancha y escoge la que mejor le queda.',
+  },
+  {
+    title: 'Paga con QR Bre-B',
+    text: 'Paga el anticipo escaneando un QR y la reserva queda confirmada sola.',
+  },
+  {
+    title: 'Recibe su recordatorio',
+    text: 'Malla le avisa antes del partido para que nadie deje la cancha vacía.',
+  },
+];
+---
+
+<section id="recorrido" class="relative py-20 sm:py-28" aria-labelledby="journey-title">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="eyebrow">Recorrido del jugador</p>
+      <h2 id="journey-title" class="section-title mt-5">
+        Del «¿hay cancha?» a la cancha pagada,<br />
+        <span class="text-brand">sin que toques el celular.</span>
+      </h2>
+    </div>
+
+    <ol class="relative mt-16 grid gap-6 lg:grid-cols-4">
+      <div
+        class="pointer-events-none absolute top-[1.35rem] right-[12.5%] left-[12.5%] hidden border-t-2 border-dashed border-brand/30 lg:block"
+        aria-hidden="true"
+      >
+      </div>
+      {
+        steps.map((step, index) => (
+          <li class="relative pl-14 lg:pt-14 lg:pl-0">
+            <span
+              class="absolute top-0 left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand text-base font-semibold text-white shadow-[0_0_0_6px_#fafbfc] lg:left-1/2 lg:-translate-x-1/2"
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            {index < steps.length - 1 && (
+              <span
+                class="absolute top-11 bottom-[-1.5rem] left-[1.3rem] border-l-2 border-dashed border-brand/30 lg:hidden"
+                aria-hidden="true"
+              />
+            )}
+            <div class="card flex h-full flex-col p-6">
+              <h3 class="text-xl">
+                <span class="sr-only">Paso {index + 1}: </span>
+                {step.title}
+              </h3>
+              <p class="mt-2 mb-5 text-[0.95rem] leading-relaxed text-muted">{step.text}</p>
+              <div class="mt-auto rounded-2xl bg-mint/60 p-3 text-xs" aria-hidden="true">
+                {index === 0 && (
+                  <div class="space-y-2">
+                    <p class="ml-auto w-fit max-w-[85%] rounded-xl rounded-tr-sm bg-navy px-3 py-2 text-white">
+                      Hola, ¿hay cancha mañana a las 8?
+                    </p>
+                    <p class="w-fit max-w-[85%] rounded-xl rounded-tl-sm bg-white px-3 py-2 text-navy shadow-soft">
+                      ¡Claro! Te muestro las horas libres.
+                    </p>
+                  </div>
+                )}
+                {index === 1 && (
+                  <div class="grid grid-cols-2 gap-2">
+                    {hours.map((hour) => (
+                      <span
+                        class:list={[
+                          'rounded-lg px-2 py-2 text-center font-semibold',
+                          hour === '8:00 p. m.' ? 'bg-brand text-white' : 'bg-white text-navy shadow-soft',
+                        ]}
+                      >
+                        {hour}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {index === 2 && (
+                  <div class="flex items-center gap-3">
+                    <span class="rounded-lg bg-white p-1.5 text-navy shadow-soft">
+                      <QrMini class="h-14 w-14" seed={5} />
+                    </span>
+                    <span class="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-semibold text-[#0a7a4b] shadow-soft">
+                      <Icon name="check" size={14} /> Pago recibido
+                    </span>
+                  </div>
+                )}
+                {index === 3 && (
+                  <div class="flex items-start gap-3 rounded-xl bg-white p-3 shadow-soft">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint text-brand">
+                      <Icon name="bell" size={16} />
+                    </span>
+                    <span class="text-navy">
+                      <strong class="block font-semibold">Recordatorio</strong>
+                      Tu cancha es hoy a las 8:00 p. m. ¡Te esperamos!
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

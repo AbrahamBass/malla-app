@@ -1,0 +1,30 @@
+---
+import Icon from './icon.astro';
+import { salesMessage, whatsappNumber } from '@/lib/config';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+interface Props {
+  label?: string;
+  variant?: 'primary' | 'dark' | 'light';
+  message?: string;
+  class?: string;
+}
+
+const { label = 'Escríbenos por WhatsApp', variant = 'primary', message = salesMessage, class: className = '' } = Astro.props;
+const variantClass = {
+  primary: 'btn-primary',
+  dark: 'btn-dark',
+  light: 'bg-white text-navy hover:bg-mint',
+}[variant];
+---
+
+<a
+  href={buildWhatsAppUrl(whatsappNumber, message)}
+  class:list={['btn', variantClass, className]}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <Icon name="whatsapp" size={20} />
+  {label}
+  <span class="sr-only">(se abre en una pestaña nueva)</span>
+</a>

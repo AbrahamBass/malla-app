@@ -1,0 +1,48 @@
+---
+import WhatsappButton from './whatsapp-button.astro';
+
+const steps = [
+  {
+    title: 'Cuéntanos de tu centro',
+    text: 'Escríbenos por WhatsApp con cuántas canchas tienes, tus horarios y cómo reservas hoy.',
+  },
+  {
+    title: 'Lo dejamos configurado',
+    text: 'Cargamos tus canchas, horarios y tarifas, y conectamos tu número de WhatsApp.',
+  },
+  {
+    title: 'Empieza a recibir reservas',
+    text: 'Tus jugadores reservan y pagan solos. Tú ves todo en tu agenda y tu caja.',
+  },
+];
+---
+
+<section id="empezar" class="py-20 sm:py-28" aria-labelledby="start-title">
+  <div class="mx-auto max-w-6xl px-6">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="eyebrow">Cómo empezar</p>
+      <h2 id="start-title" class="section-title mt-5">
+        En tres pasos,<br />
+        <span class="text-brand">tus canchas trabajan solas.</span>
+      </h2>
+    </div>
+
+    <ol class="mt-14 grid gap-5 md:grid-cols-3">
+      {
+        steps.map((step, index) => (
+          <li class="card p-7">
+            <span class="flex h-11 w-11 items-center justify-center rounded-full bg-mint text-base font-semibold text-brand">
+              {index + 1}
+            </span>
+            <h3 class="mt-5 text-xl">{step.title}</h3>
+            <p class="mt-2 leading-relaxed text-muted">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="mt-10 flex justify-center">
+      <WhatsappButton label="Hablemos de tu centro" />
+    </div>
+  </div>
+</section>

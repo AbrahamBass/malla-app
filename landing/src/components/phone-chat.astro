@@ -1,0 +1,75 @@
+---
+import Icon from './icon.astro';
+import QrMini from './qr-mini.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+const hours = ['7:00 p. m.', '8:00 p. m.', '9:00 p. m.'];
+---
+
+<figure
+  class:list={['relative mx-auto w-[272px] sm:w-[292px]', className]}
+  role="img"
+  aria-label="Conversación de ejemplo en WhatsApp: una jugadora pide cancha, elige las 8:00 p. m., paga con un QR Bre-B y recibe la confirmación de su reserva."
+>
+  <div class="rounded-[2.7rem] bg-[#0d1b33] p-[9px] shadow-lift ring-1 ring-navy/30" aria-hidden="true">
+    <div class="relative flex h-[560px] flex-col overflow-hidden rounded-[2.2rem] bg-[#0b141a] text-[11px] leading-snug text-[#e9edef] sm:h-[590px]">
+      <div class="absolute top-2 left-1/2 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-black"></div>
+
+      <div class="flex items-center gap-2 bg-[#202c33] px-3 pt-8 pb-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-white">
+          <Icon name="ball" size={18} />
+        </span>
+        <span class="min-w-0">
+          <span class="block truncate text-xs font-semibold">Canchas El Golazo</span>
+          <span class="block text-[10px] text-[#8fa3ad]">en línea</span>
+        </span>
+      </div>
+
+      <div class="flex flex-1 flex-col gap-2 px-2.5 py-3">
+        <div class="msg ml-auto max-w-[78%] rounded-xl rounded-tr-sm bg-[#005c4b] px-2.5 py-1.5" style="--i:0">
+          Hola, ¿tienen cancha mañana en la noche?
+          <span class="mt-0.5 block text-right text-[9px] text-[#9fd5c8]">7:42 p. m.</span>
+        </div>
+
+        <div class="msg max-w-[88%]" style="--i:1">
+          <div class="rounded-xl rounded-tl-sm bg-[#202c33] px-2.5 py-1.5">
+            ¡Hola, Camila! Estas son las horas libres de la <strong class="font-semibold">Cancha 1</strong> para mañana:
+          </div>
+          <div class="mt-1 divide-y divide-white/10 overflow-hidden rounded-xl bg-[#202c33] text-center text-[#53bdeb]">
+            {hours.map((hour) => <div class="py-1.5 font-semibold">{hour}</div>)}
+          </div>
+        </div>
+
+        <div class="msg ml-auto rounded-xl rounded-tr-sm bg-[#005c4b] px-2.5 py-1.5" style="--i:2">
+          8:00 p. m.
+        </div>
+
+        <div class="msg max-w-[88%] rounded-xl rounded-tl-sm bg-[#202c33] px-2.5 py-1.5" style="--i:3">
+          Listo. Paga el anticipo con este QR Bre-B y tu cancha queda separada.
+          <div class="mt-1.5 flex justify-center rounded-lg bg-white p-1.5 text-navy">
+            <QrMini class="h-[74px] w-[74px]" seed={11} />
+          </div>
+        </div>
+
+        <div class="msg max-w-[88%] rounded-xl rounded-tl-sm border border-[#25d366]/40 bg-[#12302a] px-2.5 py-1.5" style="--i:4">
+          <span class="flex items-center gap-1.5 font-semibold text-[#6ee7a6]">
+            <Icon name="check" size={13} /> Reserva confirmada
+          </span>
+          Cancha 1 · mañana · 8:00 p. m.
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 bg-[#202c33] px-2.5 py-2">
+        <span class="flex-1 rounded-full bg-[#2a3942] px-3 py-1.5 text-[#8fa3ad]">Escribe un mensaje</span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#00a884] text-white">
+          <Icon name="arrow" size={14} />
+        </span>
+      </div>
+    </div>
+  </div>
+  <figcaption class="mt-3 text-center text-xs text-muted">Conversación ilustrativa con un centro ficticio</figcaption>
+</figure>

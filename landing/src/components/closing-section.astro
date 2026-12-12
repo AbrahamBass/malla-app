@@ -1,0 +1,21 @@
+---
+import WhatsappButton from './whatsapp-button.astro';
+---
+
+<section class="on-dark mesh-bg relative isolate overflow-hidden bg-navy text-white" aria-labelledby="closing-title">
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(40rem_22rem_at_50%_0%,rgb(0_87_215/0.45),transparent_70%)]"
+  >
+  </div>
+  <div class="mx-auto max-w-4xl px-6 py-24 text-center sm:py-32">
+    <h2 id="closing-title" class="text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.05] text-white">
+      ¿Cuántas canchas<br />quieres llenar?
+    </h2>
+    <p class="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+      Cuéntanos de tu centro y te mostramos cómo Malla puede llenar tu agenda desde el primer día.
+    </p>
+    <div class="mt-10 flex justify-center">
+      <WhatsappButton label="Hablemos por WhatsApp" />
+    </div>
+  </div>
+</section>
