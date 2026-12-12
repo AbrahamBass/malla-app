@@ -155,7 +155,7 @@ public class BookingPaymentApiTests : IClassFixture<ApiFactory>
 
         var charged = _api.Factus.References.Count;
 
-        var response = await Pay(client, id, "transfer", 500);
+        var response = await Pay(client, id, "transfer", 3000);
         var detail = await Detail(client, id);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

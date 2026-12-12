@@ -3,7 +3,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   BOOKING_NOT_PAYABLE: 'La reserva ya no admite pagos.',
   BOOKING_NOT_STARTED: 'La reserva todavía no ha empezado.',
   AMOUNT_NOT_CHARGEABLE:
-    'La transferencia debe ser de mínimo $ 1.000 y no puede superar el límite del proveedor de pagos.',
+    'La transferencia debe ser de mínimo $ 10.000 y no puede superar el límite del proveedor de pagos.',
   ALREADY_VOIDED: 'El movimiento ya estaba anulado.',
   CANNOT_REMOVE_YOURSELF: 'No puedes eliminar tu propio usuario.',
   DUPLICATE: 'Ya existe un registro con ese nombre.',

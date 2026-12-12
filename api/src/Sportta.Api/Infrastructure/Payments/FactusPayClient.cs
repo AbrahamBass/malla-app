@@ -14,7 +14,7 @@ public record FactusCredentials(Guid BusinessId, string Email, string Password);
 
 public class FactusLimits
 {
-    public int MinimumCharge { get; set; } = 1000;
+    public int MinimumCharge { get; set; } = 10_000;
     public int MaximumCharge { get; set; } = 12_100_000;
 }
 
