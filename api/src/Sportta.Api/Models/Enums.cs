@@ -17,5 +17,3 @@ public enum MovementCategory { Booking, Sales, OtherIncome, Payroll, Supplies, U
 public enum MovementSource { Manual, Booking }
 
 public enum JobStatus { Pending, Running, Succeeded, Dead }
-
-public enum ListingStatus { Draft, PendingReview, Published, Rejected }

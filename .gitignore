@@ -13,5 +13,4 @@ appsettings.Local.json
 .claude/
 
 .playwright-mcp/
-uploads/
 .wrangler/

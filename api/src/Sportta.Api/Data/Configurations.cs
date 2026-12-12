@@ -105,37 +105,6 @@ public class BookingPaymentConfiguration : IEntityTypeConfiguration<BookingPayme
     }
 }
 
-public class PublicProfileConfiguration : IEntityTypeConfiguration<PublicProfile>
-{
-    public void Configure(EntityTypeBuilder<PublicProfile> builder)
-    {
-        builder.Property(p => p.Slug).HasMaxLength(80);
-        builder.Property(p => p.City).HasMaxLength(80);
-        builder.Property(p => p.CitySlug).HasMaxLength(80);
-        builder.Property(p => p.Department).HasMaxLength(80);
-        builder.Property(p => p.Address).HasMaxLength(200);
-        builder.Property(p => p.Description).HasMaxLength(1000);
-        builder.Property(p => p.Sports).HasMaxLength(250);
-        builder.Property(p => p.SportKeys).HasMaxLength(300);
-        builder.Property(p => p.SearchText).HasMaxLength(700);
-        builder.Property(p => p.Whatsapp).HasMaxLength(20);
-        builder.Property(p => p.RejectionReason).HasMaxLength(300);
-        builder.HasIndex(p => p.Slug).IsUnique();
-        builder.HasIndex(p => p.BusinessId).IsUnique();
-        builder.HasIndex(p => new { p.CitySlug, p.Status });
-    }
-}
-
-public class ProfilePhotoConfiguration : IEntityTypeConfiguration<ProfilePhoto>
-{
-    public void Configure(EntityTypeBuilder<ProfilePhoto> builder)
-    {
-        builder.Property(p => p.Key).HasMaxLength(120);
-        builder.HasOne(p => p.Profile).WithMany(p => p.Photos).HasForeignKey(p => p.ProfileId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(p => new { p.ProfileId, p.Position });
-    }
-}
-
 public class AuditEventConfiguration : IEntityTypeConfiguration<AuditEvent>
 {
     public void Configure(EntityTypeBuilder<AuditEvent> builder)

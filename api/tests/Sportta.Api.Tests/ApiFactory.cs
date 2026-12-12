@@ -13,7 +13,6 @@ using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
 using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
-using Sportta.Api.Infrastructure.Storage;
 
 namespace Sportta.Api.Tests;
 
@@ -26,7 +25,6 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     public FakeFactus Factus { get; } = new();
     public FakeAgentWebhook Webhook { get; } = new();
-    public FakePhotoStorage Photos { get; } = new();
 
     protected virtual bool RunsJobs => false;
 
@@ -54,8 +52,6 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IFactusPayClient>(Factus);
             services.RemoveAll<IAgentWebhookClient>();
             services.AddSingleton<IAgentWebhookClient>(Webhook);
-            services.RemoveAll<IPhotoStorage>();
-            services.AddSingleton<IPhotoStorage>(Photos);
         });
     }
 

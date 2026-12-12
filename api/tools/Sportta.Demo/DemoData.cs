@@ -24,27 +24,7 @@ public static class DemoData
         db.AddRange(Movements(today));
         db.Add(new Rate { Weekday = DayOfWeek.Friday, StartsAt = new(18, 0), EndsAt = new(22, 0), PricePerHour = 100000 });
         db.Add(new AvailabilityException { Date = today.AddDays(6) });
-        db.Add(PublishedProfile());
     }
-
-    private static PublicProfile PublishedProfile() => new()
-    {
-        Slug = "club-demo",
-        City = "Cali",
-        CitySlug = "cali",
-        Department = "Valle del Cauca",
-        Address = "Calle 5 # 38-10",
-        Latitude = 3.4372,
-        Longitude = -76.5225,
-        Description = "Canchas de fútbol, pádel y tenis con parqueadero y cafetería.",
-        Sports = "Fútbol|Pádel|Tenis",
-        SportKeys = "|futbol|padel|tenis|",
-        SearchText = "club demo cali valle del cauca calle 5 futbol padel tenis",
-        Whatsapp = "573001234567",
-        IsListed = true,
-        Status = ListingStatus.Published,
-        PublishedAt = DateTimeOffset.UtcNow
-    };
 
     private static IEnumerable<Booking> Bookings(DateOnly today, Court[] courts, Customer[] customers)
     {

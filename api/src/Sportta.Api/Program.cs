@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Sportta.Api.Data;
-using Sportta.Api.Infrastructure;
 using Sportta.Api.Infrastructure.Auth;
 using Sportta.Api.Infrastructure.Errors;
 using Sportta.Api.Infrastructure.Idempotency;
@@ -10,8 +9,6 @@ using Sportta.Api.Infrastructure.Jobs;
 using Sportta.Api.Infrastructure.Json;
 using Sportta.Api.Infrastructure.Logging;
 using Sportta.Api.Infrastructure.Notifications;
-using Sportta.Api.Infrastructure.Storage;
-using Sportta.Api.Controllers;
 using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Infrastructure.Tenancy;
 using Sportta.Api.Repositories;
@@ -63,13 +60,6 @@ services.AddScoped<IJobHandler, AgentNotifyJob>();
 services.AddScoped<BookingPaymentService>();
 services.AddScoped<ICustomerRepository, CustomerRepository>();
 services.AddScoped<IAuditRepository, AuditRepository>();
-services.AddPhotoStorage(configuration);
-services.AddPublicRateLimit();
-services.AddScoped<PlatformKeyFilter>();
-services.AddScoped<IPublicProfileRepository, PublicProfileRepository>();
-services.AddScoped<IDirectoryRepository, DirectoryRepository>();
-services.AddScoped<PublicProfileService>();
-services.AddScoped<PlatformProfileService>();
 services.AddScoped<CustomerService>();
 services.AddScoped<AgentBookingService>();
 services.AddExceptionHandler<ApiExceptionHandler>();
@@ -101,16 +91,6 @@ if (app.Configuration.GetValue("Proxy:Enabled", false))
 var logOptions = app.Services.GetRequiredService<LogOptions>();
 app.Logger.LogInformation("Logs are written to {LogDirectory} ({Store})",
     logOptions.Directory, string.IsNullOrWhiteSpace(logOptions.MongoConnectionString) ? "files only" : "files and MongoDB");
-
-if (app.Services.GetRequiredService<IPhotoStorage>() is LocalPhotoStorage localStorage)
-{
-    Directory.CreateDirectory(localStorage.Root);
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(localStorage.Root),
-        RequestPath = LocalPhotoStorage.RequestPath
-    });
-}
 
 app.UseMiddleware<RequestLogging>();
 app.UseExceptionHandler();
