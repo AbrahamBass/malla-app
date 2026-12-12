@@ -38,16 +38,17 @@ public class DemoHost : WebApplicationFactory<global::Program>
 
 public static class DemoApp
 {
-    private const int Port = 8080;
+    private const int DefaultPort = 8080;
 
-    public static async Task Main()
+    public static async Task Main(string[] args)
     {
+        var port = args.Length > 0 && int.TryParse(args[0], out var chosen) ? chosen : DefaultPort;
         Environment.SetEnvironmentVariable("ASPNETCORE_TEST_CONTENTROOT_SPORTTA_API", AppContext.BaseDirectory);
         await using var host = new DemoHost();
-        host.UseKestrel(Port);
+        host.UseKestrel(port);
         host.StartServer();
         await SeedAsync(host);
-        Console.WriteLine($"Demo API ready on http://localhost:{Port}. Data lives in memory and is lost on stop.");
+        Console.WriteLine($"Demo API ready on http://localhost:{port}. Data lives in memory and is lost on stop.");
         await Task.Delay(Timeout.Infinite);
     }
 
