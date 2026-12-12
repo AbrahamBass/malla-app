@@ -25,8 +25,9 @@
 | 21 Factus minimum 10.000 (confirmed by sandbox answer) | 2026-12-12 | Done |
 | 22 n8n WhatsApp agent flow redesign | 2026-12-12 | Done, not yet imported into a live n8n |
 | 23 Outgoing webhook on settled payment | 2026-12-12 | Done, migration AgentWebhook applies on next start |
-| 24 Malla landing page (Astro, Cloudflare Workers) | 2026-12-12 | Done |
-| 25 Public directory of sports centers | 2026-12-12 | Done |
+| 24 Malla landing page (Astro, Cloudflare Workers) | 2026-12-12 | Done (directory pages removed in 26) |
+| 25 Public directory of sports centers | 2026-12-12 | Done, then removed in 26 |
+| 26 Remove the centers directory (API, Settings card, landing pages) | 2026-12-12 | Done, migration RemovePublicDirectory applies on next start |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.

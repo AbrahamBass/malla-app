@@ -25,7 +25,7 @@ Pages `/centros`, `/centros/{ciudad}` and `/centros/{ciudad}/{slug}` with search
 
 ## Open items
 Who on our side moderates; initial cities; list of sports; whether "precio desde" is shown; retention of rejected photos.
-Status: API done (`41eb48f`); web card and landing pages in progress.
+Status: **removed in quick 26** (kept here as history).
 
 ## API contract (agreed before building)
 Business admin (JWT, Admin), camelCase JSON:
