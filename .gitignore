@@ -11,3 +11,5 @@ logs/
 .env
 appsettings.Local.json
 .claude/
+
+.playwright-mcp/
