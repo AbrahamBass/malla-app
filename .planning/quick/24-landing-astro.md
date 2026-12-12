@@ -24,3 +24,6 @@ Lighthouse mobile at least 95, LCP under 2 s, images AVIF/WebP with explicit siz
 ## Open items (need the user)
 WhatsApp number and prefilled message for sales; domain name; real product screenshots and logo for Malla (the app currently shows a cloud icon and "Cloud"); legal texts; final copy; initial cities and sports.
 Status: planned, not built.
+
+## Status
+Done. `landing/` builds with Astro 7 and the Cloudflare adapter 15, which deploys to Workers with static assets (Cloudflare Pages is no longer the target of the adapter). Verified against a published center served by the demo API. Open items: domain, real WhatsApp number (`PUBLIC_WHATSAPP_NUMBER`), logo and screenshots, legal texts, production env (`PUBLIC_SITE_URL`, `PUBLIC_API_URL`, `PUBLIC_FIXTURE_FALLBACK=false`).
