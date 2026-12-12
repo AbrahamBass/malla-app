@@ -19,7 +19,6 @@ import {
   PlusOutline,
   RightOutline,
   SearchOutline,
-  UploadOutline,
   UserAddOutline,
   UserOutline,
 } from '@ant-design/icons-angular/icons';

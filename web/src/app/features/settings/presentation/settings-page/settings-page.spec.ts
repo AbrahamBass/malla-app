@@ -27,7 +27,6 @@ describe('SettingsPage', () => {
       'Empleados',
       'Token del agente',
       'Notificaciones del agente (n8n)',
-      'Perfil público',
       'Factus Pay',
     ]);
   });
