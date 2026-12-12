@@ -12,7 +12,7 @@ Botones del menú (respuesta rápida, en este orden): `Ver horarios`, `Mis reser
 | `pedir_fecha` | — | 📅 ¿Para qué día quieres ver los horarios? Escríbelo, por ejemplo: mañana, el viernes o 25 de diciembre. | — |
 | `sin_disponibilidad` | {{1}} día (ejemplo `sáb 26 dic`) | Hola 👋 Por ahora no tenemos horarios libres para el día {{1}}. Escríbenos otra fecha y con gusto la consultamos de nuevo. | — |
 | `pedir_nombre` | — | Para crear tu primera reserva necesito tu nombre completo. Escríbelo, por favor. | — |
-| `reserva_creada` | {{1}} cancha, {{2}} día, {{3}} horario, {{4}} total | ✅ Reserva creada en {{1}} el {{2}} de {{3}}. Total: {{4}}. Confírmala para dejarla lista. | `Confirmar`, `Cancelar` |
+| `reserva_creada` | {{1}} cancha, {{2}} día, {{3}} horario, {{4}} total | Ver el texto en varias líneas más abajo | `Confirmar`, `Cancelar` |
 | `pago_qr` | {{1}} cancha, {{2}} día, {{3}} horario, {{4}} monto, {{5}} llave Bre-B, {{6}} minutos | 💳 Para asegurar tu reserva en {{1}} el {{2}} de {{3}}, paga {{4}} escaneando el QR o con la llave Bre-B: {{5}}. Tienes {{6}} minutos; pasado ese tiempo el horario se libera. | Encabezado: **imagen** (el flujo sube el QR) |
 | `reserva_confirmada` | {{1}} cancha, {{2}} día, {{3}} horario | ✅ Tu reserva en {{1}} el {{2}} de {{3}} quedó confirmada. ¡Te esperamos! | — |
 | `mis_reservas` | {{1}} lista en una línea | 📋 Tus próximas reservas: {{1}}. | — |
@@ -34,3 +34,18 @@ Botones del menú (respuesta rápida, en este orden): `Ver horarios`, `Mis reser
 - Cada variable pide un ejemplo al crearla.
 
 Ejemplos de variables: día `vie 12 dic`, horario `6 PM a 7 PM`, monto `$ 70.000`.
+
+## Textos con varias líneas (copiar tal cual)
+El texto fijo de una plantilla sí admite saltos de línea; solo los valores de las variables no.
+
+`reserva_creada` (ejemplos: `Cancha 1`, `sáb 12 dic`, `6 PM a 7 PM`, `$ 80.000`):
+```
+✅ ¡Tu reserva fue creada!
+
+🏟️ Cancha: {{1}}
+📅 Día: {{2}}
+🕒 Horario: {{3}}
+💰 Total: {{4}}
+
+Confírmala con el botón de abajo para dejarla lista.
+```
