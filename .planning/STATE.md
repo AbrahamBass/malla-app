@@ -16,6 +16,7 @@
 | 12 Confirm dialogs | 2026-12-11 | Done, not yet checked visually |
 | 13 Customer search and new booking dialog | 2026-12-11 | Done (API + UI), PostgreSQL verification pending |
 | 14 Booking payments, finishing and status look | 2026-12-11 | Done (API + UI), Factus credentials and PostgreSQL verification pending |
+| 15 Confirm dialog in the booking modal style | 2026-12-11 | Done |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
