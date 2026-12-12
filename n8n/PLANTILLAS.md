@@ -20,10 +20,16 @@ Botones del menú (respuesta rápida, en este orden): `Ver horarios`, `Mis reser
 | `cancelacion_ok` | {{1}} cancha, {{2}} día, {{3}} horario | Tu reserva en {{1}} el {{2}} de {{3}} fue cancelada. | — |
 | `cancelacion_tardia` | — | No se pudo cancelar: ya pasó el plazo mínimo de aviso. Comunícate directamente con el club. | — |
 | `horario_no_disponible` | — | 😕 Ese horario ya no está disponible. Escribe «horarios» para ver las opciones actuales. | — |
-| `pago_recibido` | {{1}} monto, {{2}} cancha, {{3}} día, {{4}} horario, {{5}} saldo | ✅ Recibimos tu pago de {{1}} por tu reserva en {{2}} el {{3}} de {{4}}. {{5}} | — |
+| `pago_recibido` | {{1}} monto, {{2}} cancha, {{3}} día, {{4}} horario, {{5}} saldo | ✅ Recibimos tu pago de {{1}} por tu reserva en {{2}} el {{3}} de {{4}}. {{5}} ¡Gracias por reservar con nosotros! | — |
 | `pago_en_revision` | — | ⚠️ Recibimos tu pago, pero el horario ya no estaba libre. El club lo revisará y te contactará pronto. | — |
 | `pago_pendiente` | — | Aún no vemos tu pago. Cuando se acredite te avisaremos por aquí. | — |
 | `recordatorio_confirmar` | {{1}} cancha, {{2}} día, {{3}} horario | ⏰ Recordatorio: tienes reserva en {{1}} el {{2}} de {{3}}. ¿Confirmas que asistirás? | `Confirmar`, `Cancelar` |
 | `error_tecnico` | — | Ups, tuvimos un problema técnico 😕. Intenta de nuevo en unos minutos. | — |
+
+## Reglas de Meta al crearlas
+- El cuerpo no puede empezar ni terminar con una variable (por eso `pago_recibido` cierra con un texto fijo).
+- Nada de variables pegadas, y deben ser `{{1}}`, `{{2}}`... en orden.
+- Crea las plantillas **solo con cuerpo** (y los botones indicados); sin encabezado, salvo `pago_qr`, que lleva imagen.
+- Cada variable pide un ejemplo al crearla.
 
 Ejemplos de variables: día `vie 12 dic`, horario `6 PM a 7 PM`, monto `$ 70.000`.
