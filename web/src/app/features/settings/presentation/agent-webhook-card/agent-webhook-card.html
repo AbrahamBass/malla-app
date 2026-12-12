@@ -1,0 +1,57 @@
+<nz-card nzTitle="Notificaciones del agente (n8n)">
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 3 }" />
+  } @else {
+    <p id="agent-webhook-status">
+      Estado:
+      <strong>{{ state.url() ?? 'Sin configurar' }}</strong>
+    </p>
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="save()">
+      <nz-form-item>
+        <nz-form-label nzFor="agent-webhook-url" nzRequired>URL del webhook</nz-form-label>
+        <nz-form-control
+          nzExtra="Cuando se confirme un pago, el sistema enviará un aviso a esta URL con la cabecera X-Webhook-Secret."
+        >
+          <input
+            nz-input
+            id="agent-webhook-url"
+            type="url"
+            formControlName="url"
+            placeholder="https://..."
+            autocomplete="off"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      @if (state.secret(); as secret) {
+        <div class="secret" role="status">
+          <span class="secret__label">Secreto (X-Webhook-Secret)</span>
+          <code class="secret__value" id="agent-webhook-secret">{{ secret }}</code>
+          <button nz-button nzSize="small" type="button" (click)="copy(secret)">
+            <nz-icon nzType="copy" />
+            {{ copyLabel() }}
+          </button>
+          <p class="secret__warning">Cópiala ahora: no se vuelve a mostrar</p>
+        </div>
+      }
+      @if (failure(); as message) {
+        <p role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button
+          nz-button
+          nzType="primary"
+          type="submit"
+          [disabled]="form.invalid"
+          [nzLoading]="state.isSaving()"
+        >
+          Guardar
+        </button>
+        @if (state.url()) {
+          <button nz-button nzDanger type="button" [disabled]="state.isSaving()" (click)="remove()">
+            Quitar
+          </button>
+        }
+      </div>
+    </form>
+  }
+</nz-card>

@@ -7,6 +7,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   ALREADY_VOIDED: 'El movimiento ya estaba anulado.',
   CANNOT_REMOVE_YOURSELF: 'No puedes eliminar tu propio usuario.',
   DUPLICATE: 'Ya existe un registro con ese nombre.',
+  INVALID_WEBHOOK_URL: 'La dirección debe ser una URL completa que empiece por http:// o https://.',
   INVALID_METHOD: 'El método de pago no es válido.',
   PAST_DATE: 'No se permiten fechas pasadas.',
   PAYMENTS_NOT_CONFIGURED:

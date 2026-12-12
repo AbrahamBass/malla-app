@@ -4,6 +4,7 @@ using System.Text.Json;
 using Sportta.Api.Contracts;
 using Sportta.Api.Infrastructure.Errors;
 using Sportta.Api.Infrastructure.Jobs;
+using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Models;
 using Sportta.Api.Repositories;
@@ -70,6 +71,7 @@ public class PaymentSettlement(
     IAvailabilityRepository availability,
     PaymentGatewayService gateway,
     IFactusPayClient factus,
+    AgentNotifier notifier,
     BusinessCalendar calendar,
     IJobQueue jobs,
     TimeProvider clock,
@@ -123,6 +125,8 @@ public class PaymentSettlement(
             Source = MovementSource.Booking,
             BookingPaymentId = payment.Id
         });
+        await notifier.NotifyAsync(
+            canKeepSlot ? AgentEvents.PaymentSettled : AgentEvents.PaymentNeedsReview, booking.Id, payment.Id, token);
         if (!canKeepSlot)
             logger.LogWarning("Payment {PaymentId} arrived after booking {BookingId} lost its slot", payment.Id, booking.Id);
     }

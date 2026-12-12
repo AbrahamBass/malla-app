@@ -4,7 +4,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { formatPrice } from '../../../../shared/ui/format-price';
 import { BookingPayment } from '../../domain/booking-payment';
-import { copyText } from '../copy-text';
+import { copyText } from '../../../../shared/ui/copy-text';
 
 export type QrSize = 'compact' | 'large';
 type CopyState = 'idle' | 'copied' | 'failed';

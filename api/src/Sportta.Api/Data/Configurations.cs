@@ -12,6 +12,8 @@ public class BusinessConfiguration : IEntityTypeConfiguration<Business>
         builder.Property(b => b.TimeZone).HasMaxLength(60);
         builder.Property(b => b.AgentTokenHash).HasMaxLength(64);
         builder.Property(b => b.AgentTokenPrefix).HasMaxLength(12);
+        builder.Property(b => b.AgentWebhookUrl).HasMaxLength(500);
+        builder.Property(b => b.AgentWebhookSecret).HasMaxLength(600);
         builder.HasIndex(b => b.AgentTokenHash).IsUnique();
     }
 }

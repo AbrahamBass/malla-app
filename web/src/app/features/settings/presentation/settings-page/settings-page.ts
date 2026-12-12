@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { AgentTokenCard } from '../agent-token-card/agent-token-card';
+import { AgentWebhookCard } from '../agent-webhook-card/agent-webhook-card';
 import { PaymentGatewayCard } from '../payment-gateway-card/payment-gateway-card';
 import { CourtCard } from '../court-card/court-card';
 import { EmployeeCard } from '../employee-card/employee-card';
@@ -16,6 +17,7 @@ import { ProfileCard } from '../profile-card/profile-card';
     CourtCard,
     EmployeeCard,
     AgentTokenCard,
+    AgentWebhookCard,
     PaymentGatewayCard,
   ],
   templateUrl: './settings-page.html',

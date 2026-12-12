@@ -9,6 +9,8 @@ public class Business
     public int AgentCancellationHours { get; set; } = 2;
     public string? AgentTokenHash { get; set; }
     public string? AgentTokenPrefix { get; set; }
+    public string? AgentWebhookUrl { get; set; }
+    public string? AgentWebhookSecret { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 

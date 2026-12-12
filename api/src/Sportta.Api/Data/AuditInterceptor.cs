@@ -26,7 +26,7 @@ public class AuditInterceptor(IHttpContextAccessor accessor) : SaveChangesInterc
     private static readonly HashSet<string> Hidden =
     [
         "PasswordHash", "EncryptedPassword", "WebhookKeyHash", "SearchText", "Qr", "BrebKey", "AgentTokenHash",
-        "AgentTokenPrefix", "Id", "BusinessId"
+        "AgentTokenPrefix", "AgentWebhookSecret", "Id", "BusinessId"
     ];
 
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(

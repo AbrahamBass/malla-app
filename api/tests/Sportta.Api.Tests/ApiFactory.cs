@@ -11,6 +11,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
+using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 
 namespace Sportta.Api.Tests;
@@ -23,6 +24,7 @@ public class ApiFactory : WebApplicationFactory<Program>
     private readonly string _logs = Directory.CreateTempSubdirectory("sportta-logs").FullName;
 
     public FakeFactus Factus { get; } = new();
+    public FakeAgentWebhook Webhook { get; } = new();
 
     protected virtual bool RunsJobs => false;
 
@@ -48,6 +50,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             ConfigureDatabase(services);
             services.RemoveAll<IFactusPayClient>();
             services.AddSingleton<IFactusPayClient>(Factus);
+            services.RemoveAll<IAgentWebhookClient>();
+            services.AddSingleton<IAgentWebhookClient>(Webhook);
         });
     }
 

@@ -347,6 +347,16 @@ namespace Sportta.Api.Data.Migrations
                         .HasColumnType("character varying(12)")
                         .HasColumnName("agent_token_prefix");
 
+                    b.Property<string>("AgentWebhookSecret")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
+                        .HasColumnName("agent_webhook_secret");
+
+                    b.Property<string>("AgentWebhookUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("agent_webhook_url");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");

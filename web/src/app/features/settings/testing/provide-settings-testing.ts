@@ -19,7 +19,10 @@ import { GetGatewayStatus } from '../application/get-gateway-status';
 import { SaveGateway } from '../application/save-gateway';
 import { PaymentGatewayRepository } from '../domain/payment-gateway-repository';
 import { FakePaymentGatewayRepository } from './fake-payment-gateway-repository';
+import { AgentWebhookState } from '../application/agent-webhook-state';
+import { AgentWebhookRepository } from '../domain/agent-webhook-repository';
 import { FakeAgentTokenRepository } from './fake-agent-token-repository';
+import { FakeAgentWebhookRepository } from './fake-agent-webhook-repository';
 import { FakeCatalogRepository } from './fake-catalog-repository';
 import { FakeProfileRepository } from './fake-profile-repository';
 
@@ -41,6 +44,7 @@ export function createSettingsFakes() {
       { id: 'e1', fullName: 'Laura Gómez', username: 'lgomez', password: '', role: 'receptionist' },
     ]),
     profile: new FakeProfileRepository(),
+    agentWebhook: new FakeAgentWebhookRepository(),
   };
 }
 
@@ -64,5 +68,7 @@ export function provideSettingsTesting(
     { provide: EmployeeRepository, useValue: fakes.employees },
     { provide: ProfileRepository, useValue: fakes.profile },
     { provide: AgentTokenRepository, useClass: FakeAgentTokenRepository },
+    AgentWebhookState,
+    { provide: AgentWebhookRepository, useValue: fakes.agentWebhook },
   ];
 }

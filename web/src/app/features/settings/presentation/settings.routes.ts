@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { AgentWebhookState } from '../application/agent-webhook-state';
+import { AgentWebhookRepository } from '../domain/agent-webhook-repository';
+import { AgentWebhookHttpRepository } from '../infrastructure/agent-webhook-http-repository';
 import { CourtsState } from '../application/courts-state';
 import { EmployeesState } from '../application/employees-state';
 import { GetGatewayStatus } from '../application/get-gateway-status';
@@ -42,6 +45,8 @@ export const settingsRoutes: Routes = [
       { provide: EmployeeRepository, useClass: EmployeeHttpRepository },
       { provide: ProfileRepository, useClass: ProfileHttpRepository },
       { provide: AgentTokenRepository, useClass: AgentTokenHttpRepository },
+      AgentWebhookState,
+      { provide: AgentWebhookRepository, useClass: AgentWebhookHttpRepository },
     ],
   },
 ];
