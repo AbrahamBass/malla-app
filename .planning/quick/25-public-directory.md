@@ -25,7 +25,7 @@ Pages `/centros`, `/centros/{ciudad}` and `/centros/{ciudad}/{slug}` with search
 
 ## Open items
 Who on our side moderates; initial cities; list of sports; whether "precio desde" is shown; retention of rejected photos.
-Status: planned, not built.
+Status: API done (`41eb48f`); web card and landing pages in progress.
 
 ## API contract (agreed before building)
 Business admin (JWT, Admin), camelCase JSON:
@@ -37,3 +37,10 @@ Business admin (JWT, Admin), camelCase JSON:
 Platform (header `X-Platform-Key`): `GET /api/platform/profiles?status=&page=&pageSize=`, `POST /api/platform/profiles/{id}/approve`, `POST .../reject` `{ reason }`, `POST .../unpublish`.
 Public (anonymous, cached): `GET /api/public/cities` -> `[{ city, citySlug, centers }]`; `GET /api/public/centers?city=&sport=&q=&page=&pageSize=` -> `{ items: [{ slug, name, city, citySlug, address, sports, priceFrom, courtCount, cover: { url400, url800 } | null }], total }`; `GET /api/public/centers/{slug}` -> center with `description`, `latitude`, `longitude`, `mapsUrl`, `whatsapp`, `whatsappUrl`, `photos`, `courts: [{ name, category, pricePerHour }]`, `hours: [{ weekday, opensAt, closesAt }]` (404 unless published and listed).
 Storage: `Storage:Provider` `supabase` (bucket `centers`, public read) or `local` (development), keys in `appsettings.Local.json`.
+
+## Photo storage setup (Supabase)
+1. Supabase dashboard, Storage, New bucket named `centers`, marked **public**.
+2. Project Settings, API, copy the Project URL and the `service_role` key (never in the browser or in git).
+3. Put them in `api/src/Sportta.Api/appsettings.Local.json` under `Storage` (see `appsettings.Local.example.json`) with `Provider` `supabase`; without that the API stores photos in a local `uploads/` folder (development) and serves them under `/uploads`.
+4. Set `App:LandingUrl` to the public landing address so `publicUrl` in the profile points to the right page.
+5. Platform moderation uses the same key as signup: header `X-Platform-Key`.
