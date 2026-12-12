@@ -92,7 +92,7 @@ public class BookingApiTests : IClassFixture<ApiFactory>
     public async Task Completes_a_confirmed_booking_that_already_started()
     {
         var (client, court) = await BusinessWithCourt();
-        var created = await (await Book(client, court, 10, 11)).Content.ReadFromJsonAsync<JsonElement>();
+        var created = await (await Book(client, court, 10, 11, new { method = "cash", amount = 1000 })).Content.ReadFromJsonAsync<JsonElement>();
         var id = created.GetProperty("id").GetGuid();
         using (var scope = _api.Services.CreateScope())
         {

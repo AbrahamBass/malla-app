@@ -11,6 +11,7 @@ public interface IPaymentRepository
     Task<BookingPayment?> FindByReferenceAsync(string reference, CancellationToken token);
     Task<BookingPayment?> LatestOfAsync(Guid bookingId, CancellationToken token);
     Task<Booking?> BookingAsync(Guid id, CancellationToken token);
+    Task<List<BookingPayment>> PaymentsOfAsync(Guid bookingId, CancellationToken token);
     Task<List<Booking>> UpcomingOfAsync(string phone, DateOnly from, CancellationToken token);
     Task<List<Booking>> PendingOnAsync(DateOnly date, CancellationToken token);
     void Add(PaymentGatewayConfig config);
@@ -35,6 +36,9 @@ public class PaymentRepository(AppDbContext db) : IPaymentRepository
 
     public Task<Booking?> BookingAsync(Guid id, CancellationToken token) =>
         Detailed().FirstOrDefaultAsync(b => b.Id == id, token);
+
+    public Task<List<BookingPayment>> PaymentsOfAsync(Guid bookingId, CancellationToken token) =>
+        db.BookingPayments.Where(p => p.BookingId == bookingId).OrderBy(p => p.CreatedAt).ToListAsync(token);
 
     public Task<List<Booking>> UpcomingOfAsync(string phone, DateOnly from, CancellationToken token) =>
         Detailed().Where(b => b.Customer!.Phone == phone && b.Date >= from

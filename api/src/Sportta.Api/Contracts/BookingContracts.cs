@@ -27,3 +27,29 @@ public record BookingResponse(
 public record CourtHoursResponse(Guid CourtId, string CourtName, IReadOnlyList<FreeHour> Hours);
 
 public record BookingStatusRequest(BookingStatus Status);
+
+public record AddPaymentRequest(PaymentMethod Method, [Range(1, int.MaxValue)] int Amount);
+
+public record BookingPaymentResponse(
+    Guid Id,
+    PaymentMethod Method,
+    int Amount,
+    PaymentStatus Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? PaidAt,
+    string? Qr,
+    string? BrebKey);
+
+public record BookingDetailResponse(
+    Guid Id,
+    Guid CourtId,
+    DateOnly Date,
+    int StartHour,
+    int EndHour,
+    BookingStatus Status,
+    int TotalPrice,
+    int PaidAmount,
+    int PendingAmount,
+    string CustomerName,
+    string CustomerPhone,
+    IReadOnlyList<BookingPaymentResponse> Payments);

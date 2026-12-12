@@ -109,6 +109,8 @@ public class BookingService(
             throw DomainException.Conflict("INVALID_STATUS", "La reserva no permite ese cambio de estado.");
         if (status is BookingStatus.Completed or BookingStatus.NoShow)
             await EnsureStartedAsync(booking, token);
+        if (status == BookingStatus.Completed)
+            await EnsurePaidAsync(booking, token);
         booking.Status = status;
         booking.HoldExpiresAt = null;
         await bookings.SaveAsync(token);
@@ -120,6 +122,13 @@ public class BookingService(
         var now = calendar.Now(await availability.BusinessAsync(token));
         if (now < booking.Date.ToDateTime(TimeOnly.MinValue).AddHours(booking.StartHour))
             throw DomainException.Conflict("BOOKING_NOT_STARTED", "La reserva todavía no ha empezado.");
+    }
+
+    private async Task EnsurePaidAsync(Booking booking, CancellationToken token)
+    {
+        var pending = booking.TotalPrice - await bookings.PaidAmountAsync(booking.Id, token);
+        if (pending > 0)
+            throw DomainException.Conflict("BOOKING_NOT_PAID", $"Faltan ${pending:N0} por pagar para finalizar la reserva.");
     }
 
     private static int QuoteOrReject(Court court, DayPlan plan, BookingRequest request)

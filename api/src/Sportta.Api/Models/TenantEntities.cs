@@ -39,8 +39,32 @@ public class Court : TenantEntity
 
 public class Customer : TenantEntity
 {
-    public required string FullName { get; set; }
-    public required string Phone { get; set; }
+    private string _fullName = "";
+    private string _phone = "";
+
+    public required string FullName
+    {
+        get => _fullName;
+        set
+        {
+            _fullName = value;
+            SearchText = Describe();
+        }
+    }
+
+    public required string Phone
+    {
+        get => _phone;
+        set
+        {
+            _phone = value;
+            SearchText = Describe();
+        }
+    }
+
+    public string SearchText { get; private set; } = "";
+
+    private string Describe() => TextNormalizer.Normalize($"{_fullName} {_phone}");
 }
 
 public class Booking : TenantEntity
@@ -64,6 +88,8 @@ public class BookingPayment : TenantEntity
     public Guid BookingId { get; set; }
     public Booking? Booking { get; set; }
     public required string Reference { get; set; }
+    public string? Qr { get; set; }
+    public string? BrebKey { get; set; }
     public int Amount { get; set; }
     public PaymentMethod Method { get; set; }
     public PaymentStatus Status { get; set; } = PaymentStatus.Pending;

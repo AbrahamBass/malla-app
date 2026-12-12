@@ -13,6 +13,7 @@ public interface IBookingRepository
     Task<List<Rate>> RatesOnAsync(DateOnly date, CancellationToken token);
     Task<Booking?> FindAsync(Guid id, CancellationToken token);
     Task<Customer?> FindCustomerAsync(string phone, CancellationToken token);
+    Task<int> PaidAmountAsync(Guid bookingId, CancellationToken token);
     void Add(Booking booking);
     void Add(Customer customer);
     void Add(BookingPayment payment, CashMovement movement);
@@ -56,6 +57,11 @@ public class BookingRepository(AppDbContext db) : IBookingRepository
 
     public Task<Customer?> FindCustomerAsync(string phone, CancellationToken token) =>
         db.Customers.FirstOrDefaultAsync(c => c.Phone == phone, token);
+
+    public async Task<int> PaidAmountAsync(Guid bookingId, CancellationToken token) =>
+        await db.BookingPayments
+            .Where(p => p.BookingId == bookingId && p.Status == PaymentStatus.Paid)
+            .SumAsync(p => (int?)p.Amount, token) ?? 0;
 
     public void Add(Booking booking) => db.Bookings.Add(booking);
 

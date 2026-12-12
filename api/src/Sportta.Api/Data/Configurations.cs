@@ -61,6 +61,7 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
     {
         builder.Property(c => c.FullName).HasMaxLength(120);
         builder.Property(c => c.Phone).HasMaxLength(20);
+        builder.Property(c => c.SearchText).HasMaxLength(160);
         builder.HasAlternateKey(c => new { c.BusinessId, c.Id });
         builder.HasIndex(c => new { c.BusinessId, c.Phone }).IsUnique();
     }
@@ -91,6 +92,7 @@ public class BookingPaymentConfiguration : IEntityTypeConfiguration<BookingPayme
     public void Configure(EntityTypeBuilder<BookingPayment> builder)
     {
         builder.Property(p => p.Reference).HasMaxLength(100);
+        builder.Property(p => p.BrebKey).HasMaxLength(100);
         builder.HasAlternateKey(p => new { p.BusinessId, p.Id });
         builder.HasOne(p => p.Booking).WithMany()
             .HasForeignKey(p => new { p.BusinessId, p.BookingId })
