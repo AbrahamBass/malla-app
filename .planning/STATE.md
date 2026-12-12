@@ -19,6 +19,8 @@
 | 15 Confirm dialog in the booking modal style | 2026-12-11 | Done |
 | 16 Restore original status legend | 2026-12-11 | Done |
 | 17 SDK pin matches installed SDKs | 2026-12-11 | Done |
+| 18 Factus charge errors and minimum amount | 2026-12-12 | Done, minimum not yet confirmed against the sandbox |
+| 19 Logs, audit trail and traceability | 2026-12-12 | Done (API only), PostgreSQL migration AuditTrail applied on next start |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
