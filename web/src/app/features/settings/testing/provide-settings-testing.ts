@@ -25,6 +25,9 @@ import { FakeAgentTokenRepository } from './fake-agent-token-repository';
 import { FakeAgentWebhookRepository } from './fake-agent-webhook-repository';
 import { FakeCatalogRepository } from './fake-catalog-repository';
 import { FakeProfileRepository } from './fake-profile-repository';
+import { PublicProfileState } from '../application/public-profile-state';
+import { PublicProfileRepository } from '../domain/public-profile-repository';
+import { FakePublicProfileRepository } from './fake-public-profile-repository';
 
 export function createSettingsFakes() {
   return {
@@ -45,6 +48,7 @@ export function createSettingsFakes() {
     ]),
     profile: new FakeProfileRepository(),
     agentWebhook: new FakeAgentWebhookRepository(),
+    publicProfile: new FakePublicProfileRepository(),
   };
 }
 
@@ -70,5 +74,7 @@ export function provideSettingsTesting(
     { provide: AgentTokenRepository, useClass: FakeAgentTokenRepository },
     AgentWebhookState,
     { provide: AgentWebhookRepository, useValue: fakes.agentWebhook },
+    PublicProfileState,
+    { provide: PublicProfileRepository, useValue: fakes.publicProfile },
   ];
 }

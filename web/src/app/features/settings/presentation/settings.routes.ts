@@ -23,6 +23,9 @@ import { CourtHttpRepository } from '../infrastructure/court-http-repository';
 import { EmployeeHttpRepository } from '../infrastructure/employee-http-repository';
 import { PaymentPolicyHttpRepository } from '../infrastructure/payment-policy-http-repository';
 import { ProfileHttpRepository } from '../infrastructure/profile-http-repository';
+import { PublicProfileState } from '../application/public-profile-state';
+import { PublicProfileRepository } from '../domain/public-profile-repository';
+import { PublicProfileHttpRepository } from '../infrastructure/public-profile-http-repository';
 import { SettingsPage } from './settings-page/settings-page';
 
 export const settingsRoutes: Routes = [
@@ -47,6 +50,8 @@ export const settingsRoutes: Routes = [
       { provide: AgentTokenRepository, useClass: AgentTokenHttpRepository },
       AgentWebhookState,
       { provide: AgentWebhookRepository, useClass: AgentWebhookHttpRepository },
+      PublicProfileState,
+      { provide: PublicProfileRepository, useClass: PublicProfileHttpRepository },
     ],
   },
 ];

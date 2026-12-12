@@ -38,7 +38,10 @@ Platform (header `X-Platform-Key`): `GET /api/platform/profiles?status=&page=&pa
 Public (anonymous, cached): `GET /api/public/cities` -> `[{ city, citySlug, centers }]`; `GET /api/public/centers?city=&sport=&q=&page=&pageSize=` -> `{ items: [{ slug, name, city, citySlug, address, sports, priceFrom, courtCount, cover: { url400, url800 } | null }], total }`; `GET /api/public/centers/{slug}` -> center with `description`, `latitude`, `longitude`, `mapsUrl`, `whatsapp`, `whatsappUrl`, `photos`, `courts: [{ name, category, pricePerHour }]`, `hours: [{ weekday, opensAt, closesAt }]` (404 unless published and listed).
 Storage: `Storage:Provider` `supabase` (bucket `centers`, public read) or `local` (development), keys in `appsettings.Local.json`.
 
-## Photo storage setup (Supabase)
+## Photo storage
+`Storage:Provider` is `local` by default: photos are written to `api/src/Sportta.Api/uploads/centers/` and served by the API under `/uploads`, so nothing else is needed to develop or test (Supabase Storage is not required). For production the options are a persistent Docker volume mounted on `uploads/` (simplest on the VPS, cached by Cloudflare in front) or an object store; Supabase Storage below is optional and was not available on the user's free plan.
+
+## Photo storage setup (Supabase, optional)
 1. Supabase dashboard, Storage, New bucket named `centers`, marked **public**.
 2. Project Settings, API, copy the Project URL and the `service_role` key (never in the browser or in git).
 3. Put them in `api/src/Sportta.Api/appsettings.Local.json` under `Storage` (see `appsettings.Local.example.json`) with `Provider` `supabase`; without that the API stores photos in a local `uploads/` folder (development) and serves them under `/uploads`.
