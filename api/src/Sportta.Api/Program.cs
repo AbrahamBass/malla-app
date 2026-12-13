@@ -12,6 +12,7 @@ using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Infrastructure.Tenancy;
 using Sportta.Api.Repositories;
+using Sportta.Api.Infrastructure.Subscriptions;
 using Sportta.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -32,6 +33,8 @@ services.AddSingleton<SubscriptionSettings>();
 services.AddScoped<IPlatformRepository, PlatformRepository>();
 services.AddScoped<PlatformService>();
 services.AddSingleton<PlatformPayments>();
+services.AddMemoryCache();
+services.AddSingleton<SubscriptionGate>();
 services.AddScoped<SubscriptionBillingService>();
 services.AddScoped<IJobHandler, VerifySubscriptionChargeJob>();
 services.AddScoped<AgentTokenService>();
@@ -107,6 +110,7 @@ app.UseCors();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<SubscriptionGateMiddleware>();
 app.UseRequestTimeouts();
 app.MapControllers();
 app.MapGet("/health", async (AppDbContext db, CancellationToken token) =>

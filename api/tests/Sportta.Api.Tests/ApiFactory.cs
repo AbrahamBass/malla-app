@@ -13,6 +13,7 @@ using Microsoft.IdentityModel.Tokens;
 using Sportta.Api.Contracts;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
+using Sportta.Api.Models;
 using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 
@@ -92,9 +93,20 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     public HttpClient ClientFor(Guid businessId, string role = "Admin")
     {
+        EnsureTrial(businessId);
         var client = CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token(businessId, role));
         return client;
+    }
+
+    private void EnsureTrial(Guid businessId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (db.Subscriptions.Any(s => s.BusinessId == businessId))
+            return;
+        db.Subscriptions.Add(Subscription.StartTrial(businessId, Clock.GetUtcNow(), SubscriptionTerms.DefaultMonthlyPrice));
+        db.SaveChanges();
     }
 
     private static string Token(Guid businessId, string role) =>

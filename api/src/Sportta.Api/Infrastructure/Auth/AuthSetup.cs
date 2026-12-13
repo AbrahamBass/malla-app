@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using Sportta.Api.Infrastructure.Subscriptions;
 using Sportta.Api.Repositories;
 
 namespace Sportta.Api.Infrastructure
@@ -69,8 +70,11 @@ namespace Sportta.Api.Infrastructure.Auth
             if (!Guid.TryParse(context.Principal?.FindFirst(AppClaims.Subject)?.Value, out var id))
                 return;
             var employees = context.HttpContext.RequestServices.GetRequiredService<IEmployeeRepository>();
-            if (await employees.IsDeactivatedAsync(id, context.HttpContext.RequestAborted))
+            var standing = await employees.StandingAsync(id, context.HttpContext.RequestAborted);
+            if (standing is { IsActive: false })
                 context.Fail("The employee no longer has access.");
+            else if (standing is { MustChangePassword: true })
+                context.HttpContext.Items[SubscriptionGateMiddleware.MustChangePasswordItem] = true;
         }
 
         private static void Configure(JwtBearerOptions options, IConfiguration configuration)

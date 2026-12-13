@@ -29,12 +29,14 @@ public class PaymentPolicyRepository(AppDbContext db) : IPaymentPolicyRepository
     public Task SaveAsync(CancellationToken token) => db.SaveChangesAsync(token);
 }
 
+public record EmployeeStanding(bool IsActive, bool MustChangePassword);
+
 public interface IEmployeeRepository
 {
     Task<List<Employee>> ListActiveAsync(CancellationToken token);
     Task<Employee?> FindActiveAsync(Guid id, CancellationToken token);
     Task<bool> UsernameTakenAsync(string username, Guid? except, CancellationToken token);
-    Task<bool> IsDeactivatedAsync(Guid id, CancellationToken token);
+    Task<EmployeeStanding?> StandingAsync(Guid id, CancellationToken token);
     void Add(Employee employee);
     Task SaveAsync(CancellationToken token);
 }
@@ -50,8 +52,9 @@ public class EmployeeRepository(AppDbContext db) : IEmployeeRepository
     public Task<bool> UsernameTakenAsync(string username, Guid? except, CancellationToken token) =>
         db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Username == username && e.Id != except, token);
 
-    public Task<bool> IsDeactivatedAsync(Guid id, CancellationToken token) =>
-        db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Id == id && !e.IsActive, token);
+    public Task<EmployeeStanding?> StandingAsync(Guid id, CancellationToken token) =>
+        db.Employees.IgnoreQueryFilters().AsNoTracking().Where(e => e.Id == id)
+            .Select(e => new EmployeeStanding(e.IsActive, e.MustChangePassword)).FirstOrDefaultAsync(token);
 
     public void Add(Employee employee) => db.Employees.Add(employee);
 

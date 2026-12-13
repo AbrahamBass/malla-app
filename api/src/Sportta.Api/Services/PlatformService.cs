@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Sportta.Api.Contracts;
 using Sportta.Api.Infrastructure.Auth;
 using Sportta.Api.Infrastructure.Errors;
+using Sportta.Api.Infrastructure.Subscriptions;
 using Sportta.Api.Infrastructure.Tenancy;
 using Sportta.Api.Models;
 using Sportta.Api.Repositories;
@@ -13,6 +14,7 @@ public class PlatformService(
     ISubscriptionRepository subscriptions,
     IPlatformRepository platform,
     SubscriptionBillingService billing,
+    SubscriptionGate gate,
     SubscriptionSettings pricing,
     ITenantContext tenant,
     Passwords passwords,
@@ -73,6 +75,7 @@ public class PlatformService(
         Guid businessId, ManualPaymentRequest request, Guid actor, CancellationToken token)
     {
         await billing.RegisterManualPaymentAsync(businessId, request, actor, token);
+        gate.Forget(businessId);
         return await GetAsync(businessId, token);
     }
 
@@ -103,6 +106,7 @@ public class PlatformService(
         change(subscription);
         Record(businessId, eventType, detail, actor);
         await subscriptions.SaveAsync(token);
+        gate.Forget(businessId);
         logger.LogInformation("Subscription of business {BusinessId} changed: {EventType}", businessId, eventType);
         return await GetAsync(businessId, token);
     }

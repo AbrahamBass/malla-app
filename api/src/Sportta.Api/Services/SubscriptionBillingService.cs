@@ -3,6 +3,7 @@ using Sportta.Api.Contracts;
 using Sportta.Api.Infrastructure.Errors;
 using Sportta.Api.Infrastructure.Jobs;
 using Sportta.Api.Infrastructure.Payments;
+using Sportta.Api.Infrastructure.Subscriptions;
 using Sportta.Api.Infrastructure.Tenancy;
 using Sportta.Api.Models;
 using Sportta.Api.Repositories;
@@ -18,6 +19,7 @@ public class SubscriptionBillingService(
     IFactusPayClient factus,
     FactusLimits limits,
     IJobQueue jobs,
+    SubscriptionGate gate,
     TimeProvider clock,
     ILogger<SubscriptionBillingService> logger)
 {
@@ -93,6 +95,7 @@ public class SubscriptionBillingService(
             jobs.Enqueue(JobType, request, WatchEvery, MaxAttempts);
 
         await subscriptions.SaveAsync(token);
+        gate.Forget(charge.BusinessId);
     }
 
     public async Task<InvoiceResponse> RegisterManualPaymentAsync(
