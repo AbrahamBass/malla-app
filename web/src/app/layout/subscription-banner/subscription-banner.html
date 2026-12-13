@@ -1,0 +1,14 @@
+@if (message(); as current) {
+  <nz-alert
+    class="banner"
+    role="status"
+    nzShowIcon
+    [nzType]="current.type"
+    [nzMessage]="current.text"
+    [nzAction]="current.hasPayAction ? payAction : null"
+  />
+}
+
+<ng-template #payAction>
+  <a nz-button nzType="primary" nzSize="small" routerLink="/subscription">Pagar</a>
+</ng-template>

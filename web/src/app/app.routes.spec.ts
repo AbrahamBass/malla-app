@@ -1,5 +1,6 @@
 import { Route } from '@angular/router';
 import { routes } from './app.routes';
+import { authGuard, passwordChangeGuard } from './core/session/auth-guard';
 import { Shell } from './layout/shell/shell';
 
 const isShell = (route: Route): boolean => route.path === '' && route.children !== undefined;
@@ -29,8 +30,22 @@ describe('routes', () => {
         'dynamic-rates',
         'cash-report',
         'settings',
+        'subscription',
       ]),
     );
+  });
+
+  it('opens the subscription to any signed in employee', () => {
+    const subscription = (shell.children ?? []).find((route) => route.path === 'subscription');
+
+    expect(subscription?.canActivate).toEqual([authGuard]);
+  });
+
+  it('has a password change page outside the shell', () => {
+    const change = routes.find((route) => route.path === 'change-password');
+
+    expect(change?.canActivate).toEqual([passwordChangeGuard]);
+    expect(shellPaths()).not.toContain('change-password');
   });
 
   it('opens the calendar by default', () => {

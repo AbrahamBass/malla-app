@@ -1,0 +1,17 @@
+<nz-card nzTitle="Tu suscripción">
+  @if (access(); as current) {
+    <div class="plan">
+      <span class="plan__name">Plan Malla</span>
+      <nz-tag class="plan__state" [nzColor]="current.color">{{ current.label }}</nz-tag>
+    </div>
+    <p class="price">
+      <strong class="price__amount">{{ price() }}</strong>
+      <span class="price__period">al mes</span>
+    </p>
+    <nz-descriptions nzSize="small" [nzColumn]="1">
+      @for (fact of facts(); track fact.label) {
+        <nz-descriptions-item [nzTitle]="fact.label">{{ fact.value }}</nz-descriptions-item>
+      }
+    </nz-descriptions>
+  }
+</nz-card>

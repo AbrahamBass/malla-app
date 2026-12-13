@@ -27,7 +27,11 @@ import { es_ES, provideNzI18n } from 'ng-zorro-antd/i18n';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
 import { routes } from './app.routes';
 import { OpeningHours } from './core/opening-hours';
+import { SubscriptionNotice } from './core/subscription-notice';
 import { WeeklyScheduleState } from './features/availability/application/weekly-schedule-state';
+import { SubscriptionState } from './features/subscription/application/subscription-state';
+import { SubscriptionRepository } from './features/subscription/domain/subscription-repository';
+import { SubscriptionHttpRepository } from './features/subscription/infrastructure/subscription-http-repository';
 import { BOOKING_ICONS } from './features/bookings/presentation/booking-icons';
 import { NAV_ICONS } from './layout/sidebar/nav-icons';
 
@@ -41,6 +45,8 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: OpeningHours, useExisting: WeeklyScheduleState },
     { provide: AvailabilityRepository, useClass: AvailabilityHttpRepository },
+    { provide: SubscriptionRepository, useClass: SubscriptionHttpRepository },
+    { provide: SubscriptionNotice, useExisting: SubscriptionState },
     provideNzI18n(es_ES),
     provideNzNativeDateAdapter({ locale: 'es', firstDayOfWeek: 1 }),
     provideNzIcons([

@@ -9,6 +9,8 @@ export class Session {
 
   readonly user = computed(() => this.current()?.user ?? null);
   readonly isAdmin = computed(() => this.user()?.role === 'admin');
+  readonly isPlatform = computed(() => this.user()?.role === 'platform');
+  readonly mustChangePassword = computed(() => this.user()?.mustChangePassword === true);
 
   start(session: UserSession): void {
     this.current.set(session);
@@ -22,6 +24,14 @@ export class Session {
     }
   }
 
+  completePasswordChange(): void {
+    this.setMustChangePassword(false);
+  }
+
+  requirePasswordChange(): void {
+    this.setMustChangePassword(true);
+  }
+
   end(): void {
     this.current.set(null);
     persist(() => sessionStorage.removeItem(SESSION_KEY));
@@ -30,6 +40,13 @@ export class Session {
   token(): string | null {
     const session = this.current();
     return session && !isExpired(session) ? session.token : null;
+  }
+
+  private setMustChangePassword(mustChangePassword: boolean): void {
+    const user = this.user();
+    if (user) {
+      this.updateUser({ ...user, mustChangePassword });
+    }
   }
 }
 

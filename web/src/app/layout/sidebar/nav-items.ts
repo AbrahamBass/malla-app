@@ -16,4 +16,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   { label: 'Reporte de caja', path: '/cash-report', icon: 'nav-cash-report' },
   { label: 'Configuración', path: '/settings', icon: 'nav-settings', adminOnly: true },
+  { label: 'Suscripción', path: '/subscription', icon: 'nav-subscription', adminOnly: true },
 ];

@@ -8,6 +8,12 @@ import {
   MenuUnfoldOutline,
 } from '@ant-design/icons-angular/icons';
 import { provideNzIcons } from 'ng-zorro-antd/icon';
+import { Session } from '../../core/session/session';
+import { aSession } from '../../core/session/testing';
+import { UserRole } from '../../core/session/user-session';
+import { SubscriptionNotice } from '../../core/subscription-notice';
+import { FakeSubscriptionNotice } from '../../core/testing/fake-subscription-notice';
+import { provideUiTesting } from '../../shared/testing/provide-ui-testing';
 import { NAV_ICONS } from '../sidebar/nav-icons';
 import { Viewport } from '../viewport';
 import { Shell } from './shell';
@@ -19,6 +25,7 @@ describe('Shell', () => {
   let fixture: ComponentFixture<Shell>;
   let element: HTMLElement;
   let isCompact: ReturnType<typeof signal<boolean>>;
+  let notice: FakeSubscriptionNotice;
 
   const menuButton = (): HTMLButtonElement =>
     element.querySelector<HTMLButtonElement>('button[aria-label="Abrir o cerrar el menú"]')!;
@@ -31,12 +38,17 @@ describe('Shell', () => {
     fixture.detectChanges();
   }
 
-  async function render(compact: boolean): Promise<void> {
+  async function render(compact: boolean, role: UserRole | null = null): Promise<void> {
     isCompact = signal(compact);
     TestBed.configureTestingModule({
       imports: [Shell],
       providers: [
-        provideRouter([{ path: 'settings', component: BlankPage }]),
+        provideRouter([
+          { path: 'settings', component: BlankPage },
+          { path: 'subscription', component: BlankPage },
+        ]),
+        ...provideUiTesting(),
+        { provide: SubscriptionNotice, useValue: notice },
         provideNzIcons([
           CloudFill,
           LogoutOutline,
@@ -47,10 +59,20 @@ describe('Shell', () => {
         { provide: Viewport, useValue: { isCompact } },
       ],
     });
+    if (role) {
+      TestBed.inject(Session).start(aSession(role));
+    }
     fixture = TestBed.createComponent(Shell);
     element = fixture.nativeElement;
     await settle();
   }
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    notice = new FakeSubscriptionNotice();
+  });
+
+  afterEach(() => sessionStorage.clear());
 
   it('renders the header and the sidebar', async () => {
     await render(false);
@@ -151,5 +173,62 @@ describe('Shell', () => {
 
     expect(sidebar().classList.contains('sidebar-host--open')).toBe(true);
     expect(sidebar().classList.contains('sidebar-host--overlay')).toBe(false);
+  });
+
+  describe('subscription', () => {
+    it('loads the subscription for an administrator', async () => {
+      await render(false, 'admin');
+
+      expect(notice.refreshCalls).toBe(1);
+    });
+
+    it('loads the subscription for a receptionist', async () => {
+      await render(false, 'receptionist');
+
+      expect(notice.refreshCalls).toBe(1);
+    });
+
+    it('does not load the subscription for the platform owner', async () => {
+      await render(false, 'platform');
+
+      expect(notice.refreshCalls).toBe(0);
+    });
+
+    it('does not load the subscription without a user', async () => {
+      await render(false);
+
+      expect(notice.refreshCalls).toBe(0);
+    });
+
+    it('stays on the page when access is not blocked', async () => {
+      await render(false, 'admin');
+
+      expect(TestBed.inject(Router).url).toBe('/');
+    });
+
+    it('opens the subscription page when access is blocked', async () => {
+      notice.isBlocked.set(true);
+
+      await render(false, 'admin');
+
+      expect(TestBed.inject(Router).url).toBe('/subscription');
+    });
+
+    it('shows no banner without a notice', async () => {
+      await render(false, 'admin');
+
+      expect(element.querySelector('nz-content nz-alert')).toBeNull();
+    });
+
+    it('shows the banner above the page content when there is a notice', async () => {
+      notice.notice.set({ kind: 'grace', daysLeft: 3, deadline: null, canPay: true });
+
+      await render(false, 'admin');
+
+      const content = element.querySelector('nz-content')!;
+      expect(content.firstElementChild?.tagName).toBe('APP-SUBSCRIPTION-BANNER');
+      expect(content.querySelector('nz-alert')).not.toBeNull();
+      expect(content.querySelector('router-outlet')).not.toBeNull();
+    });
   });
 });

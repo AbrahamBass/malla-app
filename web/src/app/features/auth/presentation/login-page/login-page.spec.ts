@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { provideNzIconsTesting } from 'ng-zorro-antd/icon/testing';
 import { Component } from '@angular/core';
 import { Session } from '../../../../core/session/session';
+import { aSession, aTemporaryPasswordSession } from '../../../../core/session/testing';
 import { SignIn } from '../../application/sign-in';
 import { AuthRepository } from '../../domain/auth-repository';
 import { FakeAuthRepository } from '../../testing/fake-auth-repository';
@@ -49,7 +50,10 @@ describe('LoginPage', () => {
     TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
-        provideRouter([{ path: 'calendar', component: BlankPage }]),
+        provideRouter([
+          { path: 'calendar', component: BlankPage },
+          { path: 'change-password', component: BlankPage },
+        ]),
         provideNzIconsTesting(),
         SignIn,
         { provide: AuthRepository, useValue: repository },
@@ -179,5 +183,26 @@ describe('LoginPage', () => {
 
     expect(alerts()).toEqual(['Usuario o contraseña incorrectos']);
     expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it('opens the password change when the user still has a temporary password', async () => {
+    repository.session = aTemporaryPasswordSession('receptionist');
+    await type(usernameInput(), 'cperez');
+    await type(passwordInput(), 'temporal');
+
+    await submit();
+
+    expect(TestBed.inject(Router).url).toBe('/change-password');
+    expect(TestBed.inject(Session).mustChangePassword()).toBe(true);
+  });
+
+  it('opens the calendar for a platform user with a permanent password', async () => {
+    repository.session = aSession('platform');
+    await type(usernameInput(), 'owner');
+    await type(passwordInput(), 'secreto');
+
+    await submit();
+
+    expect(TestBed.inject(Router).url).toBe('/calendar');
   });
 });

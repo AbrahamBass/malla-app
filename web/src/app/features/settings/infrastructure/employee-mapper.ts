@@ -1,8 +1,8 @@
-import { UserRole } from '../../../core/session/user-session';
+import { StaffRole } from '../../../core/session/user-session';
 import { Employee, NewEmployee } from '../domain/employee';
 import { EmployeeDto, RoleDto } from './employee-dto';
 
-export function toRole(role: RoleDto): UserRole {
+export function toRole(role: RoleDto): StaffRole {
   return role === 'Admin' ? 'admin' : 'receptionist';
 }
 

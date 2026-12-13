@@ -18,6 +18,6 @@ export class ProfileHttpRepository extends ProfileRepository {
     const dto = await rejectingChanges(
       firstValueFrom(this.http.put<ProfileDto>('/api/auth/me', profile)),
     );
-    return { ...dto, role: toRole(dto.role) };
+    return { ...dto, role: toRole(dto.role), mustChangePassword: false };
   }
 }

@@ -1,0 +1,36 @@
+<nz-card nzTitle="Historial de pagos">
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 3 }" />
+  } @else if (state.hasFailed()) {
+    <nz-alert nzType="error" nzShowIcon nzMessage="No fue posible cargar el historial de pagos." />
+  } @else if (rows().length === 0) {
+    <p class="empty">Todavía no hay pagos registrados.</p>
+  } @else {
+    <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Periodo</th>
+          <th>Valor</th>
+          <th>Estado</th>
+          <th>Pagada el</th>
+          <th>Medio</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table.data; track row.id) {
+          <tr>
+            <td>{{ row.sequence }}</td>
+            <td>{{ row.period }}</td>
+            <td>{{ row.amount }}</td>
+            <td>
+              <nz-tag [nzColor]="row.status.color">{{ row.status.label }}</nz-tag>
+            </td>
+            <td>{{ row.paidAt }}</td>
+            <td>{{ row.method }}</td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  }
+</nz-card>

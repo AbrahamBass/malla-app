@@ -38,6 +38,7 @@ describe('Sidebar', () => {
           { path: 'dynamic-rates', component: BlankPage },
           { path: 'cash-report', component: BlankPage },
           { path: 'settings', component: BlankPage },
+          { path: 'subscription', component: BlankPage },
         ]),
         provideNzIcons(NAV_ICONS),
       ],
@@ -50,6 +51,24 @@ describe('Sidebar', () => {
     await render();
 
     expect(labels()).toEqual(['Calendario', 'Reporte de caja']);
+    TestBed.inject(Session).end();
+  });
+
+  it('shows the subscription to an administrator', async () => {
+    TestBed.inject(Session).start(aSession('admin'));
+
+    await render();
+
+    expect(labels()).toContain('Suscripción');
+    TestBed.inject(Session).end();
+  });
+
+  it('hides the subscription from a receptionist', async () => {
+    TestBed.inject(Session).start(aSession('receptionist'));
+
+    await render();
+
+    expect(labels()).not.toContain('Suscripción');
     TestBed.inject(Session).end();
   });
 
@@ -68,6 +87,7 @@ describe('Sidebar', () => {
       'Tarifas dinámicas',
       'Reporte de caja',
       'Configuración',
+      'Suscripción',
     ]);
   });
 
@@ -84,6 +104,7 @@ describe('Sidebar', () => {
       '/dynamic-rates',
       '/cash-report',
       '/settings',
+      '/subscription',
     ]);
   });
 
@@ -99,7 +120,7 @@ describe('Sidebar', () => {
 
     const selected = items().map((item) => item.classList.contains('ant-menu-item-selected'));
 
-    expect(selected).toEqual([false, false, false, false, true]);
+    expect(selected).toEqual([false, false, false, false, true, false]);
   });
 
   it('moves the selection when the route changes', async () => {
@@ -112,7 +133,7 @@ describe('Sidebar', () => {
     fixture.detectChanges();
 
     const selected = items().map((item) => item.classList.contains('ant-menu-item-selected'));
-    expect(selected).toEqual([false, false, true, false, false]);
+    expect(selected).toEqual([false, false, true, false, false, false]);
   });
 
   it('is reachable when open', async () => {

@@ -1,0 +1,43 @@
+<nz-card nzTitle="Pagar mensualidad">
+  @if (failure(); as message) {
+    <nz-alert class="notice" nzType="error" nzShowIcon [nzMessage]="message" />
+    <button nz-button type="button" [nzLoading]="payment.isRequesting()" (click)="start()">
+      Intentar de nuevo
+    </button>
+  } @else if (payment.isRequesting() && !details()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 4 }" />
+  }
+  @if (details(); as charge) {
+    <div class="charge">
+      @if (charge.qr; as qr) {
+        <img class="charge__qr" [src]="qr" alt="Código QR para pagar la mensualidad" />
+      }
+      <div class="charge__details">
+        <p class="charge__amount">{{ charge.amount }}</p>
+        <p class="charge__line">{{ charge.coverage }}</p>
+        <p class="charge__line">{{ charge.expiry }}</p>
+        <p class="charge__line">Escanea el código con la app de tu banco para pagar.</p>
+        @if (charge.brebKey; as key) {
+          <p class="charge__line">
+            También puedes pagar con la llave Bre-B:
+            <strong class="charge__key">{{ key }}</strong>
+          </p>
+        }
+        <button
+          nz-button
+          nzType="primary"
+          type="button"
+          [nzLoading]="payment.isVerifying()"
+          (click)="verify()"
+        >
+          Ya pagué
+        </button>
+        @if (payment.outcome() === 'pending') {
+          <p class="charge__pending" role="status">
+            Aún no vemos el pago. Puede tardar unos segundos; vuelve a intentarlo.
+          </p>
+        }
+      </div>
+    </div>
+  }
+</nz-card>

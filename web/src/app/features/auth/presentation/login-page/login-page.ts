@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
+import { Session } from '../../../../core/session/session';
+import { CALENDAR_URL, CHANGE_PASSWORD_URL } from '../../../../core/session/auth-guard';
 import { SignIn } from '../../application/sign-in';
 import { SignInError, SignInFailure } from '../../domain/sign-in-error';
 
@@ -23,6 +25,7 @@ const FAILURE_MESSAGES: Record<SignInFailure, string> = {
 export class LoginPage {
   private readonly signIn = inject(SignIn);
   private readonly router = inject(Router);
+  private readonly session = inject(Session);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
     username: ['', Validators.required],
@@ -50,10 +53,14 @@ export class LoginPage {
   private async enter(): Promise<void> {
     try {
       await this.signIn.execute(this.form.getRawValue());
-      await this.router.navigateByUrl('/calendar');
+      await this.router.navigateByUrl(this.destination());
     } catch (error) {
       const reason = error instanceof SignInError ? error.reason : 'unavailable';
       this.failure.set(FAILURE_MESSAGES[reason]);
     }
+  }
+
+  private destination(): string {
+    return this.session.mustChangePassword() ? CHANGE_PASSWORD_URL : CALENDAR_URL;
   }
 }

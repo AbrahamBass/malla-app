@@ -1,0 +1,68 @@
+@if (payment.outcome() === 'paid') {
+  <nz-alert class="notice" nzType="success" nzShowIcon [nzMessage]="paidMessage()" />
+}
+
+@if (isBlocked()) {
+  <nz-alert
+    class="notice"
+    role="alert"
+    nzType="error"
+    nzShowIcon
+    [nzMessage]="blockHeadline()"
+    [nzDescription]="blockedHelp"
+  />
+}
+
+@if (state.subscription()) {
+  <div nz-row [nzGutter]="[16, 16]">
+    <div nz-col nzXs="24" nzLg="12">
+      <app-status-card />
+    </div>
+    @if (canPay()) {
+      <div nz-col nzXs="24" nzLg="12">
+        <app-payment-card />
+      </div>
+    } @else if (!isAdmin()) {
+      <div nz-col nzXs="24" nzLg="12">
+        <nz-alert
+          nzType="info"
+          nzShowIcon
+          nzMessage="El pago de la mensualidad lo realiza el administrador del negocio."
+        />
+      </div>
+    }
+    @if (isAdmin()) {
+      <div nz-col nzXs="24">
+        <app-invoices-card />
+      </div>
+    }
+  </div>
+} @else if (state.hasFailed()) {
+  <nz-alert
+    nzType="error"
+    nzShowIcon
+    nzMessage="No fue posible cargar tu suscripción."
+    [nzAction]="retryAction"
+  />
+} @else {
+  <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 4 }" />
+}
+
+<ng-template #blockedHelp>
+  @if (needsSupport()) {
+    <p class="help">Para reactivarla necesitas hablar con nosotros.</p>
+  } @else if (isAdmin()) {
+    <p class="help">Paga la mensualidad para recuperar el acceso. Si necesitas ayuda:</p>
+  } @else {
+    <p class="help">
+      Pídele al administrador que pague la mensualidad para recuperar el acceso. Si necesitas ayuda:
+    </p>
+  }
+  <app-support-contact />
+</ng-template>
+
+<ng-template #retryAction>
+  <button nz-button nzSize="small" type="button" [nzLoading]="state.isLoading()" (click)="reload()">
+    Reintentar
+  </button>
+</ng-template>

@@ -1,4 +1,4 @@
-import { UserRole } from '../../../core/session/user-session';
+import { StaffRole } from '../../../core/session/user-session';
 
 export interface EmployeeProfile {
   readonly fullName: string;
@@ -7,10 +7,10 @@ export interface EmployeeProfile {
 
 export interface NewEmployee extends EmployeeProfile {
   readonly password: string;
-  readonly role: UserRole;
+  readonly role: StaffRole;
 }
 
 export interface Employee extends EmployeeProfile {
   readonly id: string;
-  readonly role: UserRole;
+  readonly role: StaffRole;
 }

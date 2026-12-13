@@ -62,10 +62,21 @@ const cashReportIcon = [
   SVG_CLOSE,
 ].join('');
 
+const subscriptionIcon = [
+  SVG_OPEN,
+  `<path ${TINT} d="M5 2.5h14A1.5 1.5 0 0 1 20.5 4v17.5l-2.43-1.6-2.43 1.6-2.43-1.6-2.43 1.6-2.43-1.6-2.43 1.6-2.43-1.6V4A1.5 1.5 0 0 1 5 2.5z"/>`,
+  `<rect ${SOLID} x="7" y="6.5" width="10" height="1.8" rx="0.9"/>`,
+  `<rect ${SOLID} x="7" y="10.2" width="5" height="1.8" rx="0.9"/>`,
+  `<rect ${SOLID} x="7" y="13.9" width="4" height="1.8" rx="0.9"/>`,
+  `<path ${SOLID} fill-rule="evenodd" d="M16 11.3a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4zM14.2 14.6l.8-.8 1 1 2-2.1.8.8-2.8 2.9z"/>`,
+  SVG_CLOSE,
+].join('');
+
 export const NAV_ICONS: IconDefinition[] = [
   { name: 'nav-calendar', theme: 'fill', icon: calendarIcon },
   { name: 'nav-cash-report', theme: 'fill', icon: cashReportIcon },
   { name: 'nav-availability', theme: 'fill', icon: availabilityIcon },
   { name: 'nav-dynamic-rates', theme: 'fill', icon: dynamicRatesIcon },
   { name: 'nav-settings', theme: 'fill', icon: settingsIcon },
+  { name: 'nav-subscription', theme: 'fill', icon: subscriptionIcon },
 ];

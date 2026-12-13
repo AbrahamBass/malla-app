@@ -1,0 +1,45 @@
+.notice {
+  margin-bottom: 12px;
+}
+
+.charge {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+
+  &__qr {
+    width: 220px;
+    max-width: 100%;
+    height: auto;
+    padding: 8px;
+    background: #fff;
+    border: 1px solid var(--brand-tint);
+    border-radius: 8px;
+  }
+
+  &__details {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  &__amount {
+    margin: 0 0 8px;
+    color: var(--brand-color);
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  &__line {
+    margin: 0 0 8px;
+  }
+
+  &__key {
+    word-break: break-all;
+  }
+
+  &__pending {
+    margin: 12px 0 0;
+    color: rgba(0, 0, 0, 0.65);
+  }
+}

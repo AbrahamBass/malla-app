@@ -9,7 +9,14 @@ describe('NAV_ITEMS', () => {
       'Tarifas dinámicas',
       'Reporte de caja',
       'Configuración',
+      'Suscripción',
     ]);
+  });
+
+  it('shows the subscription only to administrators', () => {
+    const subscription = NAV_ITEMS.find((item) => item.path === '/subscription');
+
+    expect(subscription).toMatchObject({ icon: 'nav-subscription', adminOnly: true });
   });
 
   it('uses absolute and unique paths', () => {

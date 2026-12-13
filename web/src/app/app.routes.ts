@@ -1,11 +1,19 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard } from './core/session/auth-guard';
+import { adminGuard, authGuard, passwordChangeGuard } from './core/session/auth-guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     loadChildren: () =>
       import('./features/auth/presentation/auth.routes').then((module) => module.authRoutes),
+  },
+  {
+    path: 'change-password',
+    canActivate: [passwordChangeGuard],
+    loadChildren: () =>
+      import('./features/auth/presentation/auth.routes').then(
+        (module) => module.changePasswordRoutes,
+      ),
   },
   {
     path: '',
@@ -41,6 +49,14 @@ export const routes: Routes = [
         loadChildren: () =>
           import('./features/cash-report/presentation/cash-report.routes').then(
             (module) => module.cashReportRoutes,
+          ),
+      },
+      {
+        path: 'subscription',
+        canActivate: [authGuard],
+        loadChildren: () =>
+          import('./features/subscription/presentation/subscription.routes').then(
+            (module) => module.subscriptionRoutes,
           ),
       },
       {

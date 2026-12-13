@@ -11,7 +11,7 @@ import { NzTableModule } from 'ng-zorro-antd/table';
 import { describeFailure } from '../../../../shared/ui/change-failure-messages';
 import { ConfirmDialog } from '../../../../shared/ui/confirm-dialog/confirm-dialog';
 import { NzSelectModule } from 'ng-zorro-antd/select';
-import { UserRole } from '../../../../core/session/user-session';
+import { StaffRole } from '../../../../core/session/user-session';
 import { EmployeesState } from '../../application/employees-state';
 import { EMPLOYEE_ROLES, ROLE_LABELS, USERNAME_PATTERN } from '../settings-options';
 
@@ -47,7 +47,7 @@ export class EmployeeCard {
     fullName: ['', Validators.required],
     username: ['', [Validators.required, Validators.pattern(USERNAME_PATTERN)]],
     password: ['', [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)]],
-    role: this.formBuilder.control<UserRole | null>(null, Validators.required),
+    role: this.formBuilder.control<StaffRole | null>(null, Validators.required),
   });
   protected readonly failure = computed(() => {
     const code = this.state.failure();
