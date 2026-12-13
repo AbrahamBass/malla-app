@@ -1,0 +1,84 @@
+<nz-card nzTitle="Negocios" [nzExtra]="newBusiness">
+  @if (state.isLoading() && state.items().length === 0) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 5 }" />
+  } @else if (state.hasFailed()) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      nzMessage="No fue posible cargar los negocios."
+      [nzAction]="retry"
+    />
+  } @else if (state.items().length === 0) {
+    <p class="empty">No hay negocios todavía</p>
+  } @else {
+    <div class="toolbar">
+      <nz-input-group class="toolbar__search" nzPrefixIcon="search">
+        <input
+          nz-input
+          type="search"
+          aria-label="Buscar negocio o usuario"
+          placeholder="Buscar por negocio o usuario"
+          [ngModel]="state.filter().search"
+          (ngModelChange)="state.search($event)"
+        />
+      </nz-input-group>
+      <nz-radio-group
+        nzButtonStyle="solid"
+        [ngModel]="state.filter().quick"
+        (ngModelChange)="state.filterBy($event)"
+      >
+        @for (filter of quickFilters; track filter.value) {
+          <label nz-radio-button [nzValue]="filter.value">{{ filter.label }}</label>
+        }
+      </nz-radio-group>
+    </div>
+    @if (rows().length === 0) {
+      <p class="empty">Ningún negocio coincide con la búsqueda.</p>
+    } @else {
+      <nz-table #table [nzData]="rows()" nzSize="small" [nzShowPagination]="false">
+        <thead>
+          <tr>
+            <th>Negocio</th>
+            <th>Usuario</th>
+            <th>Acceso</th>
+            <th>Días restantes</th>
+            <th>Vence</th>
+            <th>Pagó alguna vez</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.data; track row.id) {
+            <tr class="row" tabindex="0" (click)="open(row.id)" (keydown.enter)="open(row.id)">
+              <td>
+                <a [routerLink]="['/platform', row.id]" (click)="$event.stopPropagation()">
+                  {{ row.name }}
+                </a>
+              </td>
+              <td>{{ row.username }}</td>
+              <td>
+                <nz-tag [nzColor]="row.access.color">{{ row.access.label }}</nz-tag>
+              </td>
+              <td>{{ row.daysLeft }}</td>
+              <td>{{ row.validUntil }}</td>
+              <td>{{ row.hasPaid }}</td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+  }
+</nz-card>
+
+<ng-template #newBusiness>
+  <button nz-button nzType="primary" type="button" (click)="isCreating.set(true)">
+    <nz-icon nzType="plus" />
+    Nuevo negocio
+  </button>
+</ng-template>
+
+<ng-template #retry>
+  <button nz-button nzSize="small" type="button" (click)="state.load()">Reintentar</button>
+</ng-template>
+
+<app-new-business-dialog [(isOpen)]="isCreating" />
+<app-credentials-dialog />

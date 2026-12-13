@@ -39,6 +39,7 @@ describe('Sidebar', () => {
           { path: 'cash-report', component: BlankPage },
           { path: 'settings', component: BlankPage },
           { path: 'subscription', component: BlankPage },
+          { path: 'platform', component: BlankPage },
         ]),
         provideNzIcons(NAV_ICONS),
       ],
@@ -69,6 +70,34 @@ describe('Sidebar', () => {
     await render();
 
     expect(labels()).not.toContain('Suscripción');
+    TestBed.inject(Session).end();
+  });
+
+  it('shows only the businesses item to the platform owner', async () => {
+    TestBed.inject(Session).start(aSession('platform'));
+
+    await render();
+
+    expect(labels()).toEqual(['Negocios']);
+    expect(element.querySelector('li[nz-menu-item] a')?.getAttribute('href')).toBe('/platform');
+    TestBed.inject(Session).end();
+  });
+
+  it('draws the custom icon of the businesses item', async () => {
+    TestBed.inject(Session).start(aSession('platform'));
+
+    await render();
+
+    expect(items()[0].querySelector('nz-icon svg')).not.toBeNull();
+    TestBed.inject(Session).end();
+  });
+
+  it.each(['admin', 'receptionist'] as const)('never shows businesses to a %s', async (role) => {
+    TestBed.inject(Session).start(aSession(role));
+
+    await render();
+
+    expect(labels()).not.toContain('Negocios');
     TestBed.inject(Session).end();
   });
 

@@ -5,7 +5,11 @@ import { NzButtonModule } from 'ng-zorro-antd/button';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { Session } from '../../../../core/session/session';
-import { CALENDAR_URL, CHANGE_PASSWORD_URL } from '../../../../core/session/auth-guard';
+import {
+  CALENDAR_URL,
+  CHANGE_PASSWORD_URL,
+  PLATFORM_URL,
+} from '../../../../core/session/auth-guard';
 import { SignIn } from '../../application/sign-in';
 import { SignInError, SignInFailure } from '../../domain/sign-in-error';
 
@@ -61,6 +65,9 @@ export class LoginPage {
   }
 
   private destination(): string {
-    return this.session.mustChangePassword() ? CHANGE_PASSWORD_URL : CALENDAR_URL;
+    if (this.session.mustChangePassword()) {
+      return CHANGE_PASSWORD_URL;
+    }
+    return this.session.isPlatform() ? PLATFORM_URL : CALENDAR_URL;
   }
 }

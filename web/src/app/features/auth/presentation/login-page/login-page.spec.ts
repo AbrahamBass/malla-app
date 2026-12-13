@@ -53,6 +53,7 @@ describe('LoginPage', () => {
         provideRouter([
           { path: 'calendar', component: BlankPage },
           { path: 'change-password', component: BlankPage },
+          { path: 'platform', component: BlankPage },
         ]),
         provideNzIconsTesting(),
         SignIn,
@@ -196,13 +197,23 @@ describe('LoginPage', () => {
     expect(TestBed.inject(Session).mustChangePassword()).toBe(true);
   });
 
-  it('opens the calendar for a platform user with a permanent password', async () => {
+  it('opens the platform section for the platform owner', async () => {
     repository.session = aSession('platform');
     await type(usernameInput(), 'owner');
     await type(passwordInput(), 'secreto');
 
     await submit();
 
-    expect(TestBed.inject(Router).url).toBe('/calendar');
+    expect(TestBed.inject(Router).url).toBe('/platform');
+  });
+
+  it('opens the password change first when the platform owner has a temporary password', async () => {
+    repository.session = aTemporaryPasswordSession('platform');
+    await type(usernameInput(), 'owner');
+    await type(passwordInput(), 'temporal');
+
+    await submit();
+
+    expect(TestBed.inject(Router).url).toBe('/change-password');
   });
 });

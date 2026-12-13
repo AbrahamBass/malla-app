@@ -72,6 +72,16 @@ const subscriptionIcon = [
   SVG_CLOSE,
 ].join('');
 
+const businessesIcon = [
+  SVG_OPEN,
+  `<rect ${TINT} x="4" y="9" width="16" height="12" rx="1.5"/>`,
+  `<path ${SOLID} d="M4.2 3h15.6a1 1 0 0 1 .96.72L22 8.5a2.5 2.5 0 0 1-4.3 1.7 2.5 2.5 0 0 1-3.7 0 2.5 2.5 0 0 1-3.7 0 2.5 2.5 0 0 1-3.7 0A2.5 2.5 0 0 1 2 8.5l1.24-4.78A1 1 0 0 1 4.2 3z"/>`,
+  `<rect ${SOLID} x="10" y="14" width="4" height="7" rx="0.8"/>`,
+  `<rect ${SOLID} x="6.2" y="13.2" width="2.8" height="3" rx="0.6"/>`,
+  `<rect ${SOLID} x="15" y="13.2" width="2.8" height="3" rx="0.6"/>`,
+  SVG_CLOSE,
+].join('');
+
 export const NAV_ICONS: IconDefinition[] = [
   { name: 'nav-calendar', theme: 'fill', icon: calendarIcon },
   { name: 'nav-cash-report', theme: 'fill', icon: cashReportIcon },
@@ -79,4 +89,5 @@ export const NAV_ICONS: IconDefinition[] = [
   { name: 'nav-dynamic-rates', theme: 'fill', icon: dynamicRatesIcon },
   { name: 'nav-settings', theme: 'fill', icon: settingsIcon },
   { name: 'nav-subscription', theme: 'fill', icon: subscriptionIcon },
+  { name: 'nav-businesses', theme: 'fill', icon: businessesIcon },
 ];

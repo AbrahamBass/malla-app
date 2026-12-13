@@ -1,0 +1,137 @@
+<a class="back" routerLink="/platform">Volver a negocios</a>
+
+@if (state.isLoading()) {
+  <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 6 }" />
+} @else if (state.hasFailed()) {
+  <nz-alert
+    nzType="error"
+    nzShowIcon
+    nzMessage="No fue posible cargar el negocio."
+    [nzAction]="retry"
+  />
+} @else if (view(); as current) {
+  @if (failure(); as message) {
+    <nz-alert class="notice" nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+  }
+  @if (current.reviewCount > 0) {
+    <nz-alert
+      class="notice"
+      nzType="warning"
+      nzShowIcon
+      role="alert"
+      nzMessage="Hay pagos que requieren revisión manual"
+      [nzDescription]="reviewHelp"
+    />
+    <ng-template #reviewHelp>
+      Este negocio tiene {{ current.reviewCount }} movimiento(s) de pago duplicado o incompleto.
+      Revísalos en el historial y devuelve o cobra la diferencia a mano.
+    </ng-template>
+  }
+
+  <nz-card [nzTitle]="current.name" [nzExtra]="headerExtra">
+    <ng-template #headerExtra>
+      <nz-tag class="state" [nzColor]="current.access.color">{{ current.access.label }}</nz-tag>
+      <span class="price">{{ current.price }} al mes</span>
+    </ng-template>
+    <p class="owner">Usuario administrador: {{ current.ownerUsername }}</p>
+    <div nz-row [nzGutter]="[16, 16]">
+      <div nz-col nzXs="24" nzSm="8">
+        <nz-statistic nzTitle="Vence el" [nzValue]="current.validUntil" />
+      </div>
+      <div nz-col nzXs="24" nzSm="8">
+        <nz-statistic nzTitle="Se bloquea el" [nzValue]="current.blockedAt" />
+      </div>
+      <div nz-col nzXs="24" nzSm="8">
+        <nz-statistic nzTitle="Días restantes" [nzValue]="current.daysLeft" />
+      </div>
+    </div>
+    <div class="actions">
+      @if (current.canExtendTrial) {
+        <button nz-button type="button" (click)="isExtending.set(true)">Extender prueba</button>
+      }
+      @if (current.canRegisterPayment) {
+        <button nz-button type="button" (click)="isRecordingPayment.set(true)">
+          Registrar pago manual
+        </button>
+      }
+      @if (current.canSuspend) {
+        <button nz-button nzDanger type="button" [disabled]="state.isWorking()" (click)="suspend()">
+          Suspender
+        </button>
+      }
+      @if (current.canReactivate) {
+        <button
+          nz-button
+          nzType="primary"
+          type="button"
+          [disabled]="state.isWorking()"
+          (click)="reactivate()"
+        >
+          Reactivar
+        </button>
+      }
+    </div>
+  </nz-card>
+
+  <nz-card class="section" nzTitle="Pagos">
+    @if (current.invoices.length === 0) {
+      <p class="empty">Todavía no hay pagos registrados.</p>
+    } @else {
+      <nz-table #invoices [nzData]="current.invoices" nzSize="small" [nzShowPagination]="false">
+        <thead>
+          <tr>
+            <th>N.º</th>
+            <th>Periodo</th>
+            <th>Valor</th>
+            <th>Estado</th>
+            <th>Pagada el</th>
+            <th>Medio</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invoice of invoices.data; track invoice.id) {
+            <tr>
+              <td>{{ invoice.sequence }}</td>
+              <td>{{ invoice.period }}</td>
+              <td>{{ invoice.amount }}</td>
+              <td>
+                <nz-tag [nzColor]="invoice.status.color">{{ invoice.status.label }}</nz-tag>
+              </td>
+              <td>{{ invoice.paidAt }}</td>
+              <td>{{ invoice.method }}</td>
+            </tr>
+          }
+        </tbody>
+      </nz-table>
+    }
+  </nz-card>
+
+  <nz-card class="section" nzTitle="Historial">
+    @if (current.events.length === 0) {
+      <p class="empty">Todavía no hay movimientos.</p>
+    } @else {
+      <nz-timeline>
+        @for (event of current.events; track $index) {
+          <nz-timeline-item [nzColor]="event.color">
+            <p class="event" [class.event--review]="event.needsReview">
+              <strong>{{ event.label }}</strong>
+              <span class="event__when">{{ event.when }} · {{ event.actor }}</span>
+              @if (event.detail) {
+                <span class="event__detail">{{ event.detail }}</span>
+              }
+            </p>
+          </nz-timeline-item>
+        }
+      </nz-timeline>
+    }
+  </nz-card>
+
+  @if (business(); as selected) {
+    <app-extend-trial-dialog [(isOpen)]="isExtending" />
+    <app-manual-payment-dialog [(isOpen)]="isRecordingPayment" [business]="selected" />
+  }
+}
+
+<ng-template #retry>
+  <button nz-button nzSize="small" type="button" (click)="load()">Reintentar</button>
+</ng-template>

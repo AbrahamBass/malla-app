@@ -1,0 +1,55 @@
+<nz-modal
+  nzTitle="Nuevo negocio"
+  nzOkText="Crear negocio"
+  nzCancelText="Cancelar"
+  [nzVisible]="isOpen()"
+  [nzOkLoading]="state.isCreating()"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      <nz-form-item>
+        <nz-form-label nzFor="new-business-name" nzRequired>Nombre del negocio</nz-form-label>
+        <nz-form-control>
+          <input nz-input id="new-business-name" formControlName="businessName" maxlength="120" />
+          @if (hasError('businessName')) {
+            <span class="form-error" role="alert">Ingresa el nombre del negocio</span>
+          }
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="new-business-owner" nzRequired>Administrador</nz-form-label>
+        <nz-form-control>
+          <input nz-input id="new-business-owner" formControlName="fullName" maxlength="120" />
+          @if (hasError('fullName')) {
+            <span class="form-error" role="alert">
+              Ingresa el nombre completo del administrador
+            </span>
+          }
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="new-business-username" nzRequired>Usuario</nz-form-label>
+        <nz-form-control
+          nzExtra="De 3 a 60 caracteres: letras, números, punto, guion o guion bajo."
+        >
+          <input
+            nz-input
+            id="new-business-username"
+            formControlName="username"
+            autocomplete="off"
+          />
+          @if (hasError('username')) {
+            <span class="form-error" role="alert">
+              El usuario debe tener de 3 a 60 caracteres válidos, sin espacios
+            </span>
+          }
+        </nz-form-control>
+      </nz-form-item>
+      @if (failure(); as message) {
+        <nz-alert nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+      }
+    </form>
+  </ng-container>
+</nz-modal>

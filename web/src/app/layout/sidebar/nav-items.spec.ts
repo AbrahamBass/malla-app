@@ -10,6 +10,7 @@ describe('NAV_ITEMS', () => {
       'Reporte de caja',
       'Configuración',
       'Suscripción',
+      'Negocios',
     ]);
   });
 
@@ -17,6 +18,14 @@ describe('NAV_ITEMS', () => {
     const subscription = NAV_ITEMS.find((item) => item.path === '/subscription');
 
     expect(subscription).toMatchObject({ icon: 'nav-subscription', adminOnly: true });
+  });
+
+  it('shows the businesses section only to the platform owner', () => {
+    const businesses = NAV_ITEMS.filter((item) => item.platformOnly);
+
+    expect(businesses).toEqual([
+      { label: 'Negocios', path: '/platform', icon: 'nav-businesses', platformOnly: true },
+    ]);
   });
 
   it('uses absolute and unique paths', () => {

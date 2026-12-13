@@ -5,7 +5,13 @@ import {
   Router,
   RouterStateSnapshot,
 } from '@angular/router';
-import { adminGuard, authGuard, passwordChangeGuard } from './auth-guard';
+import {
+  adminGuard,
+  authGuard,
+  businessGuard,
+  passwordChangeGuard,
+  platformGuard,
+} from './auth-guard';
 import { Session } from './session';
 import { aSession, aTemporaryPasswordSession } from './testing';
 
@@ -87,6 +93,44 @@ describe('route guards', () => {
       TestBed.inject(Session).start(aSession('admin'));
 
       expect(run(passwordChangeGuard)).toEqual(url('/calendar'));
+    });
+  });
+
+  describe('businessGuard', () => {
+    it('lets an administrator into the business pages', () => {
+      TestBed.inject(Session).start(aSession('admin'));
+
+      expect(run(businessGuard)).toBe(true);
+    });
+
+    it('lets a receptionist into the business pages', () => {
+      TestBed.inject(Session).start(aSession('receptionist'));
+
+      expect(run(businessGuard)).toBe(true);
+    });
+
+    it('sends the platform owner to the platform section', () => {
+      TestBed.inject(Session).start(aSession('platform'));
+
+      expect(run(businessGuard)).toEqual(url('/platform'));
+    });
+  });
+
+  describe('platformGuard', () => {
+    it('lets the platform owner into the platform section', () => {
+      TestBed.inject(Session).start(aSession('platform'));
+
+      expect(run(platformGuard)).toBe(true);
+    });
+
+    it.each(['admin', 'receptionist'] as const)('sends a %s to the calendar', (role) => {
+      TestBed.inject(Session).start(aSession(role));
+
+      expect(run(platformGuard)).toEqual(url('/calendar'));
+    });
+
+    it('sends a visitor to the calendar so the sign in check decides', () => {
+      expect(run(platformGuard)).toEqual(url('/calendar'));
     });
   });
 });

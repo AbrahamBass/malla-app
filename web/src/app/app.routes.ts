@@ -1,5 +1,11 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, passwordChangeGuard } from './core/session/auth-guard';
+import {
+  adminGuard,
+  authGuard,
+  businessGuard,
+  passwordChangeGuard,
+  platformGuard,
+} from './core/session/auth-guard';
 
 export const routes: Routes = [
   {
@@ -23,6 +29,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'calendar' },
       {
         path: 'calendar',
+        canActivate: [businessGuard],
         loadChildren: () =>
           import('./features/bookings/presentation/bookings.routes').then(
             (module) => module.bookingsRoutes,
@@ -30,7 +37,7 @@ export const routes: Routes = [
       },
       {
         path: 'availability',
-        canActivate: [adminGuard],
+        canActivate: [businessGuard, adminGuard],
         loadChildren: () =>
           import('./features/availability/presentation/availability.routes').then(
             (module) => module.availabilityRoutes,
@@ -38,7 +45,7 @@ export const routes: Routes = [
       },
       {
         path: 'dynamic-rates',
-        canActivate: [adminGuard],
+        canActivate: [businessGuard, adminGuard],
         loadChildren: () =>
           import('./features/dynamic-rates/presentation/dynamic-rates.routes').then(
             (module) => module.dynamicRatesRoutes,
@@ -46,14 +53,23 @@ export const routes: Routes = [
       },
       {
         path: 'cash-report',
+        canActivate: [businessGuard],
         loadChildren: () =>
           import('./features/cash-report/presentation/cash-report.routes').then(
             (module) => module.cashReportRoutes,
           ),
       },
       {
+        path: 'platform',
+        canActivate: [platformGuard],
+        loadChildren: () =>
+          import('./features/platform/presentation/platform.routes').then(
+            (module) => module.platformRoutes,
+          ),
+      },
+      {
         path: 'subscription',
-        canActivate: [authGuard],
+        canActivate: [authGuard, businessGuard],
         loadChildren: () =>
           import('./features/subscription/presentation/subscription.routes').then(
             (module) => module.subscriptionRoutes,
@@ -61,7 +77,7 @@ export const routes: Routes = [
       },
       {
         path: 'settings',
-        canActivate: [adminGuard],
+        canActivate: [businessGuard, adminGuard],
         loadChildren: () =>
           import('./features/settings/presentation/settings.routes').then(
             (module) => module.settingsRoutes,

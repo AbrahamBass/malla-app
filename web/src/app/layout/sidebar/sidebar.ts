@@ -22,7 +22,13 @@ export class Sidebar {
 
   private readonly session = inject(Session);
   protected readonly items = computed(() => {
-    const isReceptionist = this.session.user()?.role === 'receptionist';
-    return isReceptionist ? NAV_ITEMS.filter((item) => !item.adminOnly) : NAV_ITEMS;
+    const role = this.session.user()?.role;
+    if (role === 'platform') {
+      return NAV_ITEMS.filter((item) => item.platformOnly);
+    }
+    const businessItems = NAV_ITEMS.filter((item) => !item.platformOnly);
+    return role === 'receptionist'
+      ? businessItems.filter((item) => !item.adminOnly)
+      : businessItems;
   });
 }

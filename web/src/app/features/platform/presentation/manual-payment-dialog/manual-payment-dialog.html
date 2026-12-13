@@ -1,0 +1,37 @@
+<nz-modal
+  nzTitle="Registrar pago manual"
+  nzOkText="Registrar pago"
+  nzCancelText="Cancelar"
+  [nzVisible]="isOpen()"
+  [nzOkLoading]="state.isWorking()"
+  [nzOkDisabled]="!hasValidAmount()"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+      <nz-form-item>
+        <nz-form-label nzFor="payment-amount">Valor recibido (COP)</nz-form-label>
+        <nz-form-control nzExtra="Si lo dejas vacío se registra el valor de la mensualidad.">
+          <input nz-input id="payment-amount" type="number" formControlName="amount" min="1" />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="payment-note">Nota</nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            id="payment-note"
+            rows="3"
+            formControlName="note"
+            placeholder="Ej: Transferencia Bancolombia del 10 de enero"
+            [maxlength]="maxNoteLength"
+          ></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      @if (failure(); as message) {
+        <nz-alert nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+      }
+    </form>
+  </ng-container>
+</nz-modal>

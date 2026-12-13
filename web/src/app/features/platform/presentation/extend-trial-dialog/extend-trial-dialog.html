@@ -1,0 +1,31 @@
+<nz-modal
+  nzTitle="Extender prueba"
+  nzOkText="Extender prueba"
+  nzCancelText="Cancelar"
+  [nzVisible]="isOpen()"
+  [nzOkLoading]="state.isWorking()"
+  [nzOkDisabled]="!hasValidDays()"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="submit()">
+      <nz-form-item>
+        <nz-form-label nzFor="extend-days" nzRequired>Días a agregar</nz-form-label>
+        <nz-form-control [nzExtra]="'Entre ' + minDays + ' y ' + maxDays + ' días.'">
+          <input
+            nz-input
+            id="extend-days"
+            type="number"
+            formControlName="days"
+            [min]="minDays"
+            [max]="maxDays"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      @if (failure(); as message) {
+        <nz-alert nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+      }
+    </form>
+  </ng-container>
+</nz-modal>

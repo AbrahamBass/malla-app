@@ -3,6 +3,7 @@ export interface NavItem {
   readonly path: string;
   readonly icon: string;
   readonly adminOnly?: boolean;
+  readonly platformOnly?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -17,4 +18,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Reporte de caja', path: '/cash-report', icon: 'nav-cash-report' },
   { label: 'Configuración', path: '/settings', icon: 'nav-settings', adminOnly: true },
   { label: 'Suscripción', path: '/subscription', icon: 'nav-subscription', adminOnly: true },
+  { label: 'Negocios', path: '/platform', icon: 'nav-businesses', platformOnly: true },
 ];
