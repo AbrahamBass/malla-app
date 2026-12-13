@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Sportta.Api.Contracts;
+using Sportta.Api.Data;
+using Sportta.Api.Models;
 using Sportta.Api.Controllers;
 using Sportta.Api.Infrastructure.Auth;
 
@@ -54,6 +58,22 @@ public class AuthApiTests : IClassFixture<ApiFactory>
         var profile = await client.GetFromJsonAsync<UserResponse>("/api/auth/me");
 
         Assert.Equal(new UserResponse("Owner", username, "Admin", "Club"), profile);
+    }
+
+    [Fact]
+    public async Task Starts_a_fifteen_day_trial_with_the_launch_price_on_signup()
+    {
+        var created = await SignUp(NewUsername());
+
+        using var scope = _api.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var subscription = await db.Subscriptions.SingleAsync(s => s.BusinessId == created.BusinessId);
+        var events = await db.SubscriptionEvents.Where(e => e.BusinessId == created.BusinessId).ToListAsync();
+
+        Assert.Equal(AccessState.Trial, subscription.AccessAt(DateTimeOffset.UtcNow).State);
+        Assert.Equal(SubscriptionTerms.TrialDays, Math.Round((subscription.TrialEndsAt - subscription.CreatedAt).TotalDays));
+        Assert.Equal(SubscriptionTerms.DefaultMonthlyPrice, subscription.MonthlyPrice);
+        Assert.Equal(SubscriptionEventTypes.TrialStarted, Assert.Single(events).Type);
     }
 
     [Fact]

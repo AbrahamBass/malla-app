@@ -189,3 +189,30 @@ public class BackgroundJobConfiguration : IEntityTypeConfiguration<BackgroundJob
         builder.HasIndex(j => new { j.Status, j.RunAt });
     }
 }
+
+public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
+{
+    public void Configure(EntityTypeBuilder<Subscription> builder)
+    {
+        builder.HasIndex(s => s.BusinessId).IsUnique();
+        builder.Property(s => s.Version).IsConcurrencyToken();
+        builder.HasOne<Business>().WithMany().HasForeignKey(s => s.BusinessId).OnDelete(DeleteBehavior.Restrict);
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_subscriptions_price", "monthly_price > 0");
+            t.HasCheckConstraint("ck_subscriptions_run_periods", "run_periods >= 0");
+        });
+    }
+}
+
+public class SubscriptionEventConfiguration : IEntityTypeConfiguration<SubscriptionEvent>
+{
+    public void Configure(EntityTypeBuilder<SubscriptionEvent> builder)
+    {
+        builder.Property(e => e.Type).HasMaxLength(40);
+        builder.Property(e => e.Detail).HasMaxLength(500);
+        builder.Property(e => e.Actor).HasMaxLength(80);
+        builder.HasIndex(e => new { e.BusinessId, e.OccurredAt });
+        builder.HasOne<Business>().WithMany().HasForeignKey(e => e.BusinessId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -9,6 +9,9 @@ namespace Sportta.Api.Services;
 
 public class AuthService(
     IAccountRepository accounts,
+    ISubscriptionRepository subscriptions,
+    SubscriptionSettings pricing,
+    TimeProvider clock,
     ITenantContext tenant,
     Passwords passwords,
     AccessTokens tokens,
@@ -31,6 +34,8 @@ public class AuthService(
         };
         tenant.Use(business.Id);
         accounts.Add(business, owner);
+        subscriptions.Add(Subscription.StartTrial(business.Id, clock.GetUtcNow(), pricing.MonthlyPrice));
+        subscriptions.Record(new SubscriptionEvent { BusinessId = business.Id, Type = SubscriptionEventTypes.TrialStarted, Actor = "platform", OccurredAt = clock.GetUtcNow() });
         await accounts.SaveAsync(token);
         logger.LogInformation("Business {BusinessId} signed up with owner {EmployeeId}", business.Id, owner.Id);
         return new SignupResponse(business.Id, secret.Token);

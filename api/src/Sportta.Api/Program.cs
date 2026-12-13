@@ -27,6 +27,8 @@ services.AddDatabase();
 services.AddAppAuth();
 services.AddScoped<IAccountRepository, AccountRepository>();
 services.AddScoped<AuthService>();
+services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+services.AddSingleton<SubscriptionSettings>();
 services.AddScoped<AgentTokenService>();
 services.AddPersistentLogging(configuration, builder.Environment.ContentRootPath);
 services.AddBackgroundJobs(configuration);
