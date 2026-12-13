@@ -83,9 +83,7 @@ public class PostgresFlowTests
     {
         var username = $"user.{Guid.NewGuid():N}"[..20];
         var client = api.CreateClient();
-        client.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, ApiFactory.PlatformKey);
-        (await client.PostAsJsonAsync("/api/auth/signup", new SignupRequest("Club", "Owner", username, Password)))
-            .EnsureSuccessStatusCode();
+        await api.CreateBusinessAsync(username, Password);
         var login = await (await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(username, Password)))
             .Content.ReadFromJsonAsync<LoginResponse>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.AccessToken);

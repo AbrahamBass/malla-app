@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Sportta.Api.Contracts;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
 using Sportta.Api.Infrastructure.Notifications;
@@ -18,7 +20,8 @@ namespace Sportta.Api.Tests;
 
 public class ApiFactory : WebApplicationFactory<Program>
 {
-    public const string PlatformKey = "testing-platform-key";
+    public const string OwnerUsername = "platform-owner";
+    public const string OwnerPassword = "owner-test-password";
     private const string Key = "testing-only-signing-key-with-32-characters";
     private readonly string _database = Guid.NewGuid().ToString();
     private readonly string _logs = Directory.CreateTempSubdirectory("sportta-logs").FullName;
@@ -37,7 +40,8 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Testing");
         builder.UseSetting("Database:MigrateOnStartup", RunsJobs ? "true" : "false");
         builder.UseSetting("Jwt:Key", Key);
-        builder.UseSetting("Platform:SignupKey", PlatformKey);
+        builder.UseSetting("Platform:Owner:Username", OwnerUsername);
+        builder.UseSetting("Platform:Owner:Password", OwnerPassword);
         builder.UseSetting("Auth:AttemptsPerMinute", "1000");
         builder.UseSetting("Jobs:Enabled", RunsJobs ? "true" : "false");
         builder.UseSetting("Logs:Directory", _logs);
@@ -53,6 +57,30 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IAgentWebhookClient>();
             services.AddSingleton<IAgentWebhookClient>(Webhook);
         });
+    }
+
+    public Task<HttpClient> OwnerClientAsync() => SignedInAsync(OwnerUsername, OwnerPassword);
+
+    public async Task<HttpClient> SignedInAsync(string username, string password)
+    {
+        var client = CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(username, password));
+        response.EnsureSuccessStatusCode();
+        var login = await response.Content.ReadFromJsonAsync<LoginResponse>();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.AccessToken);
+        return client;
+    }
+
+    public async Task<CreateBusinessResponse> CreateBusinessAsync(string username, string password)
+    {
+        using var owner = await OwnerClientAsync();
+        var response = await owner.PostAsJsonAsync("/api/platform/businesses", new CreateBusinessRequest("Club", "Owner", username));
+        response.EnsureSuccessStatusCode();
+        var created = (await response.Content.ReadFromJsonAsync<CreateBusinessResponse>())!;
+        using var staff = await SignedInAsync(username, created.TemporaryPassword);
+        var change = await staff.PostAsJsonAsync("/api/auth/password", new ChangePasswordRequest(created.TemporaryPassword, password));
+        change.EnsureSuccessStatusCode();
+        return created;
     }
 
     public HttpClient ClientFor(Guid businessId, string role = "Admin")

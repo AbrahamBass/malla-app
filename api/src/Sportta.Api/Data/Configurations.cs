@@ -190,6 +190,17 @@ public class BackgroundJobConfiguration : IEntityTypeConfiguration<BackgroundJob
     }
 }
 
+public class PlatformAdminConfiguration : IEntityTypeConfiguration<PlatformAdmin>
+{
+    public void Configure(EntityTypeBuilder<PlatformAdmin> builder)
+    {
+        builder.Property(a => a.FullName).HasMaxLength(120);
+        builder.Property(a => a.Username).HasMaxLength(60);
+        builder.Property(a => a.PasswordHash).HasMaxLength(200);
+        builder.HasIndex(a => a.Username).IsUnique();
+    }
+}
+
 public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
 {
     public void Configure(EntityTypeBuilder<Subscription> builder)

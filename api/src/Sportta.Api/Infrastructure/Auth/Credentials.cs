@@ -31,7 +31,22 @@ public class AccessTokens(IConfiguration configuration, TimeProvider clock)
 {
     private static readonly TimeSpan Lifetime = TimeSpan.FromHours(8);
 
-    public IssuedToken Issue(Employee employee)
+    public IssuedToken Issue(Employee employee) =>
+        Issue(
+        [
+            new Claim(AppClaims.Subject, employee.Id.ToString()),
+            new Claim(AppClaims.BusinessId, employee.BusinessId.ToString()),
+            new Claim(AppClaims.Role, employee.Role.ToString())
+        ]);
+
+    public IssuedToken Issue(PlatformAdmin admin) =>
+        Issue(
+        [
+            new Claim(AppClaims.Subject, admin.Id.ToString()),
+            new Claim(AppClaims.Role, AppClaims.PlatformRole)
+        ]);
+
+    private IssuedToken Issue(Claim[] claims)
     {
         var now = clock.GetUtcNow();
         var expiresAt = now.Add(Lifetime);
@@ -42,12 +57,7 @@ public class AccessTokens(IConfiguration configuration, TimeProvider clock)
             IssuedAt = now.UtcDateTime,
             NotBefore = now.UtcDateTime,
             Expires = expiresAt.UtcDateTime,
-            Subject = new ClaimsIdentity(
-            [
-                new Claim(AppClaims.Subject, employee.Id.ToString()),
-                new Claim(AppClaims.BusinessId, employee.BusinessId.ToString()),
-                new Claim(AppClaims.Role, employee.Role.ToString())
-            ]),
+            Subject = new ClaimsIdentity(claims),
             SigningCredentials = new SigningCredentials(AuthSetup.SigningKey(configuration), SecurityAlgorithms.HmacSha256)
         };
         return new IssuedToken(new JsonWebTokenHandler().CreateToken(descriptor), expiresAt);

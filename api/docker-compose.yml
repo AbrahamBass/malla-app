@@ -21,7 +21,8 @@ services:
       ConnectionStrings__Default: Host=postgres;Database=sportta;Username=sportta;Password=${POSTGRES_PASSWORD}
       Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env}
       Logs__MongoConnectionString: mongodb://mongo:27017
-      Platform__SignupKey: ${SIGNUP_KEY:?set SIGNUP_KEY in .env}
+      Platform__Owner__Username: ${OWNER_USERNAME:?set OWNER_USERNAME in .env}
+      Platform__Owner__Password: ${OWNER_PASSWORD:?set OWNER_PASSWORD in .env}
       Secrets__EncryptionKey: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env}
       App__PublicUrl: ${PUBLIC_URL:?set PUBLIC_URL in .env}
       Factus__BaseUrl: ${FACTUS_URL:-https://pay-api-sandbox.factus.com.co}

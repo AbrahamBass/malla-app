@@ -29,6 +29,8 @@ services.AddScoped<IAccountRepository, AccountRepository>();
 services.AddScoped<AuthService>();
 services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
 services.AddSingleton<SubscriptionSettings>();
+services.AddScoped<IPlatformRepository, PlatformRepository>();
+services.AddScoped<PlatformService>();
 services.AddScoped<AgentTokenService>();
 services.AddPersistentLogging(configuration, builder.Environment.ContentRootPath);
 services.AddBackgroundJobs(configuration);
@@ -81,6 +83,8 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
+
+await PlatformBootstrap.EnsureOwnerAsync(app.Services);
 
 if (app.Configuration.GetValue("Proxy:Enabled", false))
 {

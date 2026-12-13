@@ -80,8 +80,7 @@ public class CashApiTests : IClassFixture<ApiFactory>
     {
         var username = $"user.{Guid.NewGuid():N}"[..20];
         var client = _api.CreateClient();
-        client.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, ApiFactory.PlatformKey);
-        await client.PostAsJsonAsync("/api/auth/signup", new SignupRequest("Club", "Owner", username, Password));
+        await _api.CreateBusinessAsync(username, Password);
         var login = await (await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(username, Password)))
             .Content.ReadFromJsonAsync<LoginResponse>();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.AccessToken);

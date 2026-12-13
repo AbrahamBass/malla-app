@@ -26,10 +26,11 @@ Without Docker: PostgreSQL matching `appsettings.Development.json`, then `dotnet
 
 ## Accounts
 
-- `POST /api/auth/signup` with header `X-Platform-Key` (setting `Platform:SignupKey`) creates a business, its administrator and the agent token.
+- There is no public signup. The platform owner (created at startup from `Platform:Owner:Username` and `Platform:Owner:Password` when no owner exists) signs in at `POST /api/auth/login` and creates businesses with `POST /api/platform/businesses`. The response shows once the first administrator's temporary password and the agent token; the administrator must change that password at the first sign in (`POST /api/auth/password`).
+- Every business starts with a 15 day trial plus 5 days of grace. The platform owner can extend the trial, suspend and reactivate a business under `/api/platform/businesses`.
 - Staff send `Authorization: Bearer <token>` from `POST /api/auth/login`.
 - The agent sends `X-Agent-Token`; it only reaches endpoints marked with the `Agent` policy.
-- With Docker also set `SIGNUP_KEY` in `.env`.
+- With Docker also set `OWNER_USERNAME` and `OWNER_PASSWORD` in `.env`.
 
 ## Test
 

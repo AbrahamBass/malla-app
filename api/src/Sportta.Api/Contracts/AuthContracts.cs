@@ -2,19 +2,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Sportta.Api.Contracts;
 
-public record SignupRequest(
-    [Required, StringLength(120)] string BusinessName,
-    [Required, StringLength(120)] string FullName,
-    [Required, RegularExpression("^[A-Za-z0-9._-]{3,60}$")] string Username,
-    [Required, StringLength(100, MinimumLength = 8)] string Password);
-
-public record SignupResponse(Guid BusinessId, string AgentToken);
+public record ChangePasswordRequest(
+    [Required, StringLength(100)] string CurrentPassword,
+    [Required, StringLength(100, MinimumLength = 8)] string NewPassword);
 
 public record LoginRequest(
     [Required, StringLength(60)] string Username,
     [Required, StringLength(100)] string Password);
 
-public record UserResponse(string FullName, string Username, string Role, string BusinessName);
+public record UserResponse(string FullName, string Username, string Role, string BusinessName, bool MustChangePassword);
 
 public record LoginResponse(string AccessToken, DateTimeOffset ExpiresAt, UserResponse User);
 

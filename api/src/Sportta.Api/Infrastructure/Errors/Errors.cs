@@ -40,6 +40,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
             DomainException.Conflict("TIME_CONFLICT", "El horario ya está ocupado."),
         DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } =>
             DomainException.Conflict("DUPLICATE", "El registro ya existe."),
+        DbUpdateConcurrencyException =>
+            DomainException.Conflict("CONCURRENT_UPDATE", "Otro cambio ocurrió al mismo tiempo, intenta de nuevo."),
         _ => new DomainException("INTERNAL_ERROR", "Ocurrió un error inesperado.", StatusCodes.Status500InternalServerError)
     };
 }

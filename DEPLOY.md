@@ -24,15 +24,7 @@ curl https://YOUR_DOMAIN/health
 
 ## Create the first business
 
-```bash
-set -a; . ./.env; set +a
-read -rsp "Admin password: " ADMIN_PASSWORD; echo
-curl -sS https://$DOMAIN/api/auth/signup \
-  -H "X-Platform-Key: $SIGNUP_KEY" -H "Content-Type: application/json" \
-  -d "{\"businessName\":\"My club\",\"fullName\":\"Owner\",\"username\":\"owner\",\"password\":\"$ADMIN_PASSWORD\"}"
-```
-
-The response shows the agent token once. Then sign in at `https://YOUR_DOMAIN`, create courts and set availability.
+The platform owner is created at startup from `OWNER_USERNAME` and `OWNER_PASSWORD` in `.env`. Sign in at `https://YOUR_DOMAIN` with that user, open the platform section and create the business. The screen shows once the temporary password and the agent token; the business administrator changes the password at the first sign in. Then they create courts and set availability.
 
 ## Backups
 

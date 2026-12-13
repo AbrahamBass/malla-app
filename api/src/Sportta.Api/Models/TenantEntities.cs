@@ -18,6 +18,7 @@ public class Employee : TenantEntity
     public required string PasswordHash { get; set; }
     public EmployeeRole Role { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool MustChangePassword { get; set; }
 }
 
 public class PaymentPolicy : TenantEntity

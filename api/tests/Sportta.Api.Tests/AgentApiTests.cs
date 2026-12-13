@@ -144,9 +144,7 @@ public class AgentApiTests : IDisposable
     {
         var username = $"user.{Guid.NewGuid():N}"[..20];
         var staff = _api.CreateClient();
-        staff.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, ApiFactory.PlatformKey);
-        var signup = await (await staff.PostAsJsonAsync("/api/auth/signup", new SignupRequest("Club", "Owner", username, Password)))
-            .Content.ReadFromJsonAsync<SignupResponse>();
+        var signup = await _api.CreateBusinessAsync(username, Password);
         var login = await (await staff.PostAsJsonAsync("/api/auth/login", new LoginRequest(username, Password)))
             .Content.ReadFromJsonAsync<LoginResponse>();
         staff.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login!.AccessToken);

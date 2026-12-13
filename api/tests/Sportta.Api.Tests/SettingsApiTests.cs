@@ -113,8 +113,7 @@ public class SettingsApiTests : IClassFixture<ApiFactory>
     {
         var username = NewUsername();
         var client = _api.CreateClient();
-        client.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, ApiFactory.PlatformKey);
-        await client.PostAsJsonAsync("/api/auth/signup", new SignupRequest("Club", "Owner", username, Password));
+        await _api.CreateBusinessAsync(username, Password);
         return await SignedIn(username);
     }
 

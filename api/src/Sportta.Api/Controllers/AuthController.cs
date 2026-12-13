@@ -1,5 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -12,20 +10,8 @@ namespace Sportta.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(AuthService auth, EmployeeService employees, IConfiguration configuration) : ControllerBase
+public class AuthController(AuthService auth, EmployeeService employees) : ControllerBase
 {
-    public const string PlatformKeyHeader = "X-Platform-Key";
-
-    [HttpPost("signup")]
-    [AllowAnonymous]
-    [EnableRateLimiting(AuthSetup.RateLimit)]
-    public async Task<IActionResult> SignUp(SignupRequest request, CancellationToken token)
-    {
-        if (!HasPlatformKey())
-            return Unauthorized();
-        return StatusCode(StatusCodes.Status201Created, await auth.SignUpAsync(request, token));
-    }
-
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(AuthSetup.RateLimit)]
@@ -47,11 +33,13 @@ public class AuthController(AuthService auth, EmployeeService employees, IConfig
         return await auth.ProfileAsync(id, token);
     }
 
-    private bool HasPlatformKey()
+    [HttpPost("password")]
+    [EnableRateLimiting(AuthSetup.RateLimit)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken token)
     {
-        var expected = configuration["Platform:SignupKey"];
-        var received = Request.Headers[PlatformKeyHeader].ToString();
-        return !string.IsNullOrEmpty(expected)
-            && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(received));
+        if (!Guid.TryParse(User.FindFirst(AppClaims.Subject)?.Value, out var id))
+            return Unauthorized();
+        await auth.ChangePasswordAsync(id, request, token);
+        return NoContent();
     }
 }

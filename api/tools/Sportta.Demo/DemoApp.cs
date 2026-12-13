@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -6,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sportta.Api.Contracts;
-using Sportta.Api.Controllers;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure.Tenancy;
 
@@ -14,13 +14,16 @@ namespace Sportta.Demo;
 
 public class DemoHost : WebApplicationFactory<global::Program>
 {
-    public string PlatformKey { get; } = Secret();
+    public const string OwnerUsername = "platform";
+
+    public string OwnerPassword { get; } = Secret();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Demo");
         builder.UseSetting("Jwt:Key", Secret());
-        builder.UseSetting("Platform:SignupKey", PlatformKey);
+        builder.UseSetting("Platform:Owner:Username", OwnerUsername);
+        builder.UseSetting("Platform:Owner:Password", OwnerPassword);
         builder.UseSetting("Secrets:EncryptionKey", Secret());
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("Logs:Directory", Path.Combine(Path.GetTempPath(), "sportta-demo-logs"));
@@ -55,12 +58,15 @@ public static class DemoApp
     private static async Task SeedAsync(DemoHost host)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "demo-user.json");
-        var user = JsonSerializer.Deserialize<SignupRequest>(await File.ReadAllTextAsync(path))!;
-        using var client = host.CreateClient();
-        client.DefaultRequestHeaders.Add(AuthController.PlatformKeyHeader, host.PlatformKey);
-        var response = await client.PostAsJsonAsync("/api/auth/signup", user);
+        var user = JsonSerializer.Deserialize<DemoUser>(await File.ReadAllTextAsync(path))!;
+        using var owner = await SignedIn(host, DemoHost.OwnerUsername, host.OwnerPassword);
+        var response = await owner.PostAsJsonAsync(
+            "/api/platform/businesses", new CreateBusinessRequest(user.BusinessName, user.FullName, user.Username));
         response.EnsureSuccessStatusCode();
-        var business = (await response.Content.ReadFromJsonAsync<SignupResponse>())!;
+        var business = (await response.Content.ReadFromJsonAsync<CreateBusinessResponse>())!;
+        using var staff = await SignedIn(host, user.Username, business.TemporaryPassword);
+        (await staff.PostAsJsonAsync("/api/auth/password", new ChangePasswordRequest(business.TemporaryPassword, user.Password)))
+            .EnsureSuccessStatusCode();
 
         using var scope = host.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(business.BusinessId);
@@ -68,4 +74,16 @@ public static class DemoApp
         DemoData.Fill(db);
         await db.SaveChangesAsync();
     }
+
+    private static async Task<HttpClient> SignedIn(DemoHost host, string username, string password)
+    {
+        var client = host.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest(username, password));
+        response.EnsureSuccessStatusCode();
+        var login = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+        return client;
+    }
 }
+
+public record DemoUser(string BusinessName, string FullName, string Username, string Password);

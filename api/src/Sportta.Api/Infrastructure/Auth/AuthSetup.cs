@@ -13,6 +13,7 @@ namespace Sportta.Api.Infrastructure
         public const string Subject = "sub";
         public const string BusinessId = "business_id";
         public const string Role = "role";
+        public const string PlatformRole = "Platform";
     }
 }
 
