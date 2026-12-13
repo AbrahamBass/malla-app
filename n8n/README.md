@@ -37,6 +37,9 @@ Crea y aprueba en Meta las plantillas de [PLANTILLAS.md](PLANTILLAS.md) (idioma 
 ## Probar sin dinero
 Usa el simulador oficial de Factus: https://pay-api-sandbox.factus.com.co/simulator (nunca pagues un QR de sandbox con tu banco). Genera el cobro desde WhatsApp o desde la modal de la reserva, escanea el QR con el simulador y elige "Sin error".
 
+## Suscripción vencida
+Cuando la suscripción del negocio está vencida o suspendida, el API responde `402` con el código `SUBSCRIPTION_BLOCKED` a todas las llamadas del agente. El flujo contesta con la plantilla `servicio_no_disponible` (créala en Meta como las demás) y no crea reservas. Al pagar, todo vuelve a funcionar sin tocar el flujo.
+
 ## Notas
 - El **mínimo** de un cobro por Factus es 10.000 COP (configurable con `Factus:MinimumCharge` en el API).
 - Los teléfonos de 10 dígitos (clientes creados por recepción) se envían con prefijo 57.

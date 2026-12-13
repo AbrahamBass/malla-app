@@ -72,6 +72,11 @@ Aún no vemos tu pago. Cuando se acredite te avisaremos por aquí.
 Ups, tuvimos un problema técnico 😕. Intenta de nuevo en unos minutos.
 ```
 
+### `servicio_no_disponible`
+```
+Por ahora este club no está tomando reservas por WhatsApp 🙏. Intenta más tarde o comunícate directamente con el club.
+```
+
 ---
 
 ## Con variables
