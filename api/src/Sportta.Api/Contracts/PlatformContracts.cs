@@ -29,4 +29,6 @@ public record PlatformBusinessResponse(
 public record SubscriptionEventResponse(string Type, string? Detail, string Actor, DateTimeOffset OccurredAt);
 
 public record PlatformBusinessDetailResponse(
-    PlatformBusinessResponse Business, IReadOnlyList<SubscriptionEventResponse> Events);
+    PlatformBusinessResponse Business,
+    IReadOnlyList<SubscriptionEventResponse> Events,
+    IReadOnlyList<InvoiceResponse> Invoices);

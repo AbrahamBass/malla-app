@@ -895,6 +895,70 @@ namespace Sportta.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.SubscriptionCharge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BrebKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("breb_key");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<Guid>("InvoiceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("invoice_id");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<string>("Qr")
+                        .HasColumnType("text")
+                        .HasColumnName("qr");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("reference");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subscription_charges");
+
+                    b.HasIndex("BusinessId")
+                        .HasDatabaseName("ix_subscription_charges_business_id");
+
+                    b.HasIndex("InvoiceId")
+                        .HasDatabaseName("ix_subscription_charges_invoice_id");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_charges_reference");
+
+                    b.ToTable("subscription_charges", (string)null);
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.SubscriptionEvent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -934,6 +998,80 @@ namespace Sportta.Api.Data.Migrations
                         .HasDatabaseName("ix_subscription_events_business_id_occurred_at");
 
                     b.ToTable("subscription_events", (string)null);
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.SubscriptionInvoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Method")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<DateTimeOffset?>("PeriodEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_end");
+
+                    b.Property<DateTimeOffset?>("PeriodStart")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("period_start");
+
+                    b.Property<string>("RegisteredBy")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("registered_by");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer")
+                        .HasColumnName("sequence");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_subscription_invoices");
+
+                    b.HasIndex("BusinessId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_subscription_invoices_pending")
+                        .HasFilter("status = 'Pending'");
+
+                    b.HasIndex("BusinessId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_invoices_business_id_sequence");
+
+                    b.ToTable("subscription_invoices", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_subscription_invoices_amount", "amount > 0");
+                        });
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.WeeklySchedule", b =>
@@ -1141,6 +1279,23 @@ namespace Sportta.Api.Data.Migrations
                         .HasConstraintName("fk_subscriptions_businesses_business_id");
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.SubscriptionCharge", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subscription_charges_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.SubscriptionInvoice", null)
+                        .WithMany()
+                        .HasForeignKey("InvoiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subscription_charges_subscription_invoices_invoice_id");
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.SubscriptionEvent", b =>
                 {
                     b.HasOne("Sportta.Api.Models.Business", null)
@@ -1149,6 +1304,16 @@ namespace Sportta.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_subscription_events_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.SubscriptionInvoice", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_subscription_invoices_businesses_business_id");
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.WeeklySchedule", b =>

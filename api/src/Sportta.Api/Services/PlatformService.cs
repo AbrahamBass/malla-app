@@ -12,6 +12,7 @@ public class PlatformService(
     IAccountRepository accounts,
     ISubscriptionRepository subscriptions,
     IPlatformRepository platform,
+    SubscriptionBillingService billing,
     SubscriptionSettings pricing,
     ITenantContext tenant,
     Passwords passwords,
@@ -21,6 +22,7 @@ public class PlatformService(
     private const string PasswordAlphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private const int PasswordLength = 12;
     private const int EventsShown = 50;
+    private const int InvoicesShown = 24;
 
     public async Task<CreateBusinessResponse> CreateBusinessAsync(CreateBusinessRequest request, Guid actor, CancellationToken token)
     {
@@ -60,9 +62,18 @@ public class PlatformService(
     {
         var row = await platform.FindAsync(businessId, token) ?? throw BusinessNotFound();
         var events = await platform.EventsAsync(businessId, EventsShown, token);
+        var invoices = await subscriptions.InvoicesAsync(businessId, InvoicesShown, token);
         return new PlatformBusinessDetailResponse(
             Describe(row, clock.GetUtcNow()),
-            events.Select(e => new SubscriptionEventResponse(e.Type, e.Detail, e.Actor, e.OccurredAt)).ToList());
+            events.Select(e => new SubscriptionEventResponse(e.Type, e.Detail, e.Actor, e.OccurredAt)).ToList(),
+            SubscriptionBillingService.Describe(invoices));
+    }
+
+    public async Task<PlatformBusinessDetailResponse> RegisterPaymentAsync(
+        Guid businessId, ManualPaymentRequest request, Guid actor, CancellationToken token)
+    {
+        await billing.RegisterManualPaymentAsync(businessId, request, actor, token);
+        return await GetAsync(businessId, token);
     }
 
     public Task<PlatformBusinessDetailResponse> ExtendTrialAsync(Guid businessId, int days, Guid actor, CancellationToken token) =>

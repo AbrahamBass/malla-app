@@ -22,11 +22,13 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     public const string OwnerUsername = "platform-owner";
     public const string OwnerPassword = "owner-test-password";
+    public const string PlatformWebhookKey = "platform-webhook-key";
     private const string Key = "testing-only-signing-key-with-32-characters";
     private readonly string _database = Guid.NewGuid().ToString();
     private readonly string _logs = Directory.CreateTempSubdirectory("sportta-logs").FullName;
 
     public FakeFactus Factus { get; } = new();
+    public TestClock Clock { get; } = new();
     public FakeAgentWebhook Webhook { get; } = new();
 
     protected virtual bool RunsJobs => false;
@@ -43,6 +45,9 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Platform:Owner:Username", OwnerUsername);
         builder.UseSetting("Platform:Owner:Password", OwnerPassword);
         builder.UseSetting("Auth:AttemptsPerMinute", "1000");
+        builder.UseSetting("Platform:Factus:Email", "platform@example.com");
+        builder.UseSetting("Platform:Factus:Password", "platform-secret");
+        builder.UseSetting("Platform:Factus:WebhookKey", PlatformWebhookKey);
         builder.UseSetting("Jobs:Enabled", RunsJobs ? "true" : "false");
         builder.UseSetting("Logs:Directory", _logs);
         builder.UseSetting("Secrets:EncryptionKey", Convert.ToBase64String(new byte[32]));
@@ -52,6 +57,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
             ConfigureDatabase(services);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(Clock);
             services.RemoveAll<IFactusPayClient>();
             services.AddSingleton<IFactusPayClient>(Factus);
             services.RemoveAll<IAgentWebhookClient>();

@@ -216,6 +216,33 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
     }
 }
 
+public class SubscriptionInvoiceConfiguration : IEntityTypeConfiguration<SubscriptionInvoice>
+{
+    public void Configure(EntityTypeBuilder<SubscriptionInvoice> builder)
+    {
+        builder.Property(i => i.Method).HasMaxLength(20);
+        builder.Property(i => i.RegisteredBy).HasMaxLength(80);
+        builder.Property(i => i.Note).HasMaxLength(200);
+        builder.HasIndex(i => new { i.BusinessId, i.Sequence }).IsUnique();
+        builder.HasIndex(i => i.BusinessId).IsUnique().HasFilter("status = 'Pending'").HasDatabaseName("ux_subscription_invoices_pending");
+        builder.HasOne<Business>().WithMany().HasForeignKey(i => i.BusinessId).OnDelete(DeleteBehavior.Restrict);
+        builder.ToTable(t => t.HasCheckConstraint("ck_subscription_invoices_amount", "amount > 0"));
+    }
+}
+
+public class SubscriptionChargeConfiguration : IEntityTypeConfiguration<SubscriptionCharge>
+{
+    public void Configure(EntityTypeBuilder<SubscriptionCharge> builder)
+    {
+        builder.Property(c => c.Reference).HasMaxLength(60);
+        builder.Property(c => c.BrebKey).HasMaxLength(100);
+        builder.HasIndex(c => c.Reference).IsUnique();
+        builder.HasIndex(c => c.InvoiceId);
+        builder.HasOne<SubscriptionInvoice>().WithMany().HasForeignKey(c => c.InvoiceId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Business>().WithMany().HasForeignKey(c => c.BusinessId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public class SubscriptionEventConfiguration : IEntityTypeConfiguration<SubscriptionEvent>
 {
     public void Configure(EntityTypeBuilder<SubscriptionEvent> builder)

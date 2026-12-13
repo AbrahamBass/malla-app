@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sportta.Api.Contracts;
 using Sportta.Api.Infrastructure;
+using Sportta.Api.Infrastructure.Idempotency;
 using Sportta.Api.Services;
 
 namespace Sportta.Api.Controllers;
@@ -24,6 +25,11 @@ public class PlatformController(PlatformService platform) : ControllerBase
     [HttpPost("businesses/{id:guid}/extend-trial")]
     public Task<PlatformBusinessDetailResponse> ExtendTrial(Guid id, ExtendTrialRequest request, CancellationToken token) =>
         platform.ExtendTrialAsync(id, request.Days, Actor(), token);
+
+    [HttpPost("businesses/{id:guid}/payments")]
+    [Idempotent]
+    public Task<PlatformBusinessDetailResponse> RegisterPayment(Guid id, ManualPaymentRequest request, CancellationToken token) =>
+        platform.RegisterPaymentAsync(id, request, Actor(), token);
 
     [HttpPost("businesses/{id:guid}/suspend")]
     public Task<PlatformBusinessDetailResponse> Suspend(Guid id, CancellationToken token) =>

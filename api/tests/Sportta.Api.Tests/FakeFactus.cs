@@ -24,4 +24,7 @@ public class FakeFactus : IFactusPayClient
     public IReadOnlyCollection<string> References => [.. _collections.Keys];
 
     public void MarkPaid(string reference) => _collections[reference] = _collections[reference] with { Status = "paid" };
+
+    public void MarkPaid(string reference, decimal amount) =>
+        _collections[reference] = _collections[reference] with { Status = "paid", Amount = amount };
 }

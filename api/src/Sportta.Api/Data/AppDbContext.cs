@@ -26,6 +26,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<PlatformAdmin> PlatformAdmins => Set<PlatformAdmin>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<SubscriptionEvent> SubscriptionEvents => Set<SubscriptionEvent>();
+    public DbSet<SubscriptionInvoice> SubscriptionInvoices => Set<SubscriptionInvoice>();
+    public DbSet<SubscriptionCharge> SubscriptionCharges => Set<SubscriptionCharge>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -39,6 +41,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Properties<MovementSource>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<JobStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<SubscriptionStatus>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<InvoiceStatus>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<ChargeStatus>().HaveConversion<string>().HaveMaxLength(20);
     }
 
     protected override void OnModelCreating(ModelBuilder model)
