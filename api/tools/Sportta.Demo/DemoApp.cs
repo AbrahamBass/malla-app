@@ -92,7 +92,7 @@ public static class DemoApp
         using var scope = host.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var now = DateTimeOffset.UtcNow;
-        await ShiftTrial(db, grace, now.AddDays(-17));
+        await ShiftTrial(db, grace, now.AddDays(-2));
         await ShiftTrial(db, blocked, now.AddDays(-30));
         using var payment = new HttpRequestMessage(HttpMethod.Post, $"/api/platform/businesses/{paid}/payments")
         {

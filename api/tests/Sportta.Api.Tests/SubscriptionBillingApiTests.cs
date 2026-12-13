@@ -270,6 +270,21 @@ public class SubscriptionBillingApiTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Offers_no_second_payment_right_after_paying_a_lapsed_business()
+    {
+        var (created, staff) = await NewBusiness();
+        _api.Clock.Advance(TimeSpan.FromDays(21));
+        await Charge(staff);
+        _api.Factus.MarkPaid((await ChargesOf(created.BusinessId)).Single().Reference);
+        var paid = await (await staff.PostAsync("/api/subscription/verify", null)).Content.ReadFromJsonAsync<SubscriptionStatusResponse>();
+
+        var response = await staff.PostAsync("/api/subscription/charge", null);
+
+        Assert.False(paid!.CanPay);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Refuses_to_charge_a_suspended_business()
     {
         var (created, staff) = await NewBusiness();

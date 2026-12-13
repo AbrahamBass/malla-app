@@ -6,6 +6,7 @@ public static class SubscriptionTerms
 {
     public const int TrialDays = 15;
     public const int GraceDays = 5;
+    public const int RenewalWindowDays = 7;
     public const int DefaultMonthlyPrice = 129_900;
     public static readonly TimeSpan BillingOffset = TimeSpan.FromHours(-5);
 }
@@ -65,7 +66,8 @@ public class Subscription
     }
 
     public bool CanRenew(DateTimeOffset now) =>
-        Status != SubscriptionStatus.Canceled && ValidUntil < Months(now, 1);
+        Status != SubscriptionStatus.Canceled
+        && (!HasPaid || ValidUntil <= now.AddDays(SubscriptionTerms.RenewalWindowDays));
 
     public BillingPeriod NextPeriod(DateTimeOffset now)
     {

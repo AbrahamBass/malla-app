@@ -137,23 +137,31 @@ public class SubscriptionRulesTests
     }
 
     [Fact]
-    public void Refuses_to_pay_more_than_one_month_ahead()
+    public void Refuses_to_pay_again_before_the_renewal_window_opens()
     {
         _subscription.ApplyPayment(Start);
-        _subscription.ApplyPayment(Start.AddDays(20));
 
-        var error = Assert.Throws<DomainException>(() => _subscription.ApplyPayment(Start.AddDays(21)));
+        var error = Assert.Throws<DomainException>(() => _subscription.ApplyPayment(Start.AddDays(20)));
 
         Assert.Equal("SUBSCRIPTION_NOT_RENEWABLE", error.Code);
     }
 
     [Fact]
-    public void Allows_a_renewal_when_less_than_a_month_of_credit_is_left()
+    public void Opens_the_renewal_window_seven_days_before_the_paid_month_ends()
     {
         _subscription.ApplyPayment(Start);
+        var end = _subscription.ValidUntil;
 
-        Assert.False(_subscription.CanRenew(Start.AddDays(14)));
-        Assert.True(_subscription.CanRenew(Start.AddDays(16)));
+        Assert.False(_subscription.CanRenew(end - 8 * Day));
+        Assert.True(_subscription.CanRenew(end - 7 * Day));
+        Assert.True(_subscription.CanRenew(end + 3 * Day));
+    }
+
+    [Fact]
+    public void Allows_paying_at_any_time_during_the_unpaid_trial()
+    {
+        Assert.True(_subscription.CanRenew(Start));
+        Assert.True(_subscription.CanRenew(Start.AddDays(14)));
     }
 
     [Fact]

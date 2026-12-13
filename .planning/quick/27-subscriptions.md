@@ -8,7 +8,7 @@ Status: API done and tested (tasks 1-4). Web tasks 5-6 and docs task 7 follow th
 - No public signup. Only the platform owner (the user) creates businesses, from a platform section inside the same web app. The old `Platform:SignupKey` flow is gone.
 - Trial: 15 days from the day the owner creates the business. Then a 5 day grace period to pay. After the grace period without payment the business is blocked.
 - Every paid month also has 5 days of grace after it ends. Same rule, same blocked state.
-- Paid month is chained to the due date: paying early loses no days, paying inside the grace gives no free days. Paying after the block starts a new month from the payment date. Never more than one month of credit ahead.
+- Paid month is chained to the due date: paying early loses no days, paying inside the grace gives no free days. Paying after the block starts a new month from the payment date. A paid month can only be renewed during its last 7 days (or after it ended), so nobody pays two months by accident; the first month can be paid at any time during an unpaid trial.
 - Payment: dynamic QR from Factus Pay on the user's platform account, confirmed by webhook, with a manual payment registration (platform section) as backup.
 - Blocked means: the web shows only the pay screen with a contact message, every other API call answers 402, and the WhatsApp agent stops creating bookings. Data is kept. Paying restores everything at once.
 - Reminders: banner in the web only (days left, pay button). No WhatsApp or email messages.
