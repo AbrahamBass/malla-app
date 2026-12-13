@@ -28,6 +28,7 @@
 | 24 Malla landing page (Astro, Cloudflare Workers) | 2026-12-12 | Done (directory pages removed in 26) |
 | 25 Public directory of sports centers | 2026-12-12 | Done, then removed in 26 |
 | 26 Remove the centers directory (API, Settings card, landing pages) | 2026-12-12 | Done, migration RemovePublicDirectory applies on next start |
+| 27 Subscriptions (trial, monthly QR payment, blocking, platform section) | 2026-12-12 | Planned only, waiting for the open points in the plan |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
