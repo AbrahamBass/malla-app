@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sportta.Api.Contracts;
 using Sportta.Api.Data;
+using Sportta.Api.Infrastructure.Idempotency;
+using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Infrastructure.Tenancy;
 
 namespace Sportta.Demo;
@@ -16,7 +18,7 @@ public class DemoHost : WebApplicationFactory<global::Program>
 {
     public const string OwnerUsername = "platform";
 
-    public string OwnerPassword { get; } = Secret();
+    public const string OwnerPassword = "Demo-Platform-2026";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -24,6 +26,9 @@ public class DemoHost : WebApplicationFactory<global::Program>
         builder.UseSetting("Jwt:Key", Secret());
         builder.UseSetting("Platform:Owner:Username", OwnerUsername);
         builder.UseSetting("Platform:Owner:Password", OwnerPassword);
+        builder.UseSetting("Platform:Factus:Email", "demo@example.com");
+        builder.UseSetting("Platform:Factus:Password", "demo");
+        builder.UseSetting("Platform:Factus:WebhookKey", Secret());
         builder.UseSetting("Secrets:EncryptionKey", Secret());
         builder.UseSetting("Jobs:Enabled", "false");
         builder.UseSetting("Logs:Directory", Path.Combine(Path.GetTempPath(), "sportta-demo-logs"));
@@ -33,6 +38,8 @@ public class DemoHost : WebApplicationFactory<global::Program>
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
             services.AddDbContext<AppDbContext>((provider, options) =>
                 options.UseInMemoryDatabase("demo").AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
+            services.RemoveAll<IFactusPayClient>();
+            services.AddSingleton<IFactusPayClient, DemoFactus>();
         });
     }
 
@@ -59,7 +66,7 @@ public static class DemoApp
     {
         var path = Path.Combine(AppContext.BaseDirectory, "demo-user.json");
         var user = JsonSerializer.Deserialize<DemoUser>(await File.ReadAllTextAsync(path))!;
-        using var owner = await SignedIn(host, DemoHost.OwnerUsername, host.OwnerPassword);
+        using var owner = await SignedIn(host, DemoHost.OwnerUsername, DemoHost.OwnerPassword);
         var response = await owner.PostAsJsonAsync(
             "/api/platform/businesses", new CreateBusinessRequest(user.BusinessName, user.FullName, user.Username));
         response.EnsureSuccessStatusCode();
@@ -72,6 +79,47 @@ public static class DemoApp
         scope.ServiceProvider.GetRequiredService<ITenantContext>().Use(business.BusinessId);
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         DemoData.Fill(db);
+        await db.SaveChangesAsync();
+        await SeedOtherBusinessesAsync(host, owner, user.Password);
+    }
+
+    private static async Task SeedOtherBusinessesAsync(DemoHost host, HttpClient owner, string password)
+    {
+        var grace = await CreateBusiness(host, owner, "Cancha Norte", "norte", password);
+        var blocked = await CreateBusiness(host, owner, "Club Sur", "sur", password);
+        var paid = await CreateBusiness(host, owner, "Padel Plus", "plus", null);
+        var suspended = await CreateBusiness(host, owner, "Arena Oeste", "oeste", null);
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var now = DateTimeOffset.UtcNow;
+        await ShiftTrial(db, grace, now.AddDays(-17));
+        await ShiftTrial(db, blocked, now.AddDays(-30));
+        using var payment = new HttpRequestMessage(HttpMethod.Post, $"/api/platform/businesses/{paid}/payments")
+        {
+            Content = JsonContent.Create(new ManualPaymentRequest("Transferencia de demostración", null))
+        };
+        payment.Headers.Add(IdempotencyFilter.Header, Guid.NewGuid().ToString());
+        (await owner.SendAsync(payment)).EnsureSuccessStatusCode();
+        (await owner.PostAsync($"/api/platform/businesses/{suspended}/suspend", null)).EnsureSuccessStatusCode();
+    }
+
+    private static async Task<Guid> CreateBusiness(DemoHost host, HttpClient owner, string name, string username, string? password)
+    {
+        var response = await owner.PostAsJsonAsync("/api/platform/businesses", new CreateBusinessRequest(name, "Usuario " + name, username));
+        response.EnsureSuccessStatusCode();
+        var created = (await response.Content.ReadFromJsonAsync<CreateBusinessResponse>())!;
+        if (password is null)
+            return created.BusinessId;
+        using var staff = await SignedIn(host, username, created.TemporaryPassword);
+        (await staff.PostAsJsonAsync("/api/auth/password", new ChangePasswordRequest(created.TemporaryPassword, password)))
+            .EnsureSuccessStatusCode();
+        return created.BusinessId;
+    }
+
+    private static async Task ShiftTrial(AppDbContext db, Guid businessId, DateTimeOffset trialEndsAt)
+    {
+        var subscription = await db.Subscriptions.SingleAsync(s => s.BusinessId == businessId);
+        subscription.TrialEndsAt = trialEndsAt;
         await db.SaveChangesAsync();
     }
 
