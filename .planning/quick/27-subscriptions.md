@@ -1,6 +1,6 @@
 # Quick 27: subscriptions (trial, monthly QR payment, blocking, platform section)
 
-Status: API done and tested (tasks 1-4). Web tasks 5-6 and docs task 7 follow the same plan.
+Status: done (2026-12-12). API 207 tests passing (3 skipped), web 1406 tests passing and build green, checked in a browser against the demo API (trial, grace, blocked, paid, suspended, QR payment detected automatically, new business with forced password change, manual payment).
 
 ## Decisions (user, 2026-12-12)
 - One plan, agent included. Launch price COP 129.900 per month, final price (invoicing is handled outside the system for now).
@@ -51,6 +51,13 @@ End of a period = billing anchor plus N calendar months in America/Bogota UTC-5,
 2. API platform owner, closed signup, forced password change (done).
 3. API billing: invoices, charges, Factus QR, webhook, verify job, manual payments (done).
 4. API enforcement: 402 gate, platform role confinement, password gate (done).
-5. Web subscription: banner, `/subscription` page, blocked flow, change-password page.
-6. Web platform section `/platform`.
-7. Docs and cleanup.
+5. Web subscription: banner, `/subscription` page, blocked flow, change-password page (done).
+6. Web platform section `/platform` (done).
+7. Docs and cleanup (done). n8n answers 402 with the new `servicio_no_disponible` template.
+
+## Pending from the user
+- Real Factus account for the platform in `appsettings.Local.json` (`Platform:Factus:*`) and the webhook URL set in Factus.
+- `Platform:Owner:Username/Password` for the real API; then restart it so migrations `Subscriptions`, `PlatformOwner` and `SubscriptionBilling` apply.
+- Create the `servicio_no_disponible` template in Meta.
+- Set `SUPPORT_WHATSAPP_NUMBER` in `web/src/app/core/support-contact.ts`.
+- `api/src/Sportta.Api/appsettings.Local.example.json` is tracked and holds what looks like a real Supabase connection string: replace it with a placeholder and rotate that database password.

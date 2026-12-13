@@ -248,6 +248,12 @@ Configuración has a **Factus Pay** card with the account email and password. Sa
 
 The shell is loaded on demand; the initial bundle is about 825 kB. The API logs database commands slower than 300 ms and its tests require the main reads to answer within 500 ms. Deployment is described in `DEPLOY.md`.
 
+### 7.14 Subscription and platform area
+
+Each business has a 15 day trial, then 5 days of grace, then it is blocked until it pays COP 129.900 per month with a Factus Pay QR (each paid month also has 5 days of grace). The API answers 402 `SUBSCRIPTION_BLOCKED` to every business endpoint except sign in, profile and `/api/subscription/*`; the web sends the user to `/subscription`, which shows the status, the QR (administrators only), an "Ya pagué" button, automatic polling and the payment history. A banner above the content warns during the last 5 days of a trial or paid month and during the grace. A new business starts with a temporary password: `/change-password` is mandatory before anything else.
+
+There is no public signup. The platform owner signs in with the same login form, lands on `/platform` (list of businesses with access state, create business, detail with invoices and history, extend trial, register manual payment, suspend and reactivate) and cannot open business routes. Rules and API contract: `.planning/quick/27-subscriptions.md`.
+
 ## 8. Quality requirements
 
 ### 8.1 Testing (mandatory)
@@ -311,6 +317,7 @@ Legacy behavior that differs from this spec must be recorded here (section 10) w
 | 2026-10-08 | Dates use ng-zorro's native adapter (`provideNzNativeDateAdapter`, locale `es`, Monday first) instead of date-fns | No extra dependency; Spanish weekday names |
 | 2026-10-08 | ng-zorro themed through Less variables with per-component style imports (no prebuilt CSS) | Brand colors need Less variables; full CSS was 557 kB, per-component is 299 kB |
 | 2026-12-02 | Backend is the new API in `api/`; username + password sign in, roles Administrator and Receptionist, session in `sessionStorage` | MVP authentication |
+| 2026-12-12 | Subscriptions: one plan at COP 129.900, 15 day trial, 5 day grace, monthly QR payment, manual payment as backup, platform owner creates every business | Cash flow and a single clear offer; the WhatsApp agent is the differentiator, so no plan without it |
 
 ## 11. Open questions (owner to answer)
 
