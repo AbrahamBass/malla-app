@@ -834,6 +834,67 @@ namespace Sportta.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.StoredImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("FileId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("file_id");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("file_path");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("Owner")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("owner");
+
+                    b.Property<Guid?>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id")
+                        .HasName("pk_stored_images");
+
+                    b.HasIndex("BusinessId", "Owner", "OwnerId", "Position")
+                        .HasDatabaseName("ix_stored_images_business_id_owner_owner_id_position");
+
+                    b.ToTable("stored_images", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_images_position", "position > 0");
+                        });
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1267,6 +1328,16 @@ namespace Sportta.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rates_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.StoredImage", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_stored_images_businesses_business_id");
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.Subscription", b =>

@@ -12,6 +12,7 @@ using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Infrastructure.Tenancy;
 using Sportta.Api.Repositories;
+using Sportta.Api.Infrastructure.Images;
 using Sportta.Api.Infrastructure.Subscriptions;
 using Sportta.Api.Services;
 
@@ -33,6 +34,10 @@ services.AddSingleton<SubscriptionSettings>();
 services.AddScoped<IPlatformRepository, PlatformRepository>();
 services.AddScoped<PlatformService>();
 services.AddSingleton<PlatformPayments>();
+services.AddImages();
+services.AddScoped<IImageRepository, ImageRepository>();
+services.AddScoped<ImageService>();
+services.AddScoped<IJobHandler, DeleteRemoteImageJob>();
 services.AddMemoryCache();
 services.AddSingleton<SubscriptionGate>();
 services.AddScoped<SubscriptionBillingService>();

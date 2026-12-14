@@ -14,6 +14,7 @@ using Sportta.Api.Contracts;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure;
 using Sportta.Api.Models;
+using Sportta.Api.Infrastructure.Images;
 using Sportta.Api.Infrastructure.Notifications;
 using Sportta.Api.Infrastructure.Payments;
 
@@ -30,6 +31,7 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     public FakeFactus Factus { get; } = new();
     public TestClock Clock { get; } = new();
+    public FakeImageStore Images { get; } = new();
     public FakeAgentWebhook Webhook { get; } = new();
 
     protected virtual bool RunsJobs => false;
@@ -60,6 +62,8 @@ public class ApiFactory : WebApplicationFactory<Program>
             ConfigureDatabase(services);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            services.RemoveAll<IImageStore>();
+            services.AddSingleton<IImageStore>(Images);
             services.RemoveAll<IFactusPayClient>();
             services.AddSingleton<IFactusPayClient>(Factus);
             services.RemoveAll<IAgentWebhookClient>();

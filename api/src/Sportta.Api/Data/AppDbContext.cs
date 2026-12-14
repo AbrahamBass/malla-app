@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<PaymentGatewayConfig> PaymentGatewayConfigs => Set<PaymentGatewayConfig>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
     public DbSet<PlatformAdmin> PlatformAdmins => Set<PlatformAdmin>();
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<SubscriptionEvent> SubscriptionEvents => Set<SubscriptionEvent>();
@@ -41,6 +42,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Properties<MovementSource>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<JobStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<SubscriptionStatus>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<ImageOwner>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<InvoiceStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<ChargeStatus>().HaveConversion<string>().HaveMaxLength(20);
     }
@@ -60,6 +62,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         ScopeToTenant<CashMovement>(model);
         ScopeToTenant<PaymentGatewayConfig>(model);
         ScopeToTenant<AuditEvent>(model);
+        ScopeToTenant<StoredImage>(model);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

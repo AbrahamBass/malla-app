@@ -190,6 +190,17 @@ public class BackgroundJobConfiguration : IEntityTypeConfiguration<BackgroundJob
     }
 }
 
+public class StoredImageConfiguration : IEntityTypeConfiguration<StoredImage>
+{
+    public void Configure(EntityTypeBuilder<StoredImage> builder)
+    {
+        builder.Property(i => i.FileId).HasMaxLength(100);
+        builder.Property(i => i.FilePath).HasMaxLength(300);
+        builder.HasIndex(i => new { i.BusinessId, i.Owner, i.OwnerId, i.Position });
+        builder.ToTable(t => t.HasCheckConstraint("ck_images_position", "position > 0"));
+    }
+}
+
 public class PlatformAdminConfiguration : IEntityTypeConfiguration<PlatformAdmin>
 {
     public void Configure(EntityTypeBuilder<PlatformAdmin> builder)
