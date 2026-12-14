@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Sportta.Api.Models;
 
 namespace Sportta.Api.Contracts;
 
@@ -24,7 +25,8 @@ public record PlatformBusinessResponse(
     DateTimeOffset? BlockedAt,
     int DaysLeft,
     int MonthlyPrice,
-    bool HasPaid);
+    bool HasPaid,
+    string Listing);
 
 public record SubscriptionEventResponse(string Type, string? Detail, string Actor, DateTimeOffset OccurredAt);
 

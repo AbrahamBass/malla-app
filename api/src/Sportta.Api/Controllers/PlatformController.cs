@@ -31,6 +31,14 @@ public class PlatformController(PlatformService platform) : ControllerBase
     public Task<PlatformBusinessDetailResponse> RegisterPayment(Guid id, ManualPaymentRequest request, CancellationToken token) =>
         platform.RegisterPaymentAsync(id, request, Actor(), token);
 
+    [HttpPost("businesses/{id:guid}/hide-listing")]
+    public Task<PlatformBusinessDetailResponse> HideListing(Guid id, CancellationToken token) =>
+        platform.SetListingHiddenAsync(id, true, Actor(), token);
+
+    [HttpPost("businesses/{id:guid}/show-listing")]
+    public Task<PlatformBusinessDetailResponse> ShowListing(Guid id, CancellationToken token) =>
+        platform.SetListingHiddenAsync(id, false, Actor(), token);
+
     [HttpPost("businesses/{id:guid}/suspend")]
     public Task<PlatformBusinessDetailResponse> Suspend(Guid id, CancellationToken token) =>
         platform.SuspendAsync(id, Actor(), token);

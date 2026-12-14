@@ -513,6 +513,12 @@ namespace Sportta.Api.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("price_per_hour");
 
+                    b.Property<bool>("ShowOnLanding")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("show_on_landing");
+
                     b.HasKey("Id")
                         .HasName("pk_courts");
 
@@ -786,6 +792,79 @@ namespace Sportta.Api.Data.Migrations
                         .HasDatabaseName("ix_platform_admins_username");
 
                     b.ToTable("platform_admins", (string)null);
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.PublicProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("address");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("city");
+
+                    b.Property<string>("CitySlug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("city_slug");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("HiddenByPlatform")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hidden_by_platform");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("Whatsapp")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("whatsapp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_public_profiles");
+
+                    b.HasIndex("BusinessId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_public_profiles_business_id");
+
+                    b.HasIndex("CitySlug", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_public_profiles_city_slug_slug");
+
+                    b.ToTable("public_profiles", (string)null);
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.Rate", b =>
@@ -1318,6 +1397,16 @@ namespace Sportta.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_payment_policies_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.PublicProfile", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_public_profiles_businesses_business_id");
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.Rate", b =>

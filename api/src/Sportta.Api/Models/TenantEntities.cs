@@ -36,6 +36,7 @@ public class Court : TenantEntity
     public Guid? PaymentPolicyId { get; set; }
     public PaymentPolicy? PaymentPolicy { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool ShowOnLanding { get; set; } = true;
 }
 
 public class Customer : TenantEntity

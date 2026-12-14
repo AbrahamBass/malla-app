@@ -14,6 +14,7 @@ public class PlatformService(
     ISubscriptionRepository subscriptions,
     IPlatformRepository platform,
     SubscriptionBillingService billing,
+    IPublicProfileRepository profiles,
     SubscriptionGate gate,
     SubscriptionSettings pricing,
     ITenantContext tenant,
@@ -99,6 +100,18 @@ public class PlatformService(
             subscription.Reactivate();
         }, token);
 
+    public async Task<PlatformBusinessDetailResponse> SetListingHiddenAsync(Guid businessId, bool hidden, Guid actor, CancellationToken token)
+    {
+        tenant.Use(businessId);
+        var profile = await profiles.FindOfBusinessAsync(businessId, token)
+            ?? throw DomainException.Conflict("NO_PROFILE", "El centro todavía no tiene perfil público.");
+        profile.HiddenByPlatform = hidden;
+        profile.UpdatedAt = clock.GetUtcNow();
+        Record(businessId, hidden ? SubscriptionEventTypes.ListingHidden : SubscriptionEventTypes.ListingShown, null, actor);
+        await profiles.SaveAsync(token);
+        return await GetAsync(businessId, token);
+    }
+
     private async Task<PlatformBusinessDetailResponse> ChangeAsync(
         Guid businessId, Guid actor, string eventType, string? detail, Action<Subscription> change, CancellationToken token)
     {
@@ -136,7 +149,8 @@ public class PlatformService(
             access.BlockedAt,
             access.DaysLeft,
             row.Subscription?.MonthlyPrice ?? pricing.MonthlyPrice,
-            row.Subscription?.HasPaid ?? false);
+            row.Subscription?.HasPaid ?? false,
+            (row.Profile?.Listing ?? ListingState.NotPublished).ToString());
     }
 
     private static DomainException BusinessNotFound() =>

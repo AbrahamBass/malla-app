@@ -146,6 +146,8 @@ public static class SubscriptionEventTypes
     public const string DuplicatePayment = "duplicate_payment";
     public const string ShortPayment = "short_payment";
     public const string InvoiceCreated = "invoice_created";
+    public const string ListingHidden = "listing_hidden";
+    public const string ListingShown = "listing_shown";
 }
 
 public class SubscriptionEvent

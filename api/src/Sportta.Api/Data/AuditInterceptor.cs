@@ -14,7 +14,7 @@ public class AuditInterceptor(IHttpContextAccessor accessor) : SaveChangesInterc
     [
         typeof(Business), typeof(Employee), typeof(PaymentPolicy), typeof(Court), typeof(Customer), typeof(Booking),
         typeof(BookingPayment), typeof(WeeklySchedule), typeof(AvailabilityException), typeof(Rate),
-        typeof(CashMovement), typeof(PaymentGatewayConfig)
+        typeof(CashMovement), typeof(PaymentGatewayConfig), typeof(PublicProfile)
     ];
 
     private static readonly HashSet<string> Readable =

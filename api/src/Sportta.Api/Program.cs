@@ -37,6 +37,8 @@ services.AddSingleton<PlatformPayments>();
 services.AddImages();
 services.AddScoped<IImageRepository, ImageRepository>();
 services.AddScoped<ImageService>();
+services.AddScoped<IPublicProfileRepository, PublicProfileRepository>();
+services.AddScoped<PublicProfileService>();
 services.AddScoped<IJobHandler, DeleteRemoteImageJob>();
 services.AddMemoryCache();
 services.AddSingleton<SubscriptionGate>();

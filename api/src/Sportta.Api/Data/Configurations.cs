@@ -46,6 +46,7 @@ public class CourtConfiguration : IEntityTypeConfiguration<Court>
     {
         builder.Property(c => c.Name).HasMaxLength(80);
         builder.Property(c => c.Category).HasMaxLength(60);
+        builder.Property(c => c.ShowOnLanding).HasDefaultValue(true);
         builder.HasAlternateKey(c => new { c.BusinessId, c.Id });
         builder.HasOne(c => c.PaymentPolicy).WithMany()
             .HasForeignKey(c => new { c.BusinessId, c.PaymentPolicyId })
@@ -187,6 +188,22 @@ public class BackgroundJobConfiguration : IEntityTypeConfiguration<BackgroundJob
         builder.Property(j => j.Type).HasMaxLength(80);
         builder.Property(j => j.LastError).HasMaxLength(1000);
         builder.HasIndex(j => new { j.Status, j.RunAt });
+    }
+}
+
+public class PublicProfileConfiguration : IEntityTypeConfiguration<PublicProfile>
+{
+    public void Configure(EntityTypeBuilder<PublicProfile> builder)
+    {
+        builder.Property(p => p.Slug).HasMaxLength(80);
+        builder.Property(p => p.City).HasMaxLength(80);
+        builder.Property(p => p.CitySlug).HasMaxLength(80);
+        builder.Property(p => p.Address).HasMaxLength(200);
+        builder.Property(p => p.Description).HasMaxLength(1000);
+        builder.Property(p => p.Whatsapp).HasMaxLength(30);
+        builder.Ignore(p => p.Listing);
+        builder.HasIndex(p => p.BusinessId).IsUnique();
+        builder.HasIndex(p => new { p.CitySlug, p.Slug }).IsUnique();
     }
 }
 

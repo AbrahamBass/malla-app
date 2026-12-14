@@ -4,7 +4,7 @@ using Sportta.Api.Models;
 
 namespace Sportta.Api.Repositories;
 
-public record BusinessRow(Business Business, Subscription? Subscription, string? OwnerUsername);
+public record BusinessRow(Business Business, Subscription? Subscription, string? OwnerUsername, PublicProfile? Profile);
 
 public interface IPlatformRepository
 {
@@ -25,8 +25,10 @@ public class PlatformRepository(AppDbContext db) : IPlatformRepository
         var subscriptions = await db.Subscriptions.AsNoTracking()
             .Where(s => ids.Contains(s.BusinessId)).ToDictionaryAsync(s => s.BusinessId, token);
         var owners = await Owners(ids, token);
+        var profiles = await db.PublicProfiles.IgnoreQueryFilters().AsNoTracking()
+            .Where(p => ids.Contains(p.BusinessId)).ToDictionaryAsync(p => p.BusinessId, token);
         return businesses
-            .Select(b => new BusinessRow(b, subscriptions.GetValueOrDefault(b.Id), owners.GetValueOrDefault(b.Id)))
+            .Select(b => new BusinessRow(b, subscriptions.GetValueOrDefault(b.Id), owners.GetValueOrDefault(b.Id), profiles.GetValueOrDefault(b.Id)))
             .ToList();
     }
 
@@ -37,7 +39,8 @@ public class PlatformRepository(AppDbContext db) : IPlatformRepository
             return null;
         var subscription = await db.Subscriptions.AsNoTracking().FirstOrDefaultAsync(s => s.BusinessId == businessId, token);
         var owners = await Owners([businessId], token);
-        return new BusinessRow(business, subscription, owners.GetValueOrDefault(businessId));
+        var profile = await db.PublicProfiles.IgnoreQueryFilters().AsNoTracking().FirstOrDefaultAsync(p => p.BusinessId == businessId, token);
+        return new BusinessRow(business, subscription, owners.GetValueOrDefault(businessId), profile);
     }
 
     public Task<List<SubscriptionEvent>> EventsAsync(Guid businessId, int limit, CancellationToken token) =>

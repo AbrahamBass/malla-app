@@ -9,6 +9,7 @@ public class DomainException(string code, string message, int status = StatusCod
 {
     public string Code { get; } = code;
     public int Status { get; } = status;
+    public IReadOnlyDictionary<string, object?>? Extensions { get; init; }
 
     public static DomainException NotFound(string code, string message) =>
         new(code, message, StatusCodes.Status404NotFound);
@@ -28,6 +29,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
         var problem = new ProblemDetails { Status = error.Status, Title = error.Message };
         problem.Extensions["code"] = error.Code;
         problem.Extensions["correlationId"] = context.TraceIdentifier;
+        foreach (var extension in error.Extensions ?? new Dictionary<string, object?>())
+            problem.Extensions[extension.Key] = extension.Value;
         context.Response.StatusCode = error.Status;
         await context.Response.WriteAsJsonAsync(problem, token);
         return true;
