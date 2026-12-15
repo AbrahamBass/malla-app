@@ -48,6 +48,8 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Platform:Owner:Username", OwnerUsername);
         builder.UseSetting("Platform:Owner:Password", OwnerPassword);
         builder.UseSetting("Auth:AttemptsPerMinute", "1000");
+        builder.UseSetting("Public:CacheSeconds", "0");
+        builder.UseSetting("Public:RequestsPerMinute", "100000");
         builder.UseSetting("Platform:Factus:Email", "platform@example.com");
         builder.UseSetting("Platform:Factus:Password", "platform-secret");
         builder.UseSetting("Platform:Factus:WebhookKey", PlatformWebhookKey);
@@ -83,10 +85,10 @@ public class ApiFactory : WebApplicationFactory<Program>
         return client;
     }
 
-    public async Task<CreateBusinessResponse> CreateBusinessAsync(string username, string password)
+    public async Task<CreateBusinessResponse> CreateBusinessAsync(string username, string password, string businessName = "Club")
     {
         using var owner = await OwnerClientAsync();
-        var response = await owner.PostAsJsonAsync("/api/platform/businesses", new CreateBusinessRequest("Club", "Owner", username));
+        var response = await owner.PostAsJsonAsync("/api/platform/businesses", new CreateBusinessRequest(businessName, "Owner", username));
         response.EnsureSuccessStatusCode();
         var created = (await response.Content.ReadFromJsonAsync<CreateBusinessResponse>())!;
         using var staff = await SignedInAsync(username, created.TemporaryPassword);
