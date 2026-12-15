@@ -1,0 +1,36 @@
+---
+import Icon from '../icon.astro';
+
+interface Props {
+  value: string;
+  class?: string;
+}
+
+const { value, class: className = '' } = Astro.props;
+---
+
+<div class:list={['ctl relative pr-1', className]} data-search>
+  <Icon name="search" size={16} class="shrink-0 text-muted" />
+  <label for="center-search" class="sr-only">Buscar centros por nombre, barrio o deporte</label>
+  <input
+    id="center-search"
+    type="search"
+    name="q"
+    value={value}
+    maxlength="80"
+    autocomplete="off"
+    enterkeyhint="search"
+    placeholder="Buscar por nombre, barrio o deporte"
+    class="h-full min-w-0 flex-1 bg-transparent text-sm text-navy placeholder:text-muted"
+    data-search-input
+  />
+  <button
+    type="button"
+    class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted hover:bg-mist hover:text-navy"
+    aria-label="Borrar búsqueda"
+    data-search-clear
+    hidden={!value}
+  >
+    <Icon name="close" size={16} />
+  </button>
+</div>

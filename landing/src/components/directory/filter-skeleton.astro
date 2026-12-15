@@ -1,0 +1,19 @@
+---
+import type { DirectoryFilters } from '@/lib/filters';
+
+interface Props {
+  filters: DirectoryFilters;
+}
+
+const { filters } = Astro.props;
+---
+
+<!-- Fallback of the filter island: same 36 px boxes, plus hidden fields so a submit keeps the current filters. -->
+<div class="ctl pointer-events-none md:w-40 lg:w-48" aria-hidden="true">
+  <input type="hidden" name="city" value={filters.city} />
+  <div class="skeleton h-3.5 w-full rounded"></div>
+</div>
+<div class="ctl pointer-events-none md:w-40 lg:w-44" aria-hidden="true">
+  <input type="hidden" name="sport" value={filters.sport} />
+  <div class="skeleton h-3.5 w-full rounded"></div>
+</div>

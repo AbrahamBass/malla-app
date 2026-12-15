@@ -1,5 +1,7 @@
 ---
 import ClosingSection from '@/components/closing-section.astro';
+import FeaturedCenters from '@/components/featured-centers.astro';
+import FeaturedSkeleton from '@/components/featured-skeleton.astro';
 import FaqSection from '@/components/faq-section.astro';
 import FeaturesSection from '@/components/features-section.astro';
 import HeroSection from '@/components/hero-section.astro';
@@ -48,6 +50,9 @@ const jsonLd = [
   <HeroSection />
   <JourneySection />
   <FeaturesSection />
+  <FeaturedCenters server:defer>
+    <FeaturedSkeleton slot="fallback" />
+  </FeaturedCenters>
   <StartSection />
   <FaqSection />
   <ClosingSection />

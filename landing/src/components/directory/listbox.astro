@@ -1,0 +1,81 @@
+---
+import Icon from '../icon.astro';
+
+interface Option {
+  value: string;
+  label: string;
+  count?: number | undefined;
+}
+
+interface Props {
+  /** Form field name (also the URL parameter). */
+  name: string;
+  /** Accessible name, e.g. "Ciudad". */
+  label: string;
+  /** Text of the "no filter" option, e.g. "Todas las ciudades". */
+  allLabel: string;
+  /** Short text shown on the button while no value is chosen, e.g. "Ciudad". */
+  placeholder: string;
+  options: Option[];
+  value: string;
+  icon: string;
+  align?: 'start' | 'end';
+  class?: string;
+}
+
+const { name, label, allLabel, placeholder, options, value, icon, align = 'start', class: className = '' } = Astro.props;
+const id = `lb-${name}`;
+const all: Option[] = [{ value: '', label: allLabel }, ...options];
+const selected = all.find((option) => option.value === value) ?? all[0]!;
+---
+
+<div class:list={['relative', className]} data-lb data-name={name}>
+  <input type="hidden" name={name} value={selected.value} data-lb-input />
+  <span id={`${id}-label`} class="sr-only">{label}</span>
+  <button
+    type="button"
+    id={`${id}-button`}
+    class="ctl group cursor-pointer"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={`${id}-list`}
+    aria-labelledby={`${id}-label ${id}-text`}
+    data-set={selected.value !== '' ? 'true' : 'false'}
+    data-lb-button
+  >
+    <Icon name={icon} size={16} class="shrink-0 text-muted" />
+    <span id={`${id}-text`} class="min-w-0 flex-1 truncate" data-lb-text>{selected.value === '' ? placeholder : selected.label}</span>
+    <Icon name="chevron" size={16} class="shrink-0 text-muted transition-transform group-aria-expanded:rotate-180" />
+  </button>
+  <ul
+    id={`${id}-list`}
+    role="listbox"
+    tabindex="-1"
+    aria-labelledby={`${id}-label`}
+    hidden
+    data-lb-list
+    class:list={[
+      'absolute top-full z-30 mt-1 max-h-72 w-max max-w-[min(20rem,calc(100vw-1.5rem))] min-w-full overflow-auto rounded-xl border border-line bg-white p-1 shadow-lift',
+      align === 'end' ? 'right-0' : 'left-0',
+    ]}
+  >
+    {
+      all.map((option, index) => (
+        <li
+          id={`${id}-option-${index}`}
+          role="option"
+          aria-selected={option.value === selected.value ? 'true' : 'false'}
+          data-value={option.value}
+          data-button-label={option.value === '' ? placeholder : undefined}
+          class="lb-opt"
+        >
+          <span class="min-w-0 flex-1 truncate" data-lb-option-label>
+            {option.label}
+          </span>
+          {option.count !== undefined && <span class="shrink-0 text-xs font-normal text-muted">{option.count}</span>}
+        </li>
+      ))
+    }
+  </ul>
+</div>

@@ -1,0 +1,24 @@
+---
+import CenterState from './center-state.astro';
+import CenterView from './center-view.astro';
+import { apiCacheControl } from '@/lib/api';
+import { publicApi } from '@/lib/public-api';
+
+interface Props {
+  citySlug: string;
+  slug: string;
+}
+
+/** Server island: loads the center after the shell is on screen. */
+const { citySlug, slug } = Astro.props;
+const result = await publicApi.getCenter(citySlug, slug);
+Astro.response.headers.set('Cache-Control', result.ok ? apiCacheControl : 'no-store');
+---
+
+{
+  result.ok ? (
+    <CenterView center={result.data} syncHead />
+  ) : (
+    <CenterState kind={result.error.kind === 'not_found' ? 'not_found' : 'error'} syncHead />
+  )
+}

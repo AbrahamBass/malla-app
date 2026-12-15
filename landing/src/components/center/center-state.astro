@@ -1,0 +1,49 @@
+---
+import StateMessage from '../directory/state-message.astro';
+
+interface Props {
+  kind: 'not_found' | 'error';
+  /** True inside the island, where the head is generic: mark the page as not indexable. */
+  syncHead?: boolean;
+}
+
+const { kind, syncHead = false } = Astro.props;
+---
+
+<div class="mx-auto max-w-3xl px-6 py-16">
+  {
+    kind === 'not_found' ? (
+      <StateMessage
+        title="Este centro no está disponible"
+        text="Puede que ya no esté publicado o que el enlace tenga un error. Mira los demás centros de tu ciudad."
+      >
+        <a href="/centros" class="btn btn-primary !min-h-9 !px-4 !text-sm">
+          Ver todos los centros
+        </a>
+      </StateMessage>
+    ) : (
+      <div role="alert">
+        <StateMessage
+          icon="alert"
+          title="No pudimos cargar este centro"
+          text="Revisa tu conexión e inténtalo de nuevo. Si el problema sigue, vuelve en unos minutos."
+        >
+          <button type="button" class="btn btn-primary !min-h-9 !px-4 !text-sm" onclick="location.reload()">
+            Reintentar
+          </button>
+          <a href="/centros" class="btn btn-ghost !min-h-9 !px-4 !text-sm">
+            Ver todos los centros
+          </a>
+        </StateMessage>
+      </div>
+    )
+  }
+  {
+    syncHead && kind === 'not_found' && (
+      <script
+        is:inline
+        set:html={`(function(){var m=document.querySelector('meta[name="robots"]');if(m)m.setAttribute('content','noindex, follow');document.title='Centro no disponible | Malla';})();`}
+      />
+    )
+  }
+</div>

@@ -29,7 +29,7 @@
 | 25 Public directory of sports centers | 2026-12-12 | Done, then removed in 26 |
 | 26 Remove the centers directory (API, Settings card, landing pages) | 2026-12-12 | Done, migration RemovePublicDirectory applies on next start |
 | 27 Subscriptions (trial, monthly QR payment, blocking, platform section) | 2026-12-12 | Done, migrations Subscriptions, PlatformOwner and SubscriptionBilling apply on next start; needs platform Factus credentials and owner user |
-| 28 Courts in the landing (directory v2) and Plus Jakarta Sans | 2026-12-14 | Planned only |
+| 28 Courts in the landing (directory v2) and Plus Jakarta Sans | 2026-12-14 | Done, migrations Images and PublicProfile apply on next start; needs ImageKit keys |
 | 29 Padel classes with instructors (web and WhatsApp) | 2026-12-14 | Planned only, depends on 28 task 1 |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).

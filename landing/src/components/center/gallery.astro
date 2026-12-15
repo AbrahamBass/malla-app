@@ -1,0 +1,79 @@
+---
+import Icon from '../icon.astro';
+import { buildSrcset } from '@/lib/media';
+import type { Photo } from '@/lib/types';
+
+interface Props {
+  photos: Photo[];
+  name: string;
+}
+
+const { photos, name } = Astro.props;
+const [main, ...rest] = photos;
+const thumbs = rest.slice(0, 5);
+const lightboxPhotos = photos.map((photo, index) => ({
+  src400: photo.url400,
+  srcset: buildSrcset(photo),
+  src: photo.url1600,
+  alt: `${name}, foto ${index + 1} de ${photos.length}`,
+}));
+---
+
+{
+  main ? (
+    <section aria-label={`Fotos de ${name}`}>
+      <script type="application/json" id="photos-main" set:html={JSON.stringify(lightboxPhotos).replace(/</g, '\\u003c')} />
+      <a
+        href={main.url1600}
+        data-lightbox="photos-main"
+        data-index="0"
+        class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-mist sm:aspect-[16/10]"
+        aria-label={`Ver las ${photos.length} fotos de ${name} en grande`}
+      >
+        <img
+          src={main.url800}
+          srcset={buildSrcset(main)}
+          sizes="(min-width: 1024px) 720px, (min-width: 768px) calc(100vw - 48px), 100vw"
+          width="1600"
+          height="1000"
+          alt={lightboxPhotos[0]?.alt}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+        />
+        {photos.length > 1 && (
+          <span class="absolute right-3 bottom-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-navy/85 px-3 text-xs font-semibold text-white backdrop-blur">
+            <Icon name="photo" size={14} />
+            {photos.length} fotos
+          </span>
+        )}
+      </a>
+      {thumbs.length > 0 && (
+        <ul class="mt-2 grid grid-cols-5 gap-2">
+          {thumbs.map((photo, index) => (
+            <li>
+              <a
+                href={photo.url1600}
+                data-lightbox="photos-main"
+                data-index={index + 1}
+                class="block aspect-[4/3] overflow-hidden rounded-lg bg-mist"
+                aria-label={`Ver foto ${index + 2} de ${photos.length}`}
+              >
+                <img
+                  src={photo.url400}
+                  width="400"
+                  height="300"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover transition duration-300 hover:scale-105"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ) : null
+}

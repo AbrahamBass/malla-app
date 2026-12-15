@@ -1,0 +1,70 @@
+---
+import Icon from '../icon.astro';
+import { directoryHref, type DirectoryFilters } from '@/lib/filters';
+import { getPageItems } from '@/lib/pagination';
+
+interface Props {
+  filters: DirectoryFilters;
+  pages: number;
+}
+
+const { filters, pages } = Astro.props;
+const current = Math.min(filters.page, pages);
+const items = getPageItems(current, pages);
+const href = (page: number) => directoryHref({ ...filters, page });
+const base = 'inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-semibold';
+---
+
+{
+  pages > 1 && (
+    <nav aria-label="Paginación" class="mt-10 flex flex-wrap items-center justify-center gap-1.5">
+      {current > 1 ? (
+        <a
+          href={href(current - 1)}
+          rel="prev"
+          class:list={[base, 'gap-1 border-line bg-white pr-3 text-navy hover:border-brand hover:text-brand']}
+          data-dir-link
+          data-astro-prefetch="hover"
+        >
+          <Icon name="left" size={16} />
+          Anterior
+        </a>
+      ) : null}
+      {items.map((item) =>
+        item === 'gap' ? (
+          <span class="px-1 text-muted" aria-hidden="true">
+            …
+          </span>
+        ) : (
+          <a
+            href={href(item)}
+            aria-label={`Página ${item}`}
+            aria-current={item === current ? 'page' : undefined}
+            class:list={[
+              base,
+              item === current
+                ? 'border-brand bg-brand text-white'
+                : 'border-line bg-white text-navy hover:border-brand hover:text-brand',
+            ]}
+            data-dir-link
+            data-astro-prefetch="hover"
+          >
+            {item}
+          </a>
+        ),
+      )}
+      {current < pages ? (
+        <a
+          href={href(current + 1)}
+          rel="next"
+          class:list={[base, 'gap-1 border-line bg-white pl-3 text-navy hover:border-brand hover:text-brand']}
+          data-dir-link
+          data-astro-prefetch="hover"
+        >
+          Siguiente
+          <Icon name="right" size={16} />
+        </a>
+      ) : null}
+    </nav>
+  )
+}

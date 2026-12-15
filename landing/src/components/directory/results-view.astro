@@ -1,0 +1,71 @@
+---
+import CenterCard from './center-card.astro';
+import Pagination from './pagination.astro';
+import StateMessage from './state-message.astro';
+import { directoryPageSize, hasActiveFilters, resultsSummary, type DirectoryFilters } from '@/lib/filters';
+import { totalPages } from '@/lib/pagination';
+import type { ApiResult, CenterListResponse } from '@/lib/types';
+
+interface Props {
+  filters: DirectoryFilters;
+  result: ApiResult<CenterListResponse>;
+  /** Labels of the active city and sport, for the summary line. */
+  labels?: { city?: string | undefined; sport?: string | undefined };
+}
+
+const { filters, result, labels = {} } = Astro.props;
+const pages = result.ok ? totalPages(result.data.total, directoryPageSize) : 1;
+const outOfRange = result.ok && result.data.items.length === 0 && result.data.total > 0 && filters.page > 1;
+const summary = result.ok ? resultsSummary(result.data.total, filters, labels) : '';
+---
+
+<div data-results-root>
+  {
+    !result.ok ? (
+      <div role="alert">
+        <StateMessage
+          icon="alert"
+          title={result.error.kind === 'rate_limited' ? 'Demasiadas consultas' : 'No pudimos cargar los centros'}
+          text={
+            result.error.kind === 'rate_limited'
+              ? 'Espera unos segundos e inténtalo de nuevo.'
+              : 'Revisa tu conexión e inténtalo de nuevo. Si el problema sigue, vuelve en unos minutos.'
+          }
+        >
+          <button type="button" class="btn btn-primary !min-h-9 !px-4 !text-sm" data-retry>
+            Reintentar
+          </button>
+        </StateMessage>
+      </div>
+    ) : result.data.items.length === 0 ? (
+      <StateMessage
+        title={hasActiveFilters(filters) || outOfRange ? 'No encontramos centros con esos filtros' : 'Aún no hay centros publicados'}
+        text={
+          hasActiveFilters(filters) || outOfRange
+            ? 'Prueba con otra ciudad, otro deporte o una búsqueda más corta.'
+            : 'Estamos sumando centros deportivos. Vuelve pronto.'
+        }
+      >
+        {(hasActiveFilters(filters) || outOfRange) && (
+          <a href="/centros" class="btn btn-ghost !min-h-9 !px-4 !text-sm" data-dir-link>
+            Quitar filtros
+          </a>
+        )}
+      </StateMessage>
+    ) : (
+      <>
+        <p class="mb-4 flex h-5 items-center text-sm text-muted" data-summary role="status">
+          {summary}
+        </p>
+        <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {result.data.items.map((center, index) => (
+            <li class="contents">
+              <CenterCard center={center} priority={index === 0} />
+            </li>
+          ))}
+        </ul>
+        <Pagination filters={filters} pages={pages} />
+      </>
+    )
+  }
+</div>

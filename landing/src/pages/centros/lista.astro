@@ -1,0 +1,17 @@
+---
+import ResultsView from '@/components/directory/results-view.astro';
+import { apiCacheControl } from '@/lib/api';
+import { parseFilters } from '@/lib/filters';
+import { loadResults } from '@/lib/load-results';
+
+// HTML fragment used by the directory script to swap results in place. Not a page: never indexed.
+export const prerender = false;
+export const partial = true;
+
+const filters = parseFilters(Astro.url.searchParams);
+const { result, labels } = await loadResults(filters);
+Astro.response.headers.set('Cache-Control', result.ok ? apiCacheControl : 'no-store');
+Astro.response.headers.set('X-Robots-Tag', 'noindex');
+---
+
+<ResultsView filters={filters} result={result} labels={labels} />

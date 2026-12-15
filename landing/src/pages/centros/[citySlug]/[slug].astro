@@ -1,0 +1,63 @@
+---
+import CenterDetail from '@/components/center/center-detail.astro';
+import CenterSkeleton from '@/components/center/center-skeleton.astro';
+import CenterState from '@/components/center/center-state.astro';
+import CenterView from '@/components/center/center-view.astro';
+import BaseLayout from '@/layouts/base-layout.astro';
+import { raceBudget } from '@/lib/api';
+import { centerDescription, centerPath, centerTitle } from '@/lib/center';
+import { isValidSlug } from '@/lib/text';
+import { publicApi } from '@/lib/public-api';
+
+// On demand, and never blocked by the API: head data is used only if it is already available within a short
+// budget (warm cache). Otherwise the head is generic and the content arrives through a server island.
+export const prerender = false;
+
+const HEAD_BUDGET_MS = 300;
+const { citySlug = '', slug = '' } = Astro.params;
+const validPath = isValidSlug(citySlug) && isValidSlug(slug);
+const early = validPath ? await raceBudget(publicApi.getCenter(citySlug, slug), HEAD_BUDGET_MS) : null;
+const center = early?.ok ? early.data : null;
+const notFound = !validPath || (early !== null && !early.ok && early.error.kind === 'not_found');
+const failed = early !== null && !early.ok && early.error.kind !== 'not_found';
+
+if (notFound) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+} else if (failed) {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Cache-Control', 'no-store');
+} else if (center) {
+  Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+}
+
+const title = center ? centerTitle(center) : notFound ? 'Centro no disponible' : 'Centro deportivo';
+const description = center
+  ? centerDescription(center)
+  : 'Fotos, canchas, precios por hora y horarios del centro. Reserva por WhatsApp.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={centerPath({ citySlug, slug })}
+  image={center?.photos[0]?.url1600}
+  noindex={notFound}
+  ogType="website"
+>
+  {
+    notFound ? (
+      <CenterState kind="not_found" />
+    ) : center ? (
+      <CenterView center={center} />
+    ) : (
+      <CenterDetail server:defer citySlug={citySlug} slug={slug}>
+        <CenterSkeleton slot="fallback" />
+      </CenterDetail>
+    )
+  }
+</BaseLayout>
+
+<script>
+  import '@/scripts/lightbox';
+</script>

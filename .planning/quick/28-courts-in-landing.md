@@ -1,6 +1,6 @@
 # Quick 28: courts in the landing (directory v2) and Plus Jakarta Sans
 
-Status: planned 2026-12-14, nothing executed. Replaces the directory removed in quick 26 (the user wants it back with a different design). Git history (`41eb48f`, `b73c123`, `cdcd6d7`) holds the first version: reuse the API, slug and moderation ideas, not the UI.
+Status: done 2026-12-14 (API 320 tests passing, web 1573, landing 80 plus check and build; checked in the browser against the demo API with fake photos). Contract in `28-contract.md`. Replaces the directory removed in quick 26 (the user wants it back with a different design). Git history (`41eb48f`, `b73c123`, `cdcd6d7`) holds the first version: reuse the API, slug and moderation ideas, not the UI.
 
 ## Decisions (user, 2026-12-14)
 - A visitor can see a center and open WhatsApp with the message ready. Booking stays in the WhatsApp agent. No booking, payment or accounts on the web.
@@ -45,3 +45,8 @@ Recommendation: ImageKit free plan (about 20 GB storage and 20 GB bandwidth per 
 - ImageKit account and keys (user).
 - Real landing domain and agent WhatsApp number per center (collected in Settings).
 - Whether to prerender the `/centros` list at build with periodic rebuilds for better SEO (server islands load the grid after the first paint; crawlers that do not run JavaScript will not see it). Decide after measuring.
+
+## Result and notes
+- Settings card "Mi centro en la web", court and center photo galleries, platform hide/show, public API (cached 60 s, rate limited, listable only if published, not hidden, subscription not blocked and at least one shown court with a photo), landing `/centros` and detail with server islands and skeletons, own compact listboxes, Plus Jakarta Sans.
+- Pending from the user: ImageKit account and keys (`Images:ImageKit:PrivateKey` and `Images:ImageKit:UrlEndpoint` in `appsettings.Local.json`), `App:LandingUrl` and `Cors:Origins` for the real landing domain, deploy the landing build output as is (server island key is generated at build time).
+- Known limits: the detail page head is generic when the API is cold and slower than 300 ms (island fixes the title); listboxes need JavaScript; Cloudflare runtime and Cache API not tested outside unit tests.

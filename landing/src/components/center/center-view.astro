@@ -1,0 +1,223 @@
+---
+import Icon from '../icon.astro';
+import Gallery from './gallery.astro';
+import Lightbox from './lightbox.astro';
+import { buildCenterJsonLd, centerTitle, safeMapsUrl, safeWhatsAppUrl } from '@/lib/center';
+import { siteUrl } from '@/lib/config';
+import { buildHoursRows, formatPrice, formatPricePerHour, priceRange } from '@/lib/format';
+import { buildSrcset } from '@/lib/media';
+import { escapeJsonForHtml } from '@/lib/text';
+import type { CenterDetail } from '@/lib/types';
+
+interface Props {
+  center: CenterDetail;
+  /** True when rendered inside the server island: the head was generic, so fix the title from here. */
+  syncHead?: boolean;
+}
+
+const { center, syncHead = false } = Astro.props;
+const whatsappUrl = safeWhatsAppUrl(center);
+const mapsUrl = safeMapsUrl(center);
+const hours = buildHoursRows(center.hours);
+const range = priceRange(center.courts.map((court) => court.pricePerHour));
+const jsonLd = buildCenterJsonLd(center, siteUrl);
+const title = `${centerTitle(center)} | Malla`;
+const courtGroups = center.courts.map((court, index) => ({
+  id: `photos-court-${index}`,
+  photos: court.photos.map((photo, photoIndex) => ({
+    src: photo.url1600,
+    srcset: buildSrcset(photo),
+    alt: `${court.name}, foto ${photoIndex + 1} de ${court.photos.length}`,
+  })),
+}));
+---
+
+<article class="mx-auto max-w-6xl px-6 pt-8 pb-28 lg:pb-20">
+  <nav aria-label="Ruta de navegación" class="text-sm text-muted">
+    <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+      <li><a href="/centros" class="rounded hover:text-brand">Centros</a></li>
+      <li aria-hidden="true">/</li>
+      <li><a href={`/centros?city=${center.citySlug}`} class="rounded hover:text-brand">{center.city}</a></li>
+      <li aria-hidden="true">/</li>
+      <li aria-current="page" class="min-w-0 truncate font-semibold text-navy">{center.name}</li>
+    </ol>
+  </nav>
+
+  <header class="mt-4">
+    <h1 class="text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] text-navy">{center.name}</h1>
+    <p class="mt-2 flex items-start gap-1.5 text-base text-muted">
+      <Icon name="pin" size={18} class="mt-0.5 shrink-0" />
+      <span>{center.address}, {center.city}</span>
+    </p>
+    <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Deportes">
+      {center.sports.map((sport) => <li class="chip">{sport.label}</li>)}
+    </ul>
+  </header>
+
+  <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+    <div class="min-w-0 space-y-10">
+      <Gallery photos={center.photos} name={center.name} />
+
+      {
+        center.description && (
+          <section aria-labelledby="sobre-title">
+            <h2 id="sobre-title" class="text-xl font-semibold text-navy">Sobre el centro</h2>
+            <p class="mt-3 max-w-prose leading-relaxed whitespace-pre-line text-navy/85">{center.description}</p>
+          </section>
+        )
+      }
+
+      <section aria-labelledby="canchas-title">
+        <h2 id="canchas-title" class="text-xl font-semibold text-navy">Canchas</h2>
+        <ul class="mt-4 space-y-3">
+          {
+            center.courts.map((court, index) => {
+              const cover = court.photos[0];
+              const group = courtGroups[index];
+              return (
+                <li class="flex items-center gap-3 rounded-2xl border border-line bg-white p-3 shadow-soft sm:gap-4">
+                  {cover && group ? (
+                    <>
+                      <script type="application/json" id={group.id} set:html={JSON.stringify(group.photos).replace(/</g, '\\u003c')} />
+                      <a
+                        href={cover.url1600}
+                        data-lightbox={group.id}
+                        data-index="0"
+                        class="relative block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-mist sm:w-32"
+                        aria-label={`Ver ${court.photos.length === 1 ? 'la foto' : `las ${court.photos.length} fotos`} de ${court.name}`}
+                      >
+                        <img
+                          src={cover.url400}
+                          width="400"
+                          height="300"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          class="h-full w-full object-cover"
+                        />
+                        {court.photos.length > 1 && (
+                          <span class="absolute right-1 bottom-1 rounded-full bg-navy/85 px-1.5 py-0.5 text-[0.6875rem] leading-none font-semibold text-white">
+                            {court.photos.length}
+                          </span>
+                        )}
+                      </a>
+                    </>
+                  ) : (
+                    <div class="flex aspect-[4/3] w-24 shrink-0 items-center justify-center rounded-xl bg-mist text-muted sm:w-32">
+                      <Icon name="ball" size={24} />
+                    </div>
+                  )}
+                  <div class="min-w-0 flex-1">
+                    <h3 class="truncate text-base font-semibold tracking-normal text-navy">{court.name}</h3>
+                    <p class="mt-1 text-sm text-muted">{court.category}</p>
+                  </div>
+                  <p class="shrink-0 text-right">
+                    <span class="block text-base font-bold text-navy">{formatPrice(court.pricePerHour)}</span>
+                    <span class="block text-xs text-muted">por hora</span>
+                  </p>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+    </div>
+
+    <aside class="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Contacto y horarios">
+      <div class="card space-y-4 p-5">
+        {
+          range && (
+            <p class="text-sm text-muted">
+              {range.min === range.max ? 'Precio por hora' : 'Desde'}
+              <span class="ml-1 text-xl font-bold text-navy">{formatPrice(range.min)}</span>
+              <span class="text-sm text-muted">/ hora</span>
+            </p>
+          )
+        }
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary w-full"
+          data-astro-prefetch="false"
+        >
+          <Icon name="whatsapp" size={20} />
+          Reservar por WhatsApp
+          <span class="sr-only">(se abre en una pestaña nueva)</span>
+        </a>
+        <p class="text-xs text-muted">Te responde el asistente del centro con las horas libres. No pagas nada en esta página.</p>
+        <hr class="border-line" />
+        <div class="flex items-start gap-2 text-sm">
+          <Icon name="pin" size={18} class="mt-0.5 shrink-0 text-brand" />
+          <div>
+            <p class="font-semibold text-navy">{center.address}</p>
+            <p class="text-muted">{center.city}</p>
+          </div>
+        </div>
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost !min-h-10 w-full !text-sm"
+          data-astro-prefetch="false"
+        >
+          <Icon name="map" size={18} />
+          Cómo llegar
+          <span class="sr-only">(se abre en una pestaña nueva)</span>
+        </a>
+      </div>
+
+      <section class="card p-5" aria-labelledby="horarios-title">
+        <h2 id="horarios-title" class="flex items-center gap-2 text-base font-semibold text-navy">
+          <Icon name="clock" size={18} class="text-brand" />
+          Horarios
+        </h2>
+        <table class="mt-3 w-full text-sm">
+          <caption class="sr-only">Horario de atención por día</caption>
+          <tbody class="divide-y divide-line">
+            {
+              hours.map((row) => (
+                <tr>
+                  <th scope="row" class="py-2 pr-3 text-left font-normal text-muted">
+                    {row.label}
+                  </th>
+                  <td class:list={['py-2 text-right', row.range ? 'font-semibold text-navy' : 'text-muted']}>
+                    {row.range ?? 'Cerrado'}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </section>
+    </aside>
+  </div>
+
+  <div
+    class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-line bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur lg:hidden"
+  >
+    {
+      range && (
+        <p class="shrink-0 leading-tight">
+          <span class="block text-xs text-muted">{range.min === range.max ? 'Por hora' : 'Desde'}</span>
+          <span class="block text-base font-bold text-navy">{formatPricePerHour(range.min).replace(' / hora', '')}</span>
+        </p>
+      )
+    }
+    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary min-w-0 flex-1 !px-4" data-astro-prefetch="false">
+      <Icon name="whatsapp" size={20} />
+      Reservar por WhatsApp
+      <span class="sr-only">(se abre en una pestaña nueva)</span>
+    </a>
+  </div>
+
+  <Lightbox />
+  <script type="application/ld+json" set:html={escapeJsonForHtml(jsonLd)} />
+  {
+    syncHead && (
+      <script is:inline define:vars={{ title }}>
+        document.title = title;
+      </script>
+    )
+  }
+</article>

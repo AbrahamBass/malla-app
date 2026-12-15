@@ -1,0 +1,57 @@
+---
+import Listbox from './listbox.astro';
+import { publicApi } from '@/lib/public-api';
+import { apiCacheControl } from '@/lib/api';
+import type { DirectoryFilters } from '@/lib/filters';
+import { humanizeSlug } from '@/lib/text';
+
+interface Props {
+  filters: DirectoryFilters;
+}
+
+const { filters } = Astro.props;
+const result = await publicApi.getFilters();
+if (result.ok) {
+  Astro.response.headers.set('Cache-Control', apiCacheControl);
+}
+const cityOptions: { value: string; label: string; count?: number }[] = (result.ok ? result.data.cities : []).map((city) => ({
+  value: city.citySlug,
+  label: city.city,
+  count: city.centers,
+}));
+const sportOptions: { value: string; label: string; count?: number }[] = (result.ok ? result.data.sports : []).map((sport) => ({
+  value: sport.key,
+  label: sport.label,
+  count: sport.centers,
+}));
+// Keep the current selection visible even if the filters endpoint failed or does not list it.
+if (filters.city && !cityOptions.some((option) => option.value === filters.city)) {
+  cityOptions.push({ value: filters.city, label: humanizeSlug(filters.city) });
+}
+if (filters.sport && !sportOptions.some((option) => option.value === filters.sport)) {
+  sportOptions.push({ value: filters.sport, label: humanizeSlug(filters.sport) });
+}
+---
+
+<!-- When the filters endpoint fails the lists stay usable: only the "all" option plus the current selection. -->
+<Listbox
+  name="city"
+  label="Ciudad"
+  allLabel="Todas las ciudades"
+  placeholder="Ciudad"
+  icon="pin"
+  value={filters.city}
+  class="md:w-40 lg:w-48"
+  options={cityOptions}
+/>
+<Listbox
+  name="sport"
+  label="Deporte"
+  allLabel="Todos los deportes"
+  placeholder="Deporte"
+  icon="ball"
+  value={filters.sport}
+  align="end"
+  class="md:w-40 lg:w-44"
+  options={sportOptions}
+/>

@@ -1,0 +1,89 @@
+---
+import CenterResults from '@/components/directory/center-results.astro';
+import FilterControls from '@/components/directory/filter-controls.astro';
+import FilterSkeleton from '@/components/directory/filter-skeleton.astro';
+import ResultsSkeleton from '@/components/directory/results-skeleton.astro';
+import SearchField from '@/components/directory/search-field.astro';
+import StateMessage from '@/components/directory/state-message.astro';
+import BaseLayout from '@/layouts/base-layout.astro';
+import { hasActiveFilters, parseFilters } from '@/lib/filters';
+import { siteUrl } from '@/lib/config';
+
+// The shell must never wait for the API: the page is rendered on demand (it reads the query) but only the
+// islands below talk to the API, after the first paint.
+export const prerender = false;
+
+const filters = parseFilters(Astro.url.searchParams);
+const refined = hasActiveFilters(filters) || filters.page > 1;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Centros deportivos en Colombia',
+    url: `${siteUrl}/centros`,
+    inLanguage: 'es-CO',
+  },
+];
+---
+
+<BaseLayout
+  title="Centros deportivos en Colombia: canchas de fútbol, pádel, tenis y más"
+  description="Encuentra canchas de fútbol, pádel, tenis, baloncesto y más en tu ciudad. Mira fotos, precios por hora y reserva por WhatsApp."
+  canonicalPath="/centros"
+  noindex={refined}
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-6 pt-10 pb-20 sm:pt-14" data-directory>
+    <header class="max-w-2xl">
+      <p class="eyebrow">Centros deportivos</p>
+      <h1 class="mt-3 text-[clamp(1.875rem,4vw,2.75rem)] leading-[1.1] text-navy">Encuentra tu cancha</h1>
+      <p class="mt-3 text-base text-muted sm:text-lg">
+        Fotos, precios por hora y reserva directa por WhatsApp con los centros de tu ciudad.
+      </p>
+    </header>
+
+    <form
+      action="/centros"
+      method="get"
+      role="search"
+      aria-label="Filtrar centros"
+      class="mt-6 flex flex-col gap-2 md:flex-row md:items-center"
+      data-directory-form
+    >
+      <SearchField value={filters.q} class="md:flex-1" />
+      <div class="grid grid-cols-2 gap-2 md:flex">
+        <FilterControls server:defer filters={filters}>
+          <FilterSkeleton slot="fallback" filters={filters} />
+        </FilterControls>
+      </div>
+      <button type="submit" class="sr-only">Buscar</button>
+    </form>
+
+    <div class="mt-6 min-h-[32rem]">
+      <div data-island-area>
+        <CenterResults server:defer filters={filters}>
+          <ResultsSkeleton slot="fallback" />
+        </CenterResults>
+      </div>
+      <div data-live-area hidden></div>
+    </div>
+
+    <template id="results-skeleton"><ResultsSkeleton /></template>
+    <template id="results-error">
+      <div role="alert">
+        <StateMessage
+          icon="alert"
+          title="No pudimos cargar los centros"
+          text="Revisa tu conexión e inténtalo de nuevo. Si el problema sigue, vuelve en unos minutos."
+        >
+          <button type="button" class="btn btn-primary !min-h-9 !px-4 !text-sm" data-retry>Reintentar</button>
+        </StateMessage>
+      </div>
+    </template>
+  </section>
+</BaseLayout>
+
+<script>
+  import '@/scripts/directory';
+</script>

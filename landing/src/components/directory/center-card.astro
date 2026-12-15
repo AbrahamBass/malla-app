@@ -1,0 +1,77 @@
+---
+import Icon from '../icon.astro';
+import { formatPriceFrom } from '@/lib/format';
+import { buildSrcset } from '@/lib/media';
+import { pluralize } from '@/lib/text';
+import type { CenterSummary } from '@/lib/types';
+
+interface Props {
+  center: CenterSummary;
+  /** First card of the page: load eagerly (likely LCP). */
+  priority?: boolean;
+}
+
+const { center, priority = false } = Astro.props;
+const href = `/centros/${center.citySlug}/${center.slug}`;
+const shown = center.sports.slice(0, 3);
+const extra = center.sports.length - shown.length;
+const sizes = '(min-width: 1024px) 360px, (min-width: 640px) calc((100vw - 68px) / 2), calc(100vw - 48px)';
+---
+
+<article
+  class="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-within:shadow-lift"
+>
+  <div class="relative aspect-[4/3] w-full overflow-hidden bg-mist">
+    {
+      center.cover ? (
+        <img
+          src={center.cover.url800}
+          srcset={buildSrcset(center.cover)}
+          sizes={sizes}
+          width="800"
+          height="600"
+          alt=""
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          decoding="async"
+          class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div class="flex h-full w-full items-center justify-center text-muted">
+          <Icon name="ball" size={40} />
+        </div>
+      )
+    }
+  </div>
+  <div class="flex flex-col gap-2 p-4">
+    <h3 class="truncate text-base leading-6 font-semibold tracking-normal text-navy" title={center.name}>
+      <a href={href} class="rounded-sm after:absolute after:inset-0 after:content-['']" data-astro-prefetch="hover">
+        {center.name}
+      </a>
+    </h3>
+    <p class="flex h-5 items-center gap-1.5 text-sm text-muted">
+      <Icon name="pin" size={14} class="shrink-0" />
+      <span class="truncate">{center.city} · {center.address}</span>
+    </p>
+    <ul class="flex h-6 items-center gap-1.5 overflow-hidden" aria-label="Deportes">
+      {
+        shown.map((sport) => (
+          <li class="inline-flex h-6 shrink-0 items-center rounded-full bg-mint px-2.5 text-xs font-semibold text-navy">
+            {sport.label}
+          </li>
+        ))
+      }
+      {
+        extra > 0 && (
+          <li class="inline-flex h-6 shrink-0 items-center rounded-full bg-mist px-2.5 text-xs font-semibold text-muted">
+            +{extra}
+          </li>
+        )
+      }
+    </ul>
+    <div class="mt-1 flex h-[3.0625rem] items-center justify-between gap-3 border-t border-line pt-3 text-sm">
+      <span class="truncate font-semibold text-navy">{formatPriceFrom(center.priceFrom)}</span>
+      <span class="shrink-0 text-muted">{pluralize(center.courtCount, 'cancha', 'canchas')}</span>
+    </div>
+  </div>
+</article>

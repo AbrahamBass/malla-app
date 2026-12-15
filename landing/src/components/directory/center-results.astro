@@ -1,0 +1,17 @@
+---
+import ResultsView from './results-view.astro';
+import { apiCacheControl } from '@/lib/api';
+import type { DirectoryFilters } from '@/lib/filters';
+import { loadResults } from '@/lib/load-results';
+
+interface Props {
+  filters: DirectoryFilters;
+}
+
+/** Server island: fetches the list after the page shell is already on screen. */
+const { filters } = Astro.props;
+const { result, labels } = await loadResults(filters);
+Astro.response.headers.set('Cache-Control', result.ok ? apiCacheControl : 'no-store');
+---
+
+<ResultsView filters={filters} result={result} labels={labels} />

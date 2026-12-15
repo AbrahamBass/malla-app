@@ -1,0 +1,37 @@
+---
+import CenterCard from './directory/center-card.astro';
+import Icon from './icon.astro';
+import { apiCacheControl } from '@/lib/api';
+import { publicApi } from '@/lib/public-api';
+
+/** Home teaser (server island). On error or with no centers it renders nothing, so the section just disappears. */
+const result = await publicApi.getCenters({ page: 1, pageSize: 3 });
+const items = result.ok ? result.data.items : [];
+Astro.response.headers.set('Cache-Control', items.length > 0 ? apiCacheControl : 'no-store');
+---
+
+{
+  items.length > 0 && (
+    <section class="mx-auto max-w-6xl px-6 py-16 sm:py-20" aria-labelledby="centros-destacados-title">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="eyebrow">Para tus jugadores</p>
+          <h2 id="centros-destacados-title" class="section-title mt-3 !text-[clamp(1.75rem,3.4vw,2.5rem)]">
+            Centros destacados
+          </h2>
+        </div>
+        <a href="/centros" class="btn btn-ghost !min-h-10 self-start !px-5 !text-sm sm:self-auto" data-astro-prefetch="hover">
+          Ver todos los centros
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {items.slice(0, 3).map((center, index) => (
+          <li class:list={['contents', index === 2 && 'sm:max-lg:hidden']}>
+            <CenterCard center={center} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
