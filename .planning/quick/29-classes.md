@@ -1,6 +1,6 @@
 # Quick 29: padel classes (instructors) in the web app and WhatsApp
 
-Status: API done 2026-12-14 (389 tests passing); web and n8n in progress. Contract: `29-contract.md`. Depends on quick 28 task 1 (image store).
+Status: done 2026-12-14. API 389 tests passing, web 1962 tests and build green, n8n flow 199 scripted checks, checked in the browser against the demo API. Contract: `29-contract.md`. Depends on quick 28 task 1 (image store).
 
 ## Decisions (user, 2026-12-14)
 - Classes work like court bookings: the player books in WhatsApp, sees the instructors with their photo and picks a time.
@@ -52,3 +52,8 @@ Packs or monthly passes, waiting lists, instructor login or app, instructor payr
 - Image service account from quick 28.
 - Meta approval for the 4-button menu and 3 new templates.
 - Price rounding and the minimum Factus charge (10.000 COP) for cheap classes: below it the class is booked without advance.
+
+## Result and notes
+- Built: instructors with required photo (one photo, uploading replaces it), weekly windows and days off, offers (individual or group 2 to 12 seats), availability by instructor and court, enrollment by agent (QR advance held 20 minutes, released by a job or lazily) and by staff (no advance), cancellation with the business notice for the agent, payments on the class hold booking attributed to the paying student (notification carries the student's name and phone), payments that arrive after cancellation go to `needsReview`, web section and calendar/cash integration, WhatsApp flow (cards with photo, day list, hour list, offer buttons, QR, my bookings and cancel with classes).
+- Changes from the plan: no class reminder template (out of scope); templates to approve in Meta: `clase_confirmada`, `clase_cancelada`, `clase_no_disponible`, `clase_ya_inscrito`, `sin_clases`, `sin_horarios_clase`, and the 4-button `menu_bienvenida` and `no_entendido`.
+- Known limits: more than 10 hour slots show only the first 10 in WhatsApp; the web enrollment retry after a network failure gets a new idempotency key (protected by `ALREADY_ENROLLED`); the flow was checked with scripts, not in a live n8n or with Meta.

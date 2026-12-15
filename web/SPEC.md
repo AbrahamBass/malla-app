@@ -254,6 +254,10 @@ Each business has a 15 day trial, then 5 days of grace, then it is blocked until
 
 There is no public signup. The platform owner signs in with the same login form, lands on `/platform` (list of businesses with access state, create business, detail with invoices and history, extend trial, register manual payment, suspend and reactivate) and cannot open business routes. Rules and API contract: `.planning/quick/27-subscriptions.md`.
 
+### 7.15 Classes
+
+Padel classes: the Clases section lists the week's sessions (individual or group, seats, payments) and lets staff add or cancel students and classes; admins manage instructors (mandatory photo, weekly windows, days off, offers with price and capacity) in the Profes tab. A class takes one hour of a court of the instructor's sport through a `confirmed` booking marked `isClass` (it shows as "Clase" in the calendar and cannot be changed from there) and its payments appear in the cash report as the category "Clases". Contract and rules: `.planning/quick/29-classes.md` and `29-contract.md`.
+
 ## 8. Quality requirements
 
 ### 8.1 Testing (mandatory)

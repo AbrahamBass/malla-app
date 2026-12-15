@@ -30,7 +30,7 @@
 | 26 Remove the centers directory (API, Settings card, landing pages) | 2026-12-12 | Done, migration RemovePublicDirectory applies on next start |
 | 27 Subscriptions (trial, monthly QR payment, blocking, platform section) | 2026-12-12 | Done, migrations Subscriptions, PlatformOwner and SubscriptionBilling apply on next start; needs platform Factus credentials and owner user |
 | 28 Courts in the landing (directory v2) and Plus Jakarta Sans | 2026-12-14 | Done, migrations Images and PublicProfile apply on next start; needs ImageKit keys |
-| 29 Padel classes with instructors (web and WhatsApp) | 2026-12-14 | Planned only, depends on 28 task 1 |
+| 29 Padel classes with instructors (web and WhatsApp) | 2026-12-14 | Done, migration Classes applies on next start; Meta must approve 6 new templates and the 4-button menu; n8n flow not yet imported into a live n8n |
 
 Next: run the API against the hosted PostgreSQL (needs the Supabase Session pooler string), then verify quick 09-14 against it and the Factus sandbox (credentials go in Settings, not in code).
 Pending from user: Supabase Session pooler connection string, Factus Pay sandbox credentials, n8n agent flow.
