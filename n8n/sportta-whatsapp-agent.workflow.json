@@ -529,7 +529,7 @@
         "promptType": "define",
         "text": "={{ $('Unir texto').first().json.concat_message }}",
         "options": {
-          "systemMessage": "=Eres un clasificador de mensajes de WhatsApp para un club de canchas deportivas. NO conversas y NO respondes al cliente: solo devuelves un JSON.\nHoy es {{ $now.setZone('America/Bogota').toFormat('cccc yyyy-LL-dd') }} (zona America/Bogota).\n\nDevuelve EXACTAMENTE un objeto JSON con estas claves y nada más (sin texto, sin markdown):\n{\"intent\":\"disponibilidad|mis_reservas|cancelar|ayuda|desconocido\",\"fecha\":\"YYYY-MM-DD o null\"}\n\nReglas:\n- disponibilidad: quiere ver horarios, canchas, precios o reservar. \"fecha\" es el día pedido; si no menciona ningún día, null.\n- Un mensaje que es solo una fecha (\"mañana\", \"el viernes\", \"25 de diciembre\") es disponibilidad con esa fecha.\n- mis_reservas: pregunta qué reservas tiene.\n- cancelar: quiere cancelar una reserva.\n- ayuda: saludo, menú o pide ayuda.\n- desconocido: cualquier otra cosa.\n- \"mañana\" = hoy + 1 día. \"el [día]\" = próxima ocurrencia de ese día (hoy cuenta si es hoy). \"el otro [día]\" = esa ocurrencia + 7 días.\n- Nunca devuelvas una fecha pasada: usa null."
+          "systemMessage": "=Eres un clasificador de mensajes de WhatsApp para un club de canchas deportivas. NO conversas y NO respondes al cliente: solo devuelves un JSON.\nHoy es {{ $now.setZone('America/Bogota').toFormat('cccc yyyy-LL-dd') }} (zona America/Bogota).\n\nDevuelve EXACTAMENTE un objeto JSON con estas claves y nada más (sin texto, sin markdown):\n{\"intent\":\"disponibilidad|mis_reservas|cancelar|clases|ayuda|desconocido\",\"fecha\":\"YYYY-MM-DD o null\"}\n\nReglas:\n- disponibilidad: quiere ver horarios, canchas, precios o reservar una cancha. \"fecha\" es el día pedido; si no menciona ningún día, null.\n- Un mensaje que es solo una fecha (\"mañana\", \"el viernes\", \"25 de diciembre\") es disponibilidad con esa fecha.\n- mis_reservas: pregunta qué reservas tiene.\n- cancelar: quiere cancelar una reserva.\n- clases: quiere tomar una clase de pádel, clases con instructor o profesor, aprender o entrenar. No necesita fecha (\"fecha\" null salvo que la mencione).\n- ayuda: saludo, menú o pide ayuda.\n- desconocido: cualquier otra cosa.\n- \"mañana\" = hoy + 1 día. \"el [día]\" = próxima ocurrencia de ese día (hoy cuenta si es hoy). \"el otro [día]\" = esa ocurrencia + 7 días.\n- Nunca devuelvas una fecha pasada: usa null."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -566,7 +566,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const raw = String($json.output ?? '').replace(/```json|```/g, '').trim();\nlet data = {};\ntry {\n  data = JSON.parse(raw);\n} catch (error) {\n  data = {};\n}\nconst allowed = ['disponibilidad', 'mis_reservas', 'cancelar', 'ayuda', 'desconocido'];\nconst intent = allowed.includes(data.intent) ? data.intent : 'desconocido';\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.fecha ?? '')) ? data.fecha : '';\nreturn { json: { intent, fecha } };"
+        "jsCode": "const raw = String($json.output ?? '').replace(/```json|```/g, '').trim();\nlet data = {};\ntry {\n  data = JSON.parse(raw);\n} catch (error) {\n  data = {};\n}\nconst allowed = ['disponibilidad', 'mis_reservas', 'cancelar', 'clases', 'ayuda', 'desconocido'];\nconst intent = allowed.includes(data.intent) ? data.intent : 'desconocido';\nconst fecha = /^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.fecha ?? '')) ? data.fecha : '';\nreturn { json: { intent, fecha } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -676,6 +676,30 @@
               },
               "renameOutput": true,
               "outputKey": "ayuda"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1ebc0a4d-9872-5df1-99ad-d2c8203c729a",
+                    "leftValue": "={{ $json.intent }}",
+                    "rightValue": "clases",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "clases"
             }
           ]
         },
@@ -868,7 +892,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const payload = String($json.payload ?? '');\nconst parts = payload.split('|');\nconst head = parts[0];\nlet action = 'DESCONOCIDA';\nif (head === 'BOOK' && parts.length === 5) action = 'BOOK';\nif ((head === 'CONFIRM' || head === 'CANCEL') && parts[1]) action = head;\nif (head === 'MENU' && ['DISPONIBILIDAD', 'MIS_RESERVAS', 'CANCELAR'].includes(parts[1])) action = 'MENU_' + parts[1];\nreturn { json: { action, bookingId: parts[1] ?? '', courtId: parts[1] ?? '', date: parts[2] ?? '', startHour: Number(parts[3]), endHour: Number(parts[4]) } };"
+        "jsCode": "const payload = String($json.payload ?? '');\nconst parts = payload.split('|');\nconst head = parts[0];\nconst isDate = (s) => /^\\d{4}-\\d{2}-\\d{2}$/.test(String(s ?? ''));\nlet action = 'DESCONOCIDA';\nif (head === 'BOOK' && parts.length === 5) action = 'BOOK';\nif ((head === 'CONFIRM' || head === 'CANCEL') && parts[1]) action = head;\nif (head === 'MENU' && ['DISPONIBILIDAD', 'MIS_RESERVAS', 'CANCELAR', 'CLASES'].includes(parts[1])) action = 'MENU_' + parts[1];\n// Clases: INSTR|instructor, INSTRPAGE|inicio, CDAY|instructor|fecha, CHOUR|instructor|fecha|hora, COFFER|instructor|fecha|hora|oferta, CCANCEL|inscripcion\nif (head === 'INSTR' && parts.length === 2 && parts[1]) action = 'INSTR';\nif (head === 'INSTRPAGE' && parts.length === 2 && /^\\d+$/.test(parts[1])) action = 'INSTRPAGE';\nif (head === 'CDAY' && parts.length === 3 && parts[1] && isDate(parts[2])) action = 'CDAY';\nif (head === 'CHOUR' && parts.length === 4 && parts[1] && isDate(parts[2]) && /^\\d+$/.test(parts[3])) action = 'CHOUR';\nif (head === 'COFFER' && parts.length === 5 && parts[1] && isDate(parts[2]) && /^\\d+$/.test(parts[3]) && parts[4]) action = 'COFFER';\nif (head === 'CCANCEL' && parts.length === 2 && parts[1]) action = 'CCANCEL';\nreturn { json: {\n  action, bookingId: parts[1] ?? '', courtId: parts[1] ?? '', date: parts[2] ?? '', startHour: Number(parts[3]), endHour: Number(parts[4]),\n  instructorId: parts[1] ?? '', offerId: head === 'COFFER' ? (parts[4] ?? '') : '', page: head === 'INSTRPAGE' ? Number(parts[1]) || 0 : 0,\n} };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -900,9 +924,18 @@
                       "type": "string",
                       "operation": "equals"
                     }
+                  },
+                  {
+                    "id": "e4f8bac0-3de0-5e06-8e35-2142fb670d10",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "COFFER",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
                   }
                 ],
-                "combinator": "and"
+                "combinator": "or"
               },
               "renameOutput": true,
               "outputKey": "Reservar"
@@ -1026,6 +1059,135 @@
               },
               "renameOutput": true,
               "outputKey": "Menú cancelar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e22ad5d5-8196-5941-a43a-64e3f6e2a051",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "MENU_CLASES",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "2b332b54-0b98-5544-a4cb-6d5f1056c81b",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "INSTRPAGE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "Instructores"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e157bf8b-bc4b-5de5-a2e0-6a6aeecd9da9",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "INSTR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Días de la clase"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0baab1f4-2e64-5c3d-9c09-2380afdc7675",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "CDAY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Horas de la clase"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "267cfa70-b7c5-5512-9764-fdd9274aef48",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "CHOUR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ofertas de la hora"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "77dc3a6f-a602-5ba1-bc17-95da9a6be032",
+                    "leftValue": "={{ $json.action }}",
+                    "rightValue": "CCANCEL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cancelar clase"
             }
           ]
         },
@@ -1112,7 +1274,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst chat = $('Normalizar').first().json;\nconst stored = safe(() => $('Esperando nombre').first().json.pending);\nconst source = String(stored || chat.payload || '');\nconst [, courtId, date, start, end] = source.split('|');\nconst name = stored ? String(safe(() => $('Unir texto').first().json.concat_message) || '').trim().slice(0, 120) : '';\nreturn { json: {\n  courtId, date, startHour: Number(start), endHour: Number(end),\n  customerPhone: chat.from, customerName: name || undefined, idempotencyKey: chat.messageId,\n} };"
+        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst chat = $('Normalizar').first().json;\nconst stored = safe(() => $('Esperando nombre').first().json.pending);\n// Una sola oferta en la hora elegida: se reserva sin preguntar (se usa el mismo formato COFFER|...)\nconst single = safe(() => $('Elegir oferta').first().json);\nconst fromSingle = single && single.offerId ? `COFFER|${single.instructorId}|${single.date}|${single.startHour}|${single.offerId}` : '';\nconst source = String(stored || fromSingle || chat.payload || '');\nconst parts = source.split('|');\nconst name = stored ? String(safe(() => $('Unir texto').first().json.concat_message) || '').trim().slice(0, 120) : '';\nconst who = { customerPhone: chat.from, customerName: name || undefined };\nconst isClass = parts[0] === 'COFFER';\nconst request = isClass\n  ? { instructorId: parts[1], offerId: parts[4], date: parts[2], startHour: Number(parts[3]), ...who }\n  : { courtId: parts[1], date: parts[2], startHour: Number(parts[3]), endHour: Number(parts[4]), ...who };\n// pendingPayload: se guarda en Redis si el cliente es nuevo (BOOK|... o COFFER|...) para reintentar con el nombre\nreturn { json: { kind: isClass ? 'class' : 'court', path: isClass ? 'classes/bookings' : 'bookings', request, pendingPayload: source, idempotencyKey: chat.messageId } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1126,7 +1288,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $('Config chat').first().json.apiBase }}/bookings",
+        "url": "={{ $('Config chat').first().json.apiBase }}/{{ $json.path }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -1139,7 +1301,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ courtId: $json.courtId, date: $json.date, startHour: $json.startHour, endHour: $json.endHour, customerPhone: $json.customerPhone, customerName: $json.customerName }) }}",
+        "jsonBody": "={{ JSON.stringify($json.request) }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1203,7 +1365,7 @@
       "parameters": {
         "operation": "set",
         "key": "=name_{{ $('Normalizar').first().json.from }}",
-        "value": "={{ $('Normalizar').first().json.payload }}",
+        "value": "={{ $('Preparar reserva').first().json.pendingPayload }}",
         "keyType": "string",
         "expire": true,
         "ttl": 600
@@ -1574,7 +1736,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst prev = $prevNode.name;\nconst clean = (s) => String(s ?? '').replace(/\\s+/g, ' ').trim();\nconst money = (n) => '$ ' + String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\nconst hour = (h) => { const x = ((Number(h) % 24) + 24) % 24; return `${x % 12 === 0 ? 12 : x % 12} ${x < 12 ? 'AM' : 'PM'}`; };\nconst range = (a, b) => `${hour(a)} a ${hour(b)}`;\nconst DAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];\nconst MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];\nconst day = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`; };\nconst waNumber = (p) => { const digits = String(p).replace(/\\D/g, ''); return digits.length === 10 ? '57' + digits : digits; };\nconst template = (name, body = [], extra = []) => ({ type: 'template', template: { name, language: { code: 'es' }, components: [\n  ...extra.filter((c) => c.type === 'header'),\n  ...(body.length ? [{ type: 'body', parameters: body.map((t) => ({ type: 'text', text: clean(t) || '-' })) }] : []),\n  ...extra.filter((c) => c.type !== 'header'),\n] } });\nconst quick = (payloads) => payloads.map((payload, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));\nconst MENU = ['MENU|DISPONIBILIDAD', 'MENU|MIS_RESERVAS', 'MENU|CANCELAR'];\n\nconst chat = safe(() => $('Normalizar').first().json);\nconst chatCfg = safe(() => $('Config chat').first().json);\nlet to = chat ? chat.from : '';\nlet cfg = chatCfg || {};\nlet reminder = null;\nlet notice = null;\nif (prev === 'Tag recordatorio') {\n  reminder = $('Recordatorios').item.json;\n  to = reminder.phone;\n  cfg = reminder;\n} else if (prev === 'Config pagos') {\n  notice = $json.body;\n  to = notice.customer.phone;\n  cfg = $json;\n}\n\nconst body = $json.body;\nconst status = $json.statusCode;\nconst code = body && body.code;\nconst fail = () => template(status === 402 ? 'servicio_no_disponible' : 'error_tecnico');\nlet message;\n\nswitch (prev) {\n  case 'Tag solo_texto': message = template('solo_texto'); break;\n  case 'Tag pedir_fecha': message = template('pedir_fecha'); break;\n  case 'Tag no_entendido': message = template('no_entendido', [], quick(MENU)); break;\n  case 'Tag menu': message = template('menu_bienvenida', [], quick(MENU)); break;\n  case 'Guardar espera nombre': message = template('pedir_nombre'); break;\n  case 'API disponibilidad': {\n    const date = safe(() => $('Parsear intención').first().json.fecha) || '';\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    let left = 10;\n    const sections = [];\n    for (const court of body) {\n      const rows = [];\n      for (const h of court.hours) {\n        if (left === 0) break;\n        left -= 1;\n        rows.push({\n          id: `BOOK|${court.courtId}|${date}|${h.hour}|${h.hour + 1}`,\n          title: `${hour(h.hour)} · ${money(h.price)}`.slice(0, 24),\n          description: clean(`${court.courtName}${court.advancePercentage ? ' · anticipo ' + court.advancePercentage + '%' : ''}`).slice(0, 72),\n        });\n      }\n      if (rows.length) sections.push({ title: clean(court.courtName).slice(0, 24), rows });\n    }\n    message = sections.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: `Horarios disponibles para ${day(date)}. Elige uno para reservar.` }, action: { button: 'Ver horarios', sections } } }\n      : template('sin_disponibilidad', [day(date)]);\n    break;\n  }\n  case 'API mis reservas': {\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    message = body.length\n      ? template('mis_reservas', [body.map((b) => `${day(b.date)} ${range(b.startHour, b.endHour)} en ${b.courtName}`).join(' · ')])\n      : template('sin_reservas');\n    break;\n  }\n  case 'API reservas para cancelar': {\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    const rows = body.slice(0, 10).map((b) => ({\n      id: `CANCEL|${b.id}`,\n      title: `${day(b.date)} ${hour(b.startHour)}`.slice(0, 24),\n      description: clean(b.courtName).slice(0, 72),\n    }));\n    message = rows.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: '¿Cuál reserva quieres cancelar?' }, action: { button: 'Ver reservas', sections: [{ title: 'Tus reservas', rows }] } } }\n      : template('sin_reservas');\n    break;\n  }\n  case 'API cancelar':\n    if (status === 200) message = template('cancelacion_ok', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'CANCELLATION_TOO_LATE') message = template('cancelacion_tardia');\n    else message = fail();\n    break;\n  case 'API confirmar':\n    if (status === 200) message = template('reserva_confirmada', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'PAYMENT_PENDING') message = template('pago_pendiente');\n    else message = fail();\n    break;\n  case 'Con QR':\n  case 'API crear reserva':\n    if (status === 201 && !(body.payment && body.payment.qr)) {\n      message = template('reserva_creada', [body.courtName, day(body.date), range(body.startHour, body.endHour), money(body.totalPrice)], quick([`CONFIRM|${body.id}`, `CANCEL|${body.id}`]));\n    } else if (code === 'TIME_CONFLICT') message = template('horario_no_disponible');\n    else message = fail();\n    break;\n  case 'Subir QR': {\n    const b = $('API crear reserva').first().json.body;\n    message = template('pago_qr', [b.courtName, day(b.date), range(b.startHour, b.endHour), money(b.payment.amount), b.payment.brebKey, '20'],\n      [{ type: 'header', parameters: [{ type: 'image', image: { id: $json.id } }] }]);\n    break;\n  }\n  case 'Config pagos':\n    if (notice.event === 'payment.settled') {\n      const pending = notice.booking.pending;\n      message = template('pago_recibido', [money(notice.payment.amount), notice.booking.courtName, day(notice.booking.date), range(notice.booking.startHour, notice.booking.endHour),\n        pending > 0 ? `Saldo pendiente ${money(pending)}` : 'Pagado por completo']);\n    } else message = template('pago_en_revision');\n    break;\n  case 'Tag recordatorio':\n    message = template('recordatorio_confirmar', [reminder.courtName, day(reminder.date), range(reminder.startHour, reminder.endHour)], quick([`CONFIRM|${reminder.bookingId}`, `CANCEL|${reminder.bookingId}`]));\n    break;\n  default: message = fail();\n}\n\nreturn { json: { phoneNumberId: cfg.phoneNumberId, graphVersion: cfg.graphVersion || 'v21.0', payload: { messaging_product: 'whatsapp', to: waNumber(to), ...message } } };"
+        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst prev = $prevNode.name;\nconst clean = (s) => String(s ?? '').replace(/\\s+/g, ' ').trim();\nconst money = (n) => '$ ' + String(Math.round(Number(n) || 0)).replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\nconst hour = (h) => { const x = ((Number(h) % 24) + 24) % 24; return `${x % 12 === 0 ? 12 : x % 12} ${x < 12 ? 'AM' : 'PM'}`; };\nconst range = (a, b) => `${hour(a)} a ${hour(b)}`;\nconst DAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];\nconst MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];\nconst day = (iso) => { const [y, m, d] = String(iso).split('-').map(Number); return `${DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`; };\nconst waNumber = (p) => { const digits = String(p).replace(/\\D/g, ''); return digits.length === 10 ? '57' + digits : digits; };\nconst template = (name, body = [], extra = []) => ({ type: 'template', template: { name, language: { code: 'es' }, components: [\n  ...extra.filter((c) => c.type === 'header'),\n  ...(body.length ? [{ type: 'body', parameters: body.map((t) => ({ type: 'text', text: clean(t) || '-' })) }] : []),\n  ...extra.filter((c) => c.type !== 'header'),\n] } });\nconst quick = (payloads) => payloads.map((payload, index) => ({ type: 'button', sub_type: 'quick_reply', index: String(index), parameters: [{ type: 'payload', payload }] }));\nconst MENU = ['MENU|DISPONIBILIDAD', 'MENU|MIS_RESERVAS', 'MENU|CANCELAR', 'MENU|CLASES'];\n// Clases: mensajes interactivos (dentro de la ventana de 24 h); el id de cada fila/botón lleva los datos.\nconst reply = (id, title) => ({ type: 'reply', reply: { id, title: String(title).slice(0, 20) } });\nconst todayBogota = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };\nconst okList = (r) => (r && r.statusCode === 200 && Array.isArray(r.body) ? r.body : []);\nconst seats = (n) => `${n} cupo${Number(n) === 1 ? '' : 's'}`;\nconst offerText = (o) => (o.kind === 'group' ? `Grupal ${money(o.price)}${o.seatsLeft != null ? ' · ' + seats(o.seatsLeft) : ''}` : `Individual ${money(o.price)}`);\n\nconst chat = safe(() => $('Normalizar').first().json);\nconst chatCfg = safe(() => $('Config chat').first().json);\nlet to = chat ? chat.from : '';\nlet cfg = chatCfg || {};\nlet reminder = null;\nlet notice = null;\nif (prev === 'Tag recordatorio') {\n  reminder = $('Recordatorios').item.json;\n  to = reminder.phone;\n  cfg = reminder;\n} else if (prev === 'Config pagos') {\n  notice = $json.body;\n  to = notice.customer.phone;\n  cfg = $json;\n}\n\nconst body = $json.body;\nconst status = $json.statusCode;\nconst code = body && body.code;\nconst fail = (s = status) => template(s === 402 ? 'servicio_no_disponible' : 'error_tecnico');\nlet message;\n\nswitch (prev) {\n  case 'Tag solo_texto': message = template('solo_texto'); break;\n  case 'Tag pedir_fecha': message = template('pedir_fecha'); break;\n  case 'Tag no_entendido': message = template('no_entendido', [], quick(MENU)); break;\n  case 'Tag menu': message = template('menu_bienvenida', [], quick(MENU)); break;\n  case 'Guardar espera nombre': message = template('pedir_nombre'); break;\n  case 'API disponibilidad': {\n    const date = safe(() => $('Parsear intención').first().json.fecha) || '';\n    if (status !== 200 || !Array.isArray(body)) { message = fail(); break; }\n    let left = 10;\n    const sections = [];\n    for (const court of body) {\n      const rows = [];\n      for (const h of court.hours) {\n        if (left === 0) break;\n        left -= 1;\n        rows.push({\n          id: `BOOK|${court.courtId}|${date}|${h.hour}|${h.hour + 1}`,\n          title: `${hour(h.hour)} · ${money(h.price)}`.slice(0, 24),\n          description: clean(`${court.courtName}${court.advancePercentage ? ' · anticipo ' + court.advancePercentage + '%' : ''}`).slice(0, 72),\n        });\n      }\n      if (rows.length) sections.push({ title: clean(court.courtName).slice(0, 24), rows });\n    }\n    message = sections.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: `Horarios disponibles para ${day(date)}. Elige uno para reservar.` }, action: { button: 'Ver horarios', sections } } }\n      : template('sin_disponibilidad', [day(date)]);\n    break;\n  }\n  case 'API mis reservas':\n  case 'API clases mis reservas': {\n    const courts = prev === 'API mis reservas' ? $json : $('API mis reservas').first().json;\n    if (courts.statusCode !== 200 || !Array.isArray(courts.body)) { message = fail(courts.statusCode); break; }\n    const classes = prev === 'API mis reservas' ? [] : okList($json);\n    const lines = [\n      ...courts.body.map((b) => `${day(b.date)} ${range(b.startHour, b.endHour)} en ${b.courtName}`),\n      ...classes.map((c) => `Clase con ${c.instructorName} ${day(c.date)} ${range(c.startHour, c.endHour)}`),\n    ];\n    message = lines.length ? template('mis_reservas', [lines.join(' · ')]) : template('sin_reservas');\n    break;\n  }\n  case 'API reservas para cancelar':\n  case 'API clases para cancelar': {\n    const courts = prev === 'API reservas para cancelar' ? $json : $('API reservas para cancelar').first().json;\n    if (courts.statusCode !== 200 || !Array.isArray(courts.body)) { message = fail(courts.statusCode); break; }\n    const classes = prev === 'API reservas para cancelar' ? [] : okList($json);\n    const rows = [\n      ...courts.body.map((b) => ({ id: `CANCEL|${b.id}`, date: String(b.date), startHour: b.startHour, label: b.courtName })),\n      ...classes.map((c) => ({ id: `CCANCEL|${c.id}`, date: String(c.date), startHour: c.startHour, label: `Clase con ${c.instructorName}` })),\n    ]\n      .sort((a, b) => (a.date === b.date ? a.startHour - b.startHour : (a.date < b.date ? -1 : 1)))\n      .slice(0, 10)\n      .map((r) => ({ id: r.id, title: `${day(r.date)} ${hour(r.startHour)}`.slice(0, 24), description: clean(r.label).slice(0, 72) }));\n    message = rows.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: '¿Cuál reserva quieres cancelar?' }, action: { button: 'Ver reservas', sections: [{ title: 'Tus reservas', rows }] } } }\n      : template('sin_reservas');\n    break;\n  }\n  case 'API cancelar':\n    if (status === 200) message = template('cancelacion_ok', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'CANCELLATION_TOO_LATE') message = template('cancelacion_tardia');\n    else message = fail();\n    break;\n  case 'API cancelar clase': {\n    if (status === 204 || status === 200) {\n      const id = safe(() => $('Parsear acción').first().json.bookingId);\n      const found = okList(safe(() => $('API clase a cancelar').first().json)).find((c) => c.id === id);\n      message = found\n        ? template('clase_cancelada', [found.instructorName, day(found.date), range(found.startHour, found.endHour)])\n        : template('clase_cancelada', ['-', '-', '-']);\n    } else if (code === 'CANCELLATION_TOO_LATE') message = template('cancelacion_tardia');\n    else message = fail();\n    break;\n  }\n  case 'API confirmar':\n    if (status === 200) message = template('reserva_confirmada', [body.courtName, day(body.date), range(body.startHour, body.endHour)]);\n    else if (code === 'PAYMENT_PENDING') message = template('pago_pendiente');\n    else message = fail();\n    break;\n  case 'Con QR':\n  case 'API crear reserva':\n    if (safe(() => $('Preparar reserva').first().json.kind) === 'class') {\n      if (status === 201 && body.status === 'confirmed' && !(body.payment && body.payment.qr)) {\n        message = template('clase_confirmada', [body.instructorName, day(body.date), range(body.startHour, body.endHour), body.courtName]);\n      } else if (['CLASS_FULL', 'TIME_CONFLICT', 'CLASS_OFFER_MISMATCH'].includes(code)) message = template('clase_no_disponible');\n      else if (code === 'ALREADY_ENROLLED') message = template('clase_ya_inscrito');\n      else message = fail();\n    } else if (status === 201 && !(body.payment && body.payment.qr)) {\n      message = template('reserva_creada', [body.courtName, day(body.date), range(body.startHour, body.endHour), money(body.totalPrice)], quick([`CONFIRM|${body.id}`, `CANCEL|${body.id}`]));\n    } else if (code === 'TIME_CONFLICT') message = template('horario_no_disponible');\n    else message = fail();\n    break;\n  case 'Subir QR': {\n    const b = $('API crear reserva').first().json.body;\n    const place = safe(() => $('Preparar reserva').first().json.kind) === 'class' ? `Clase con ${b.instructorName}` : b.courtName;\n    message = template('pago_qr', [place, day(b.date), range(b.startHour, b.endHour), money(b.payment.amount), b.payment.brebKey, '20'],\n      [{ type: 'header', parameters: [{ type: 'image', image: { id: $json.id } }] }]);\n    break;\n  }\n  case 'Paginar instructores':\n    if ($json.kind === 'card') {\n      const i = $json.instructor;\n      const prices = (i.offers || []).map((o) => Number(o.price)).filter((n) => n > 0);\n      const text = [\n        `*${clean(i.name).replace(/\\*/g, '')}* · ${clean(i.category)}`,\n        clean(i.bio).slice(0, 700),\n        prices.length ? `Desde ${money(Math.min(...prices))}` : '',\n      ].filter(Boolean).join('\\n');\n      message = { type: 'interactive', interactive: {\n        type: 'button',\n        ...(i.photoUrl ? { header: { type: 'image', image: { link: i.photoUrl } } } : {}),\n        body: { text: text.slice(0, 1024) },\n        action: { buttons: [reply(`INSTR|${i.id}`, 'Ver horarios')] },\n      } };\n    } else if ($json.kind === 'more') {\n      message = { type: 'interactive', interactive: { type: 'button', body: { text: 'Hay más instructores disponibles.' }, action: { buttons: [reply(`INSTRPAGE|${$json.next}`, 'Ver más')] } } };\n    } else if ($json.kind === 'empty') message = template('sin_clases');\n    else message = fail();\n    break;\n  case 'Tag dias clase': {\n    const instructorId = safe(() => $('Parsear acción').first().json.instructorId) || '';\n    const today = todayBogota();\n    const rows = Array.from({ length: 7 }, (_, n) => {\n      const iso = addDays(today, n);\n      return { id: `CDAY|${instructorId}|${iso}`, title: day(iso).slice(0, 24), ...(n < 2 ? { description: n === 0 ? 'Hoy' : 'Mañana' } : {}) };\n    });\n    message = { type: 'interactive', interactive: { type: 'list', body: { text: '¿Para qué día quieres tu clase? Elige uno de los próximos 7 días.' }, action: { button: 'Elegir día', sections: [{ title: 'Días', rows }] } } };\n    break;\n  }\n  case 'API clases disponibilidad': {\n    if (status !== 200 || !body || !Array.isArray(body.slots)) { message = fail(); break; }\n    const ctx = safe(() => $('Parsear acción').first().json) || {};\n    const date = body.date || ctx.date;\n    const instructorId = body.instructorId || ctx.instructorId;\n    const rows = body.slots\n      .map((s) => ({ hour: s.hour, offers: (s.offers || []).filter((o) => (o.seatsLeft ?? 1) > 0) }))\n      .filter((s) => s.offers.length)\n      .slice(0, 10)\n      .map((s) => ({ id: `CHOUR|${instructorId}|${date}|${s.hour}`, title: hour(s.hour).slice(0, 24), description: clean(s.offers.map(offerText).join(' · ')).slice(0, 72) }));\n    message = rows.length\n      ? { type: 'interactive', interactive: { type: 'list', body: { text: `Horas disponibles para ${day(date)}. Elige una.` }, action: { button: 'Elegir hora', sections: [{ title: 'Horas', rows }] } } }\n      : template('sin_horarios_clase');\n    break;\n  }\n  case 'Una sola oferta': {\n    if (status !== 200 || !Array.isArray($json.offers)) { message = fail(); break; }\n    const picked = $json.offers.slice(0, 3);\n    if (!picked.length) { message = template('clase_no_disponible'); break; }\n    let titles = picked.map((o) => (o.kind === 'group' ? (o.seatsLeft != null ? `Grupal (${seats(o.seatsLeft)})` : 'Grupal') : 'Individual'));\n    if (new Set(titles).size < titles.length) titles = picked.map((o) => `${o.kind === 'group' ? 'Grupal' : 'Individual'} ${money(o.price)}`.replace('$ ', '$'));\n    message = { type: 'interactive', interactive: {\n      type: 'button',\n      body: { text: `Elige el tipo de clase para el ${day($json.date)} a las ${hour($json.startHour)}:\\n${picked.map((o) => `• ${offerText(o)}`).join('\\n')}`.slice(0, 1024) },\n      action: { buttons: picked.map((o, n) => reply(`COFFER|${$json.instructorId}|${$json.date}|${$json.startHour}|${o.offerId}`, titles[n])) },\n    } };\n    break;\n  }\n  case 'Config pagos':\n    if (notice.event === 'payment.settled') {\n      const pending = notice.booking.pending;\n      message = template('pago_recibido', [money(notice.payment.amount), notice.booking.courtName, day(notice.booking.date), range(notice.booking.startHour, notice.booking.endHour),\n        pending > 0 ? `Saldo pendiente ${money(pending)}` : 'Pagado por completo']);\n    } else message = template('pago_en_revision');\n    break;\n  case 'Tag recordatorio':\n    message = template('recordatorio_confirmar', [reminder.courtName, day(reminder.date), range(reminder.startHour, reminder.endHour)], quick([`CONFIRM|${reminder.bookingId}`, `CANCEL|${reminder.bookingId}`]));\n    break;\n  default: message = fail();\n}\n\nreturn { json: { phoneNumberId: cfg.phoneNumberId, graphVersion: cfg.graphVersion || 'v21.0', payload: { messaging_product: 'whatsapp', to: waNumber(to), ...message } } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1608,6 +1770,327 @@
         "httpHeaderAuth": {
           "id": "",
           "name": "WhatsApp Cloud token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/instructors",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -600,
+        1100
+      ],
+      "id": "780a74f2-28d4-5f40-9067-155b856116ce",
+      "name": "API clases instructores",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const safe = (fn) => { try { return fn(); } catch (error) { return null; } };\nconst res = $input.first().json;\nconst page = Math.max(0, Number(safe(() => $('Parsear acción').first().json.page)) || 0);\nif (res.statusCode !== 200 || !Array.isArray(res.body)) return [{ json: { kind: 'error', statusCode: res.statusCode } }];\nconst slice = res.body.slice(page, page + 5);\nif (!slice.length) return [{ json: { kind: 'empty' } }];\n// Un mensaje por instructor (máximo 5) y, si quedan más, uno final con el botón «Ver más»\nconst items = slice.map((instructor) => ({ json: { kind: 'card', instructor } }));\nif (res.body.length > page + 5) items.push({ json: { kind: 'more', next: page + 5 } });\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        1100
+      ],
+      "id": "131b8ccd-a564-5795-a1e4-2de7c2d5a696",
+      "name": "Paginar instructores"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -600,
+        1220
+      ],
+      "id": "d4c23377-2d14-5459-905f-789b7fd3fffa",
+      "name": "Tag dias clase"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "instructorId",
+              "value": "={{ $json.instructorId }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -600,
+        1340
+      ],
+      "id": "813361d4-0dcb-5627-835e-08c0debf4f6b",
+      "name": "API clases disponibilidad",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "instructorId",
+              "value": "={{ $json.instructorId }}"
+            },
+            {
+              "name": "date",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -600,
+        1460
+      ],
+      "id": "d8cceafc-f47d-5e91-afff-ad3d5f767f61",
+      "name": "API clases disponibilidad hora",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const ctx = $('Parsear acción').first().json;\nconst slots = $json.statusCode === 200 && $json.body && Array.isArray($json.body.slots) ? $json.body.slots : [];\nconst slot = slots.find((s) => Number(s.hour) === Number(ctx.startHour));\nconst offers = ((slot && slot.offers) || []).filter((o) => (o.seatsLeft ?? 1) > 0);\n// offerId solo si hay exactamente una oferta: entonces se reserva directo; con varias se pregunta\nreturn { json: { statusCode: $json.statusCode, body: $json.body, instructorId: ctx.instructorId, date: ctx.date, startHour: ctx.startHour, offers, offerId: offers.length === 1 ? offers[0].offerId : '' } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -400,
+        1460
+      ],
+      "id": "f288de63-c51c-57a5-bf1e-935a32cd702e",
+      "name": "Elegir oferta"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "95c27982-7cad-5661-905a-68477c298092",
+              "leftValue": "={{ $json.offerId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -200,
+        1460
+      ],
+      "id": "3b6b2a04-dfcf-566d-89b7-0d2cff142536",
+      "name": "Una sola oferta"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/bookings/lookup",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1240,
+        260
+      ],
+      "id": "eee899ae-c0b6-52a1-b4c3-286e276e7001",
+      "name": "API clases mis reservas",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/bookings/lookup",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1240,
+        340
+      ],
+      "id": "61a97cf1-98c7-5bf2-9261-f92add9c19f5",
+      "name": "API clases para cancelar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/bookings/lookup",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -600,
+        1580
+      ],
+      "id": "01c1985b-0707-5283-b4bd-5836184dab50",
+      "name": "API clase a cancelar",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config chat').first().json.apiBase }}/classes/bookings/{{ $('Parsear acción').first().json.bookingId }}/cancel",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ phone: $('Normalizar').first().json.from }) }}"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -400,
+        1580
+      ],
+      "id": "9f770d3b-ac89-5ead-9521-a8421e5fa040",
+      "name": "API cancelar clase",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Sportta agent token"
         }
       }
     }
@@ -1871,6 +2354,13 @@
         ],
         [
           {
+            "node": "API clases instructores",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Tag no_entendido",
             "type": "main",
             "index": 0
@@ -1947,6 +2437,41 @@
         [
           {
             "node": "API reservas para cancelar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API clases instructores",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tag dias clase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API clases disponibilidad",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API clases disponibilidad hora",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API clase a cancelar",
             "type": "main",
             "index": 0
           }
@@ -2198,7 +2723,7 @@
       "main": [
         [
           {
-            "node": "Plantillas",
+            "node": "API clases mis reservas",
             "type": "main",
             "index": 0
           }
@@ -2209,7 +2734,7 @@
       "main": [
         [
           {
-            "node": "Plantillas",
+            "node": "API clases para cancelar",
             "type": "main",
             "index": 0
           }
@@ -2272,6 +2797,134 @@
       ]
     },
     "Tag recordatorio": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clases instructores": {
+      "main": [
+        [
+          {
+            "node": "Paginar instructores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paginar instructores": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag dias clase": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clases disponibilidad": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clases disponibilidad hora": {
+      "main": [
+        [
+          {
+            "node": "Elegir oferta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Elegir oferta": {
+      "main": [
+        [
+          {
+            "node": "Una sola oferta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una sola oferta": {
+      "main": [
+        [
+          {
+            "node": "Preparar reserva",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clases mis reservas": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clases para cancelar": {
+      "main": [
+        [
+          {
+            "node": "Plantillas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API clase a cancelar": {
+      "main": [
+        [
+          {
+            "node": "API cancelar clase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API cancelar clase": {
       "main": [
         [
           {
