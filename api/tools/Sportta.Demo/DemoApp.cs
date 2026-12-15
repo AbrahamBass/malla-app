@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Sportta.Api.Contracts;
 using Sportta.Api.Data;
 using Sportta.Api.Infrastructure.Idempotency;
+using Sportta.Api.Infrastructure.Images;
 using Sportta.Api.Infrastructure.Payments;
 using Sportta.Api.Infrastructure.Tenancy;
 
@@ -26,6 +27,9 @@ public class DemoHost : WebApplicationFactory<global::Program>
         builder.UseSetting("Jwt:Key", Secret());
         builder.UseSetting("Platform:Owner:Username", OwnerUsername);
         builder.UseSetting("Platform:Owner:Password", OwnerPassword);
+        builder.UseSetting("Public:CacheSeconds", "0");
+        builder.UseSetting("Auth:AttemptsPerMinute", "1000");
+        builder.UseSetting("App:LandingUrl", "http://localhost:4322");
         builder.UseSetting("Platform:Factus:Email", "demo@example.com");
         builder.UseSetting("Platform:Factus:Password", "demo");
         builder.UseSetting("Platform:Factus:WebhookKey", Secret());
@@ -38,6 +42,8 @@ public class DemoHost : WebApplicationFactory<global::Program>
             services.RemoveAll(typeof(IDbContextOptionsConfiguration<AppDbContext>));
             services.AddDbContext<AppDbContext>((provider, options) =>
                 options.UseInMemoryDatabase("demo").AddInterceptors(provider.GetRequiredService<AuditInterceptor>()));
+            services.RemoveAll<IImageStore>();
+            services.AddSingleton<IImageStore, DemoImageStore>();
             services.RemoveAll<IFactusPayClient>();
             services.AddSingleton<IFactusPayClient, DemoFactus>();
         });
@@ -81,6 +87,7 @@ public static class DemoApp
         DemoData.Fill(db);
         await db.SaveChangesAsync();
         await SeedOtherBusinessesAsync(host, owner, user.Password);
+        await DemoCenters.SeedAsync((username, password) => SignedIn(host, username, password), owner);
     }
 
     private static async Task SeedOtherBusinessesAsync(DemoHost host, HttpClient owner, string password)
