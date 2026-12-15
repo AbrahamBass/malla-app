@@ -27,6 +27,20 @@ Rules:
 Errors are `application/problem+json` with a `code`, for example `TIME_CONFLICT`, `CUSTOMER_NOT_FOUND`,
 `PAYMENTS_NOT_CONFIGURED`, `PAYMENT_PROVIDER_ERROR`, `PAYMENT_PENDING`, `CANCELLATION_TOO_LATE`.
 
+## Classes
+
+Padel classes use the same token and the `Idempotency-Key` rule. Full contract: `.planning/quick/29-contract.md`.
+
+| Call | Body or query | Returns |
+| --- | --- | --- |
+| `GET /api/agent/classes/instructors` | | ready instructors with photo URL and offers |
+| `GET /api/agent/classes/availability` | `?instructorId=&date=` | free hours with the offers and seats left |
+| `POST /api/agent/classes/bookings` | `{instructorId, offerId, date, startHour, customerPhone, customerName?}` | enrollment; `payment.qr` when an advance is due |
+| `POST /api/agent/classes/bookings/lookup` | `{phone}` | upcoming classes of the customer |
+| `POST /api/agent/classes/bookings/{id}/cancel` | `{phone}` | 204 |
+
+Rules: a class takes one hour of a court of the instructor's sport (chosen by the API) and its price includes the court. Group classes keep one court hold for all students; every student pays their own seat. An unpaid seat is held 20 minutes. Cancelling needs the business notice hours and the advance is not refunded. Class holds never appear in `/api/agent/bookings/*`. Errors: `CLASS_FULL`, `ALREADY_ENROLLED`, `CLASS_OFFER_MISMATCH`, `TIME_CONFLICT`, `INSTRUCTOR_NOT_FOUND`, `OFFER_NOT_FOUND`, `CUSTOMER_NOT_FOUND`, `CANCELLATION_TOO_LATE`.
+
 ## Factus Pay
 
 Save the business credentials in Configuración > Factus Pay and paste the webhook URL and key it shows into the Factus panel.

@@ -86,6 +86,7 @@ public static class DemoApp
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         DemoData.Fill(db);
         await db.SaveChangesAsync();
+        await DemoClasses.SeedAsync(staff);
         await SeedOtherBusinessesAsync(host, owner, user.Password);
         await DemoCenters.SeedAsync((username, password) => SignedIn(host, username, password), owner);
     }

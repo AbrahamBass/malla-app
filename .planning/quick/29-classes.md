@@ -1,6 +1,6 @@
 # Quick 29: padel classes (instructors) in the web app and WhatsApp
 
-Status: planned 2026-12-14, nothing executed. Depends on quick 28 task 1 (image store).
+Status: API done 2026-12-14 (389 tests passing); web and n8n in progress. Contract: `29-contract.md`. Depends on quick 28 task 1 (image store).
 
 ## Decisions (user, 2026-12-14)
 - Classes work like court bookings: the player books in WhatsApp, sees the instructors with their photo and picks a time.
