@@ -13,6 +13,7 @@ public interface IBookingRepository
     Task<List<Rate>> RatesOnAsync(DateOnly date, CancellationToken token);
     Task<Booking?> FindAsync(Guid id, CancellationToken token);
     Task<Customer?> FindCustomerAsync(string phone, CancellationToken token);
+    Task<Customer?> FindCustomerByIdAsync(Guid id, CancellationToken token);
     Task<int> PaidAmountAsync(Guid bookingId, CancellationToken token);
     void Add(Booking booking);
     void Add(Customer customer);
@@ -35,7 +36,8 @@ public class BookingRepository(AppDbContext db) : IBookingRepository
                 b.EndHour,
                 b.Status == BookingStatus.Pending && b.HoldExpiresAt < now ? BookingStatus.Cancelled : b.Status,
                 b.TotalPrice,
-                b.Customer!.FullName))
+                b.Customer!.FullName,
+                b.Source == BookingSource.Class))
             .ToListAsync(token);
 
     public Task<List<Booking>> BlockingOnAsync(DateOnly date, CancellationToken token) =>
@@ -57,6 +59,9 @@ public class BookingRepository(AppDbContext db) : IBookingRepository
 
     public Task<Customer?> FindCustomerAsync(string phone, CancellationToken token) =>
         db.Customers.FirstOrDefaultAsync(c => c.Phone == phone, token);
+
+    public Task<Customer?> FindCustomerByIdAsync(Guid id, CancellationToken token) =>
+        db.Customers.FirstOrDefaultAsync(c => c.Id == id, token);
 
     public async Task<int> PaidAmountAsync(Guid bookingId, CancellationToken token) =>
         await db.BookingPayments

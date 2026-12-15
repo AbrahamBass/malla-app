@@ -23,6 +23,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<PaymentGatewayConfig> PaymentGatewayConfigs => Set<PaymentGatewayConfig>();
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
     public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
+    public DbSet<Instructor> Instructors => Set<Instructor>();
+    public DbSet<InstructorAvailability> InstructorAvailabilities => Set<InstructorAvailability>();
+    public DbSet<InstructorDayOff> InstructorDaysOff => Set<InstructorDayOff>();
+    public DbSet<ClassOffer> ClassOffers => Set<ClassOffer>();
+    public DbSet<ClassSession> ClassSessions => Set<ClassSession>();
+    public DbSet<ClassEnrollment> ClassEnrollments => Set<ClassEnrollment>();
     public DbSet<PublicProfile> PublicProfiles => Set<PublicProfile>();
     public DbSet<StoredImage> StoredImages => Set<StoredImage>();
     public DbSet<PlatformAdmin> PlatformAdmins => Set<PlatformAdmin>();
@@ -43,6 +49,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Properties<MovementSource>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<JobStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<SubscriptionStatus>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<ClassKind>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<ClassSessionStatus>().HaveConversion<string>().HaveMaxLength(20);
+        builder.Properties<EnrollmentStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<ImageOwner>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<InvoiceStatus>().HaveConversion<string>().HaveMaxLength(20);
         builder.Properties<ChargeStatus>().HaveConversion<string>().HaveMaxLength(20);
@@ -65,6 +74,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         ScopeToTenant<AuditEvent>(model);
         ScopeToTenant<StoredImage>(model);
         ScopeToTenant<PublicProfile>(model);
+        ScopeToTenant<Instructor>(model);
+        ScopeToTenant<InstructorAvailability>(model);
+        ScopeToTenant<InstructorDayOff>(model);
+        ScopeToTenant<ClassOffer>(model);
+        ScopeToTenant<ClassSession>(model);
+        ScopeToTenant<ClassEnrollment>(model);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

@@ -191,6 +191,75 @@ public class BackgroundJobConfiguration : IEntityTypeConfiguration<BackgroundJob
     }
 }
 
+public class InstructorConfiguration : IEntityTypeConfiguration<Instructor>
+{
+    public void Configure(EntityTypeBuilder<Instructor> builder)
+    {
+        builder.Property(i => i.Name).HasMaxLength(80);
+        builder.Property(i => i.Bio).HasMaxLength(ClassRules.MaxBioLength);
+        builder.Property(i => i.Category).HasMaxLength(60);
+        builder.HasIndex(i => new { i.BusinessId, i.IsActive });
+    }
+}
+
+public class InstructorAvailabilityConfiguration : IEntityTypeConfiguration<InstructorAvailability>
+{
+    public void Configure(EntityTypeBuilder<InstructorAvailability> builder)
+    {
+        builder.HasIndex(a => new { a.BusinessId, a.InstructorId });
+        builder.HasOne<Instructor>().WithMany().HasForeignKey(a => a.InstructorId).OnDelete(DeleteBehavior.Cascade);
+        builder.ToTable(t => t.HasCheckConstraint("ck_instructor_availability_hours", "start_hour >= 0 AND end_hour <= 24 AND start_hour < end_hour"));
+    }
+}
+
+public class InstructorDayOffConfiguration : IEntityTypeConfiguration<InstructorDayOff>
+{
+    public void Configure(EntityTypeBuilder<InstructorDayOff> builder)
+    {
+        builder.HasIndex(d => new { d.InstructorId, d.Date }).IsUnique();
+        builder.HasOne<Instructor>().WithMany().HasForeignKey(d => d.InstructorId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class ClassOfferConfiguration : IEntityTypeConfiguration<ClassOffer>
+{
+    public void Configure(EntityTypeBuilder<ClassOffer> builder)
+    {
+        builder.HasIndex(o => new { o.BusinessId, o.InstructorId });
+        builder.HasOne<Instructor>().WithMany().HasForeignKey(o => o.InstructorId).OnDelete(DeleteBehavior.Cascade);
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("ck_class_offers_price", "price > 0");
+            t.HasCheckConstraint("ck_class_offers_capacity", "capacity BETWEEN 1 AND 12");
+        });
+    }
+}
+
+public class ClassSessionConfiguration : IEntityTypeConfiguration<ClassSession>
+{
+    public void Configure(EntityTypeBuilder<ClassSession> builder)
+    {
+        builder.HasIndex(s => new { s.BusinessId, s.Date });
+        builder.HasIndex(s => new { s.InstructorId, s.Date, s.StartHour }).IsUnique().HasFilter("status = 'Open'")
+            .HasDatabaseName("ux_class_sessions_instructor_hour");
+        builder.HasOne<Instructor>().WithMany().HasForeignKey(s => s.InstructorId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ClassOffer>().WithMany().HasForeignKey(s => s.OfferId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Booking>().WithMany().HasForeignKey(s => s.BookingId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class ClassEnrollmentConfiguration : IEntityTypeConfiguration<ClassEnrollment>
+{
+    public void Configure(EntityTypeBuilder<ClassEnrollment> builder)
+    {
+        builder.HasIndex(e => e.SessionId);
+        builder.HasIndex(e => e.PaymentId);
+        builder.HasIndex(e => new { e.BusinessId, e.CustomerId });
+        builder.HasOne<ClassSession>().WithMany().HasForeignKey(e => e.SessionId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Customer>().WithMany().HasForeignKey(e => e.CustomerId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
 public class PublicProfileConfiguration : IEntityTypeConfiguration<PublicProfile>
 {
     public void Configure(EntityTypeBuilder<PublicProfile> builder)

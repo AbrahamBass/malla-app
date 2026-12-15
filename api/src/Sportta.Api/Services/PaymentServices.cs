@@ -71,6 +71,7 @@ public class PaymentSettlement(
     IAvailabilityRepository availability,
     PaymentGatewayService gateway,
     IFactusPayClient factus,
+    IClassPaymentHooks classes,
     AgentNotifier notifier,
     BusinessCalendar calendar,
     IJobQueue jobs,
@@ -94,8 +95,8 @@ public class PaymentSettlement(
 
         if (collection.IsPaid && collection.Amount >= payment.Amount)
             await SettleAsync(payment, booking, token);
-        else if (collection.HasFailed || HasLapsed(booking))
-            Abandon(payment, booking);
+        else if (collection.HasFailed || HasLapsed(payment, booking))
+            await AbandonAsync(payment, booking, token);
         else if (request.KeepWatching)
             jobs.Enqueue(JobType, request, WatchEvery, MaxAttempts);
 
@@ -104,7 +105,10 @@ public class PaymentSettlement(
 
     private async Task SettleAsync(BookingPayment payment, Booking booking, CancellationToken token)
     {
-        var canKeepSlot = booking.Status != BookingStatus.Cancelled || await IsStillFreeAsync(booking, token);
+        var isClass = booking.Source == BookingSource.Class;
+        var canKeepSlot = isClass
+            ? await classes.AcceptPaymentAsync(payment.Id, token)
+            : booking.Status != BookingStatus.Cancelled || await IsStillFreeAsync(booking, token);
         payment.Status = canKeepSlot ? PaymentStatus.Paid : PaymentStatus.NeedsReview;
         payment.PaidAt = clock.GetUtcNow();
         if (canKeepSlot && booking.Status is BookingStatus.Cancelled or BookingStatus.Pending)
@@ -117,9 +121,9 @@ public class PaymentSettlement(
         bookings.Add(new CashMovement
         {
             Date = calendar.Today(business),
-            Concept = "Pago QR de reserva",
+            Concept = isClass ? "Pago QR de clase" : "Pago QR de reserva",
             Type = MovementType.Income,
-            Category = MovementCategory.Booking,
+            Category = isClass ? MovementCategory.Class : MovementCategory.Booking,
             Method = PaymentMethod.Qr,
             Amount = payment.Amount,
             Source = MovementSource.Booking,
@@ -136,14 +140,17 @@ public class PaymentSettlement(
             other.Id != booking.Id && other.CourtId == booking.CourtId
             && other.StartHour < booking.EndHour && booking.StartHour < other.EndHour);
 
-    private bool HasLapsed(Booking booking) =>
-        booking.Status == BookingStatus.Cancelled || booking.HoldExpiresAt < clock.GetUtcNow();
+    private bool HasLapsed(BookingPayment payment, Booking booking) =>
+        booking.Status == BookingStatus.Cancelled || booking.HoldExpiresAt < clock.GetUtcNow()
+        || booking.Source == BookingSource.Class && payment.CreatedAt + ClassRules.SeatHold < clock.GetUtcNow();
 
-    private static void Abandon(BookingPayment payment, Booking booking)
+    private async Task AbandonAsync(BookingPayment payment, Booking booking, CancellationToken token)
     {
         payment.Status = PaymentStatus.Failed;
         if (booking is { Status: BookingStatus.Pending, HoldExpiresAt: not null })
             booking.Status = BookingStatus.Cancelled;
+        if (booking.Source == BookingSource.Class)
+            await classes.PaymentAbandonedAsync(payment.Id, token);
     }
 }
 

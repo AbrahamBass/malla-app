@@ -41,12 +41,12 @@ public class PaymentRepository(AppDbContext db) : IPaymentRepository
         db.BookingPayments.Where(p => p.BookingId == bookingId).OrderBy(p => p.CreatedAt).ToListAsync(token);
 
     public Task<List<Booking>> UpcomingOfAsync(string phone, DateOnly from, CancellationToken token) =>
-        Detailed().Where(b => b.Customer!.Phone == phone && b.Date >= from
+        Detailed().Where(b => b.Customer!.Phone == phone && b.Source != BookingSource.Class && b.Date >= from
                 && (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed))
             .OrderBy(b => b.Date).ThenBy(b => b.StartHour).Take(20).ToListAsync(token);
 
     public Task<List<Booking>> PendingOnAsync(DateOnly date, CancellationToken token) =>
-        Detailed().Where(b => b.Date == date && b.Status == BookingStatus.Pending && b.HoldExpiresAt == null)
+        Detailed().Where(b => b.Date == date && b.Source != BookingSource.Class && b.Status == BookingStatus.Pending && b.HoldExpiresAt == null)
             .OrderBy(b => b.StartHour).ToListAsync(token);
 
     public void Add(PaymentGatewayConfig config) => db.PaymentGatewayConfigs.Add(config);

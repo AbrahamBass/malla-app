@@ -68,6 +68,8 @@ public class AgentNotifier(IAccountRepository accounts, IJobQueue jobs, ITenantC
 public class AgentNotifyJob(
     IAccountRepository accounts,
     IPaymentRepository payments,
+    IClassRepository classes,
+    IBookingRepository bookingRepository,
     ITenantContext tenant,
     SecretBox secrets,
     IAgentWebhookClient client) : IJobHandler
@@ -86,14 +88,24 @@ public class AgentNotifyJob(
         var all = await payments.PaymentsOfAsync(booking.Id, token);
         var payment = all.Single(p => p.Id == notification.PaymentId);
         var paid = all.Where(p => p.Status == PaymentStatus.Paid).Sum(p => p.Amount);
+        var total = booking.TotalPrice;
+        var customer = booking.Customer!;
+        if (booking.Source == BookingSource.Class)
+        {
+            var enrollment = await classes.EnrollmentOfPaymentAsync(payment.Id, token);
+            total = enrollment?.SeatPrice ?? payment.Amount;
+            paid = payment.Status == PaymentStatus.Paid ? payment.Amount : 0;
+            customer = payment.CustomerId is { } payer ? await bookingRepository.FindCustomerByIdAsync(payer, token) ?? customer : customer;
+        }
+
         var body = new AgentWebhookPayload(
             notification.Event,
             business.Id,
             new AgentWebhookBooking(booking.Id, booking.Court!.Name, booking.Date, booking.StartHour, booking.EndHour,
-                booking.Status, booking.TotalPrice, paid, Math.Max(booking.TotalPrice - paid, 0)),
+                booking.Status, total, paid, Math.Max(total - paid, 0)),
             new AgentWebhookPayment(payment.Id, payment.Method == PaymentMethod.Qr ? PaymentMethod.Transfer : payment.Method,
                 payment.Amount, payment.Status),
-            new AgentWebhookCustomer(booking.Customer!.FullName, booking.Customer.Phone));
+            new AgentWebhookCustomer(customer.FullName, customer.Phone));
         await client.SendAsync(url, secrets.Open(sealedSecret), notification.Event, payment.Id, body, token);
     }
 }

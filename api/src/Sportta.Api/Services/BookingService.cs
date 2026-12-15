@@ -105,6 +105,8 @@ public class BookingService(
     {
         var booking = await bookings.FindAsync(id, token)
             ?? throw DomainException.NotFound("BOOKING_NOT_FOUND", "La reserva no existe.");
+        if (booking.Source == BookingSource.Class)
+            throw DomainException.Conflict("CLASS_BOOKING", "Esta reserva es una clase: gestiónala desde Clases.");
         if (!Transitions.GetValueOrDefault(booking.Status, []).Contains(status))
             throw DomainException.Conflict("INVALID_STATUS", "La reserva no permite ese cambio de estado.");
         if (status is BookingStatus.Completed or BookingStatus.NoShow)

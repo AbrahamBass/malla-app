@@ -22,7 +22,8 @@ public record BookingResponse(
     int EndHour,
     BookingStatus Status,
     int TotalPrice,
-    string CustomerName);
+    string CustomerName,
+    bool IsClass = false);
 
 public record CourtHoursResponse(Guid CourtId, string CourtName, IReadOnlyList<FreeHour> Hours);
 

@@ -97,6 +97,7 @@ public class BookingPayment : TenantEntity
     public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
     public DateTimeOffset? PaidAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public Guid? CustomerId { get; set; }
 }
 
 public class WeeklySchedule : TenantEntity

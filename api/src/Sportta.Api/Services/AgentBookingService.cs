@@ -160,7 +160,7 @@ public class AgentBookingService(
     private async Task<Booking> OwnedAsync(Guid id, string phone, CancellationToken token)
     {
         var booking = await payments.BookingAsync(id, token);
-        return booking?.Customer?.Phone == Phones.Normalize(phone) ? booking : throw BookingNotFound();
+        return booking is { Source: not BookingSource.Class } && booking.Customer?.Phone == Phones.Normalize(phone) ? booking : throw BookingNotFound();
     }
 
     private async Task<Customer> CustomerAsync(string phone, string? name, CancellationToken token)

@@ -281,6 +281,10 @@ namespace Sportta.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -478,6 +482,194 @@ namespace Sportta.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.ClassEnrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTimeOffset?>("HoldExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hold_expires_at");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<int>("SeatPrice")
+                        .HasColumnType("integer")
+                        .HasColumnName("seat_price");
+
+                    b.Property<Guid>("SessionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_class_enrollments");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_class_enrollments_customer_id");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("ix_class_enrollments_payment_id");
+
+                    b.HasIndex("SessionId")
+                        .HasDatabaseName("ix_class_enrollments_session_id");
+
+                    b.HasIndex("BusinessId", "CustomerId")
+                        .HasDatabaseName("ix_class_enrollments_business_id_customer_id");
+
+                    b.ToTable("class_enrollments", (string)null);
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.ClassOffer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<Guid>("InstructorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("instructor_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("integer")
+                        .HasColumnName("price");
+
+                    b.HasKey("Id")
+                        .HasName("pk_class_offers");
+
+                    b.HasIndex("InstructorId")
+                        .HasDatabaseName("ix_class_offers_instructor_id");
+
+                    b.HasIndex("BusinessId", "InstructorId")
+                        .HasDatabaseName("ix_class_offers_business_id_instructor_id");
+
+                    b.ToTable("class_offers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_class_offers_capacity", "capacity BETWEEN 1 AND 12");
+
+                            t.HasCheckConstraint("ck_class_offers_price", "price > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.ClassSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity");
+
+                    b.Property<Guid>("CourtId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("court_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<int>("EndHour")
+                        .HasColumnType("integer")
+                        .HasColumnName("end_hour");
+
+                    b.Property<Guid>("InstructorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("instructor_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<int>("StartHour")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_hour");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_class_sessions");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_class_sessions_booking_id");
+
+                    b.HasIndex("OfferId")
+                        .HasDatabaseName("ix_class_sessions_offer_id");
+
+                    b.HasIndex("BusinessId", "Date")
+                        .HasDatabaseName("ix_class_sessions_business_id_date");
+
+                    b.HasIndex("InstructorId", "Date", "StartHour")
+                        .IsUnique()
+                        .HasDatabaseName("ux_class_sessions_instructor_hour")
+                        .HasFilter("status = 'Open'");
+
+                    b.ToTable("class_sessions", (string)null);
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.Court", b =>
                 {
                     b.Property<Guid>("Id")
@@ -673,6 +865,126 @@ namespace Sportta.Api.Data.Migrations
                         .HasDatabaseName("ix_idempotency_records_created_at");
 
                     b.ToTable("idempotency_records", (string)null);
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.Instructor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("character varying(240)")
+                        .HasColumnName("bio");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_instructors");
+
+                    b.HasIndex("BusinessId", "IsActive")
+                        .HasDatabaseName("ix_instructors_business_id_is_active");
+
+                    b.ToTable("instructors", (string)null);
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.InstructorAvailability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<int>("EndHour")
+                        .HasColumnType("integer")
+                        .HasColumnName("end_hour");
+
+                    b.Property<Guid>("InstructorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("instructor_id");
+
+                    b.Property<int>("StartHour")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_hour");
+
+                    b.Property<int>("Weekday")
+                        .HasColumnType("integer")
+                        .HasColumnName("weekday");
+
+                    b.HasKey("Id")
+                        .HasName("pk_instructor_availabilities");
+
+                    b.HasIndex("InstructorId")
+                        .HasDatabaseName("ix_instructor_availabilities_instructor_id");
+
+                    b.HasIndex("BusinessId", "InstructorId")
+                        .HasDatabaseName("ix_instructor_availabilities_business_id_instructor_id");
+
+                    b.ToTable("instructor_availabilities", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_instructor_availability_hours", "start_hour >= 0 AND end_hour <= 24 AND start_hour < end_hour");
+                        });
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.InstructorDayOff", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BusinessId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("business_id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<Guid>("InstructorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("instructor_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_instructor_days_off");
+
+                    b.HasIndex("BusinessId")
+                        .HasDatabaseName("ix_instructor_days_off_business_id");
+
+                    b.HasIndex("InstructorId", "Date")
+                        .IsUnique()
+                        .HasDatabaseName("ix_instructor_days_off_instructor_id_date");
+
+                    b.ToTable("instructor_days_off", (string)null);
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.PaymentGatewayConfig", b =>
@@ -1340,6 +1652,78 @@ namespace Sportta.Api.Data.Migrations
                     b.Navigation("BookingPayment");
                 });
 
+            modelBuilder.Entity("Sportta.Api.Models.ClassEnrollment", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_enrollments_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_enrollments_customers_customer_id");
+
+                    b.HasOne("Sportta.Api.Models.ClassSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_enrollments_class_sessions_session_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.ClassOffer", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_offers_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_offers_instructors_instructor_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.ClassSession", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Booking", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_sessions_bookings_booking_id");
+
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_sessions_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_sessions_instructors_instructor_id");
+
+                    b.HasOne("Sportta.Api.Models.ClassOffer", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_class_sessions_class_offers_offer_id");
+                });
+
             modelBuilder.Entity("Sportta.Api.Models.Court", b =>
                 {
                     b.HasOne("Sportta.Api.Models.Business", null)
@@ -1377,6 +1761,50 @@ namespace Sportta.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_employees_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.Instructor", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_instructors_businesses_business_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.InstructorAvailability", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_instructor_availabilities_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_instructor_availabilities_instructors_instructor_id");
+                });
+
+            modelBuilder.Entity("Sportta.Api.Models.InstructorDayOff", b =>
+                {
+                    b.HasOne("Sportta.Api.Models.Business", null)
+                        .WithMany()
+                        .HasForeignKey("BusinessId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_instructor_days_off_businesses_business_id");
+
+                    b.HasOne("Sportta.Api.Models.Instructor", null)
+                        .WithMany()
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_instructor_days_off_instructors_instructor_id");
                 });
 
             modelBuilder.Entity("Sportta.Api.Models.PaymentGatewayConfig", b =>

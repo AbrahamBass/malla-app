@@ -9,6 +9,8 @@ public interface IImageRepository
     Task<List<StoredImage>> OfOwnerAsync(ImageOwner owner, Guid? ownerId, CancellationToken token);
     Task<List<StoredImage>> OfOwnersAsync(ImageOwner owner, CancellationToken token);
     Task<StoredImage?> FindAsync(Guid id, CancellationToken token);
+    Task<bool> InstructorExistsAsync(Guid id, CancellationToken token);
+    Task<bool> InstructorActiveAsync(Guid id, CancellationToken token);
     void Add(StoredImage image);
     void Remove(StoredImage image);
     Task SaveAsync(CancellationToken token);
@@ -24,6 +26,12 @@ public class ImageRepository(AppDbContext db) : IImageRepository
 
     public Task<StoredImage?> FindAsync(Guid id, CancellationToken token) =>
         db.StoredImages.FirstOrDefaultAsync(i => i.Id == id, token);
+
+    public Task<bool> InstructorExistsAsync(Guid id, CancellationToken token) =>
+        db.Instructors.AnyAsync(i => i.Id == id, token);
+
+    public Task<bool> InstructorActiveAsync(Guid id, CancellationToken token) =>
+        db.Instructors.AnyAsync(i => i.Id == id && i.IsActive, token);
 
     public void Add(StoredImage image) => db.StoredImages.Add(image);
 

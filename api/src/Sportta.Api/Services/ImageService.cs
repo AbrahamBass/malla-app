@@ -27,6 +27,8 @@ public class ImageService(
         await EnsureOwnerAsync(owner, ownerId, token);
         var info = Inspect(content);
         var existing = await images.OfOwnerAsync(owner, ownerId, token);
+        if (owner == ImageOwner.Instructor)
+            existing = await ReplaceInstructorPhotoAsync(existing);
         if (existing.Count >= ImageRules.LimitFor(owner))
             throw DomainException.Conflict("IMAGE_LIMIT", $"Se permiten hasta {ImageRules.LimitFor(owner)} fotos aquí.");
 
@@ -53,9 +55,22 @@ public class ImageService(
     {
         var image = await images.FindAsync(id, token)
             ?? throw DomainException.NotFound("IMAGE_NOT_FOUND", "La foto no existe.");
+        if (image.Owner == ImageOwner.Instructor && image.OwnerId is { } instructorId && await images.InstructorActiveAsync(instructorId, token))
+            throw DomainException.Conflict("PHOTO_REQUIRED", "Un profe activo necesita foto: súbela de nuevo para reemplazarla o desactívalo.");
         images.Remove(image);
         jobs.Enqueue(DeleteJobType, new DeleteRemoteImage(image.FileId), TimeSpan.Zero, DeleteAttempts);
         await images.SaveAsync(token);
+    }
+
+    private Task<List<StoredImage>> ReplaceInstructorPhotoAsync(List<StoredImage> existing)
+    {
+        foreach (var old in existing)
+        {
+            images.Remove(old);
+            jobs.Enqueue(DeleteJobType, new DeleteRemoteImage(old.FileId), TimeSpan.Zero, DeleteAttempts);
+        }
+
+        return Task.FromResult(new List<StoredImage>());
     }
 
     public async Task ReorderAsync(ImageOwner owner, Guid? ownerId, IReadOnlyList<Guid> ids, CancellationToken token)
@@ -80,8 +95,8 @@ public class ImageService(
             throw new DomainException("INVALID_OWNER", "Las fotos del centro no llevan dueño.");
         if (owner == ImageOwner.Court && (ownerId is null || await courts.FindActiveAsync(ownerId.Value, token) is null))
             throw DomainException.NotFound("COURT_NOT_FOUND", "La cancha no existe.");
-        if (owner == ImageOwner.Instructor)
-            throw new DomainException("INVALID_OWNER", "Tipo de foto no disponible.");
+        if (owner == ImageOwner.Instructor && (ownerId is null || !await images.InstructorExistsAsync(ownerId.Value, token)))
+            throw DomainException.NotFound("INSTRUCTOR_NOT_FOUND", "El profe no existe.");
     }
 
     private static ImageInfo Inspect(byte[] content)
