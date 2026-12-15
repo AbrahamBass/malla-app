@@ -1,0 +1,44 @@
+<nz-card class="card">
+  <div class="card__body">
+    @if (instructor().photo; as photo) {
+      <img
+        class="card__photo"
+        loading="lazy"
+        [src]="photo.url400"
+        [alt]="'Foto de ' + instructor().name"
+      />
+    } @else {
+      <div class="card__photo card__photo--empty" role="img" aria-label="Sin foto">
+        <nz-icon nzType="user" />
+      </div>
+    }
+    <div class="card__info">
+      <h3 class="card__name">{{ instructor().name }}</h3>
+      <p class="card__category">{{ instructor().category }}</p>
+      @if (instructor().isActive) {
+        <nz-tag nzColor="green">Activo</nz-tag>
+      } @else {
+        <nz-tag>Inactivo</nz-tag>
+      }
+      <p class="card__offers">{{ offers() }}</p>
+    </div>
+  </div>
+  @if (pending().length > 0) {
+    <div class="card__pending">
+      <p class="card__pending-title">Para activarlo falta:</p>
+      <ul class="card__pending-list">
+        @for (item of pending(); track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </div>
+  }
+  <button
+    nz-button
+    type="button"
+    [attr.aria-label]="'Editar ' + instructor().name"
+    (click)="edited.emit(instructor())"
+  >
+    Editar
+  </button>
+</nz-card>

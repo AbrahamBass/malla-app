@@ -1,0 +1,35 @@
+<section class="section">
+  <h3 class="section__title">Foto</h3>
+  <div class="photo">
+    @if (instructor().photo; as photo) {
+      <img class="photo__image" [src]="photo.url400" [alt]="'Foto de ' + instructor().name" />
+    } @else {
+      <div class="photo__image photo__image--empty" role="img" aria-label="Sin foto">
+        <nz-icon nzType="user" />
+      </div>
+    }
+    <div class="photo__actions">
+      <p class="photo__required">La foto es obligatoria: da confianza a los jugadores</p>
+      <input
+        #picker
+        hidden
+        type="file"
+        aria-label="Archivo de la foto"
+        [accept]="acceptedTypes"
+        (change)="select(picker)"
+      />
+      <button
+        nz-button
+        type="button"
+        [nzLoading]="isUploading()"
+        [disabled]="isUploading()"
+        (click)="picker.click()"
+      >
+        <nz-icon nzType="upload" />
+        {{ actionLabel() }}
+      </button>
+      <p class="photo__hint">JPG, PNG o WebP, máximo 5 MB. Reemplaza la foto anterior.</p>
+    </div>
+  </div>
+  <app-instructor-failure section="photo" />
+</section>

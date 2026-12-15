@@ -72,6 +72,21 @@ describe('BookingBlock', () => {
     },
   );
 
+  it('shows the class label and its own color for a class hold', async () => {
+    await render(aBooking({ isClass: true }));
+
+    expect(element.querySelector('.block__kind')?.textContent).toBe('Clase');
+    expect(button().style.backgroundColor).toBe('var(--class-color)');
+    expect(button().classList.contains('block--class')).toBe(true);
+  });
+
+  it('does not show the class label for a regular booking', async () => {
+    await render(aBooking());
+
+    expect(element.querySelector('.block__kind')).toBeNull();
+    expect(button().classList.contains('block--class')).toBe(false);
+  });
+
   it('has an accessible description', async () => {
     await render(aBooking({ customerName: 'Ana Torres', status: 'pending' }));
 

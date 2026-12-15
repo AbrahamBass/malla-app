@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { Booking } from '../../domain/booking';
 import { Court } from '../../domain/court';
-import { courtColor, describeBooking, describeTimes } from '../booking-format';
+import { CLASS_LABEL, describeBooking, describeTimes, holdColor } from '../booking-format';
 
 export interface BlockLayout {
   readonly topPercent: number;
@@ -35,8 +35,12 @@ export class BookingBlock {
     () => (this.layout().lane / this.layout().laneCount) * FULL_PERCENT,
   );
   protected readonly width = computed(() => FULL_PERCENT / this.layout().laneCount);
-  protected readonly color = computed(() => courtColor(this.court()));
+  protected readonly classLabel = CLASS_LABEL;
+  protected readonly color = computed(() => holdColor(this.booking(), this.court()));
   protected readonly times = computed(() => describeTimes(this.booking()));
   protected readonly label = computed(() => describeBooking(this.booking(), this.court()));
-  protected readonly statusClass = computed(() => `block--${this.booking().status}`);
+  protected readonly statusClass = computed(() => {
+    const booking = this.booking();
+    return booking.isClass ? `block--${booking.status} block--class` : `block--${booking.status}`;
+  });
 }

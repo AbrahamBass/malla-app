@@ -26,11 +26,20 @@ describe('isCategoryAllowed', () => {
     expect(isCategoryAllowed('income', 'booking')).toBe(false);
     expect(isCategoryAllowed('expense', 'booking')).toBe(false);
   });
+
+  it('reserves the class category for automatic movements', () => {
+    expect(isCategoryAllowed('income', 'class')).toBe(false);
+    expect(isCategoryAllowed('expense', 'class')).toBe(false);
+  });
 });
 
 describe('category lists', () => {
   it('contains every category once', () => {
     expect(new Set(MOVEMENT_CATEGORIES).size).toBe(MOVEMENT_CATEGORIES.length);
+  });
+
+  it('includes the class category once', () => {
+    expect(MOVEMENT_CATEGORIES.filter((category) => category === 'class')).toHaveLength(1);
   });
 
   it('offers manual categories that exist', () => {

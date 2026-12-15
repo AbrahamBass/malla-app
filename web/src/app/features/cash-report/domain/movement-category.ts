@@ -13,6 +13,7 @@ export const MANUAL_INCOME_CATEGORIES = ['sales', 'other_income'] as const;
 
 export const MOVEMENT_CATEGORIES = [
   'booking',
+  'class',
   ...MANUAL_INCOME_CATEGORIES,
   ...EXPENSE_CATEGORIES,
 ] as const;

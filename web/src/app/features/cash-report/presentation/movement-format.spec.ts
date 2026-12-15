@@ -41,8 +41,12 @@ describe('labels', () => {
   });
 
   it('names every category', () => {
-    expect(Object.keys(CATEGORY_LABELS)).toHaveLength(9);
+    expect(Object.keys(CATEGORY_LABELS)).toHaveLength(10);
     expect(CATEGORY_LABELS.supplies).toBe('Insumos');
+  });
+
+  it('names the class category', () => {
+    expect(CATEGORY_LABELS.class).toBe('Clases');
   });
 
   it('names the sources', () => {

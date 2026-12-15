@@ -1,0 +1,10 @@
+<nz-tabs>
+  <nz-tab nzTitle="Clases">
+    <app-class-week />
+  </nz-tab>
+  @if (isAdmin()) {
+    <nz-tab nzTitle="Profes">
+      <app-instructor-list />
+    </nz-tab>
+  }
+</nz-tabs>

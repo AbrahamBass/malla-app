@@ -1,0 +1,22 @@
+@if (message(); as text) {
+  <nz-alert
+    class="failure"
+    nzType="error"
+    nzShowIcon
+    role="alert"
+    [nzMessage]="text"
+    [nzDescription]="missing"
+  />
+}
+
+<ng-template #missing>
+  @if (failure(); as current) {
+    @if (current.missing.length > 0) {
+      <ul class="failure__missing">
+        @for (item of current.missing; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    }
+  }
+</ng-template>

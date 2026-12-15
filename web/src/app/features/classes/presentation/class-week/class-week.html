@@ -1,0 +1,69 @@
+<nz-card nzTitle="Clases de la semana" [nzExtra]="enrollAction">
+  <div class="navigator">
+    <button nz-button type="button" aria-label="Semana anterior" (click)="state.showPreviousWeek()">
+      <nz-icon nzType="left" />
+    </button>
+    <button
+      nz-button
+      type="button"
+      [disabled]="state.isCurrentWeek()"
+      (click)="state.showCurrentWeek()"
+    >
+      Hoy
+    </button>
+    <button nz-button type="button" aria-label="Semana siguiente" (click)="state.showNextWeek()">
+      <nz-icon nzType="right" />
+    </button>
+    <span class="navigator__range" role="status">{{ rangeLabel() }}</span>
+  </div>
+  @if (failure(); as message) {
+    <nz-alert class="notice" nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+  }
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 4 }" />
+  } @else if (state.hasFailed()) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      nzMessage="No fue posible cargar las clases."
+      [nzAction]="retry"
+    />
+  } @else if (state.days().length === 0) {
+    <p class="empty">No hay clases esta semana</p>
+  } @else {
+    @for (day of state.days(); track day.date) {
+      <section class="day">
+        <h3 class="day__title">{{ describeDay(day.date) }}</h3>
+        <div class="day__sessions">
+          @for (session of day.sessions; track session.id) {
+            <app-class-session-card
+              [session]="session"
+              [isBusy]="state.isChanging()"
+              (seatCancelled)="cancelSeat($event)"
+              (sessionCancelled)="cancelSession($event)"
+            />
+          }
+        </div>
+      </section>
+    }
+  }
+</nz-card>
+
+<ng-template #enrollAction>
+  <button
+    nz-button
+    nzType="primary"
+    type="button"
+    [disabled]="!canEnroll()"
+    (click)="isEnrolling.set(true)"
+  >
+    <nz-icon nzType="user-add" />
+    Agregar alumno
+  </button>
+</ng-template>
+
+<ng-template #retry>
+  <button nz-button nzSize="small" type="button" (click)="state.load()">Reintentar</button>
+</ng-template>
+
+<app-enroll-dialog [(isOpen)]="isEnrolling" />

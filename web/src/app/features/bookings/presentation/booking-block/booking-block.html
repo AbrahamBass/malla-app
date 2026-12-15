@@ -7,6 +7,9 @@
   (click)="opened.emit(booking())"
 >
   <span class="block__time">{{ times() }}</span>
+  @if (booking().isClass) {
+    <span class="block__kind">{{ classLabel }}</span>
+  }
   <span class="block__customer">{{ booking().customerName }}</span>
   @if (showCourt()) {
     <span class="block__court">{{ court().name }}</span>

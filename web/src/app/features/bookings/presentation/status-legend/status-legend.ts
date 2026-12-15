@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NzCardModule } from 'ng-zorro-antd/card';
 import { BOOKING_STATUSES } from '../../domain/booking';
-import { STATUS_LABELS } from '../booking-format';
+import { CLASS_LABEL, STATUS_LABELS } from '../booking-format';
 
 @Component({
   selector: 'app-status-legend',
@@ -13,4 +13,5 @@ import { STATUS_LABELS } from '../booking-format';
 export class StatusLegend {
   protected readonly statuses = BOOKING_STATUSES;
   protected readonly labels = STATUS_LABELS;
+  protected readonly classLabel = CLASS_LABEL;
 }

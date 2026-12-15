@@ -1,0 +1,44 @@
+.section__title {
+  margin: 0 0 12px;
+  color: var(--brand-color);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.photo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+
+  &__image {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+
+    &--empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand-color);
+      font-size: 48px;
+      background: var(--brand-tint);
+    }
+  }
+
+  &__actions {
+    flex: 1 1 220px;
+  }
+
+  &__required {
+    margin: 0 0 12px;
+    font-weight: 600;
+  }
+
+  &__hint {
+    margin: 8px 0 0;
+    color: rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+  }
+}

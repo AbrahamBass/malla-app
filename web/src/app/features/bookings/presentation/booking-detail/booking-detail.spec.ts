@@ -146,6 +146,44 @@ describe('BookingDetail', () => {
     expect(text()).toContain('Pagos');
   });
 
+  describe('a class hold', () => {
+    async function openClass(): Promise<void> {
+      repository.setDetail(
+        aBookingDetail({ id: 'a', total: 80000, paidAmount: 0, pendingAmount: 80000 }),
+      );
+      calendar.openBooking(aBooking({ id: 'a', status: 'confirmed', isClass: true }));
+      await settle();
+    }
+
+    it('explains that it is managed from Clases', async () => {
+      await openClass();
+
+      expect(text()).toContain('Esta reserva es una clase: gestiónala desde Clases');
+    });
+
+    it('does not show the notice for a regular booking', async () => {
+      await open();
+
+      expect(text()).not.toContain('gestiónala desde Clases');
+    });
+
+    it('hides the status change actions', async () => {
+      await openClass();
+
+      expect(buttonWith('Cancelar reserva')).toBeNull();
+      expect(buttonWith('Asistió · Finalizar')).toBeNull();
+      expect(buttonWith('No asistió')).toBeNull();
+      expect(buttonWith('Cerrar')).not.toBeNull();
+    });
+
+    it('keeps the payments read only', async () => {
+      await openClass();
+
+      expect(text()).toContain('Pagos');
+      expect(buttonWith('Registrar pago')).toBeNull();
+    });
+  });
+
   describe('payments', () => {
     it('shows how much is paid, the total and what is pending', async () => {
       await open({ total: 80000, paidAmount: 30000, pendingAmount: 50000 });

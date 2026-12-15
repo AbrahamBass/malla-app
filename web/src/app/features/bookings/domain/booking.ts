@@ -20,4 +20,5 @@ export interface Booking {
   readonly to: TimeOfDay;
   readonly status: BookingStatus;
   readonly total: number;
+  readonly isClass: boolean;
 }

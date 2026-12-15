@@ -17,6 +17,7 @@ export const METHOD_LABELS: Readonly<Record<PaymentMethod, string>> = {
 
 export const CATEGORY_LABELS: Readonly<Record<MovementCategory, string>> = {
   booking: 'Reservas',
+  class: 'Clases',
   sales: 'Ventas',
   other_income: 'Otros ingresos',
   payroll: 'Nómina',

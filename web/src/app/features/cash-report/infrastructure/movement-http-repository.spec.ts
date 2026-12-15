@@ -46,6 +46,40 @@ describe('MovementHttpRepository', () => {
     });
   });
 
+  it('maps the class category from the API', async () => {
+    const page = repository.list({ filter: EMPTY_FILTER, page: 1 });
+
+    server
+      .expectOne((request) => request.url === '/api/cash-movements')
+      .flush({
+        items: [
+          {
+            id: '2',
+            date: '2026-10-08',
+            concept: 'Pago QR de clase',
+            type: 'income',
+            category: 'class',
+            method: 'qr',
+            amount: 40000,
+            source: 'booking',
+            voidReason: null,
+          },
+        ],
+        total: 1,
+        totals: [],
+      });
+
+    expect((await page).movements[0]).toMatchObject({ category: 'class', method: 'transfer' });
+  });
+
+  it('filters the movements by the class category', () => {
+    repository.list({ filter: { ...EMPTY_FILTER, category: 'class' }, page: 1 });
+
+    const { request } = server.expectOne((candidate) => candidate.url === '/api/cash-movements');
+
+    expect(request.params.toString()).toBe('category=class&page=1&pageSize=8');
+  });
+
   it('asks for one page of the filtered movements', () => {
     repository.list({ filter: { ...EMPTY_FILTER, category: 'other_income' }, page: 3 });
 

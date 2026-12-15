@@ -15,6 +15,7 @@ export interface BookingDto {
   readonly status: BookingStatusDto;
   readonly totalPrice: number;
   readonly customerName: string;
+  readonly isClass?: boolean;
 }
 
 export interface CourtDto {

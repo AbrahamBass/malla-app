@@ -1,0 +1,79 @@
+.session {
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-left: 4px solid var(--class-color);
+  border-radius: 8px;
+
+  &--cancelled {
+    opacity: 0.65;
+    border-left-color: rgba(0, 0, 0, 0.25);
+  }
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &__hours {
+    margin-right: 4px;
+    font-size: 16px;
+  }
+
+  &__seats {
+    margin-left: auto;
+    color: rgba(0, 0, 0, 0.65);
+    font-weight: 600;
+  }
+
+  &__meta {
+    margin: 4px 0 8px;
+    color: rgba(0, 0, 0, 0.65);
+  }
+
+  &__empty {
+    margin: 0;
+    color: rgba(0, 0, 0, 0.55);
+  }
+
+  &__foot {
+    margin-top: 12px;
+  }
+}
+
+.seats {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+
+  &__who {
+    display: flex;
+    flex: 1 1 160px;
+    flex-direction: column;
+  }
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__phone,
+  &__paid {
+    color: rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+  }
+}
+
+nz-tag {
+  margin: 0;
+}

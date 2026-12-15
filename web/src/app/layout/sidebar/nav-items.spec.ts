@@ -5,6 +5,7 @@ describe('NAV_ITEMS', () => {
   it('lists the pages in order', () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
       'Calendario',
+      'Clases',
       'Disponibilidad',
       'Tarifas dinámicas',
       'Reporte de caja',
@@ -12,6 +13,12 @@ describe('NAV_ITEMS', () => {
       'Suscripción',
       'Negocios',
     ]);
+  });
+
+  it('shows the classes page to administrators and receptionists', () => {
+    const classes = NAV_ITEMS.find((item) => item.path === '/classes');
+
+    expect(classes).toEqual({ label: 'Clases', path: '/classes', icon: 'nav-classes' });
   });
 
   it('shows the subscription only to administrators', () => {

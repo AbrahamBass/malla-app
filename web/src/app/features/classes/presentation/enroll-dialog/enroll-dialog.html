@@ -1,0 +1,124 @@
+<nz-modal
+  nzTitle="Agregar alumno"
+  nzOkText="Inscribir alumno"
+  nzCancelText="Cancelar"
+  [nzVisible]="isOpen()"
+  [nzOkLoading]="state.isSaving()"
+  [nzOkDisabled]="!canSubmit()"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form
+      nz-form
+      ngNoForm
+      nzLayout="vertical"
+      novalidate
+      (submit)="$event.preventDefault(); submit()"
+    >
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-instructor" nzRequired>Profe</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            nzId="enroll-instructor"
+            nzPlaceHolder="Selecciona un profe"
+            [ngModel]="instructorId()"
+            (ngModelChange)="changeInstructor($event)"
+          >
+            @for (instructor of instructors.active(); track instructor.id) {
+              <nz-option [nzValue]="instructor.id" [nzLabel]="instructor.name" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-date" nzRequired>Fecha</nz-form-label>
+        <nz-form-control>
+          <nz-date-picker
+            nzId="enroll-date"
+            nzFormat="dd/MM/yyyy"
+            [ngModel]="date()"
+            [nzDisabledDate]="isPastDay"
+            [nzAllowClear]="false"
+            (ngModelChange)="changeDate($event)"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-hour" nzRequired>Hora</nz-form-label>
+        <nz-form-control>
+          @if (state.isLoadingAvailability()) {
+            <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 1 }" />
+          } @else if (state.hasAvailabilityFailed()) {
+            <p class="hint hint--error" role="alert">No fue posible cargar los horarios.</p>
+          } @else {
+            <nz-select
+              nzId="enroll-hour"
+              nzPlaceHolder="Selecciona la hora"
+              [nzDisabled]="hourOptions().length === 0"
+              [ngModel]="startHour()"
+              (ngModelChange)="changeHour($event)"
+            >
+              @for (option of hourOptions(); track option.value) {
+                <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+              }
+            </nz-select>
+            @if (hasNoSlots()) {
+              <p class="hint" role="status">El profe no tiene horarios disponibles ese día.</p>
+            }
+          }
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-offer" nzRequired>Modalidad</nz-form-label>
+        <nz-form-control>
+          <nz-select
+            nzId="enroll-offer"
+            nzPlaceHolder="Selecciona la modalidad"
+            [nzDisabled]="offerOptions().length === 0"
+            [ngModel]="offerId()"
+            (ngModelChange)="offerId.set($event)"
+          >
+            @for (option of offerOptions(); track option.value) {
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+            }
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-phone" nzRequired>Teléfono del alumno</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            id="enroll-phone"
+            inputmode="tel"
+            autocomplete="off"
+            [ngModel]="phone()"
+            (ngModelChange)="phone.set($event)"
+          />
+          @if (isPhoneInvalid()) {
+            <span class="hint hint--error" role="alert">
+              Escribe un teléfono válido, por ejemplo 300 123 4567
+            </span>
+          }
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="enroll-name">Nombre del alumno</nz-form-label>
+        <nz-form-control nzExtra="Obligatorio solo si el alumno es nuevo.">
+          <input
+            nz-input
+            id="enroll-name"
+            maxlength="120"
+            autocomplete="off"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      @if (failure(); as message) {
+        <nz-alert nzType="error" nzShowIcon role="alert" [nzMessage]="message" />
+      }
+    </form>
+  </ng-container>
+</nz-modal>

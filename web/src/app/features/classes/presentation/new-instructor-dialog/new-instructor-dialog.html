@@ -1,0 +1,67 @@
+<nz-modal
+  nzTitle="Nuevo profe"
+  nzOkText="Crear profe"
+  nzCancelText="Cancelar"
+  [nzVisible]="isOpen()"
+  [nzOkLoading]="isSaving()"
+  [nzOkDisabled]="!canSubmit()"
+  (nzOnOk)="submit()"
+  (nzOnCancel)="close()"
+>
+  <ng-container *nzModalContent>
+    <form
+      nz-form
+      ngNoForm
+      nzLayout="vertical"
+      novalidate
+      (submit)="$event.preventDefault(); submit()"
+    >
+      <nz-form-item>
+        <nz-form-label nzFor="new-instructor-name" nzRequired>Nombre</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            id="new-instructor-name"
+            autocomplete="off"
+            [attr.maxlength]="maxName"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="new-instructor-category" nzRequired>
+          Categoría deportiva
+        </nz-form-label>
+        <nz-form-control
+          nzExtra="Debe coincidir con la categoría de las canchas, por ejemplo Pádel."
+        >
+          <input
+            nz-input
+            id="new-instructor-category"
+            autocomplete="off"
+            [attr.maxlength]="maxCategory"
+            [ngModel]="category()"
+            (ngModelChange)="category.set($event)"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="new-instructor-bio">Descripción corta</nz-form-label>
+        <nz-form-control>
+          <textarea
+            nz-input
+            id="new-instructor-bio"
+            rows="3"
+            [attr.maxlength]="maxBio"
+            [ngModel]="bio()"
+            (ngModelChange)="bio.set($event)"
+          ></textarea>
+          <span class="counter" role="status">{{ bio().length }}/{{ maxBio }}</span>
+        </nz-form-control>
+      </nz-form-item>
+      <p class="note">El profe se crea inactivo. Complétalo y actívalo cuando esté listo.</p>
+      <app-instructor-failure section="create" />
+    </form>
+  </ng-container>
+</nz-modal>

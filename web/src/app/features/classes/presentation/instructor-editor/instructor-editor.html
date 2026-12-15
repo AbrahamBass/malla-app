@@ -1,0 +1,23 @@
+<nz-modal
+  nzTitle="Editar profe"
+  [nzWidth]="760"
+  [nzVisible]="instructor() !== null"
+  [nzFooter]="footer"
+  (nzOnCancel)="closed.emit()"
+>
+  <ng-container *nzModalContent>
+    @if (instructor(); as current) {
+      <app-instructor-data-section [instructor]="current" />
+      <nz-divider />
+      <app-instructor-photo-section [instructor]="current" />
+      <nz-divider />
+      <app-instructor-schedule-section [instructor]="current" />
+      <nz-divider />
+      <app-instructor-offers-section [instructor]="current" />
+    }
+  </ng-container>
+</nz-modal>
+
+<ng-template #footer>
+  <button nz-button type="button" (click)="closed.emit()">Cerrar</button>
+</ng-template>

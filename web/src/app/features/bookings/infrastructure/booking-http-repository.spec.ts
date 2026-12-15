@@ -51,6 +51,49 @@ describe('BookingHttpRepository', () => {
     expect((await bookings)[0]).toMatchObject({ from: '09:00', to: '11:00', status: 'no_show' });
   });
 
+  it('marks a class hold with isClass', async () => {
+    const bookings = repository.list({ from: '2026-10-05', to: '2026-10-11' });
+
+    server
+      .expectOne((request) => request.url === '/api/bookings')
+      .flush([
+        {
+          id: '1',
+          courtId: 'c',
+          date: '2026-10-08',
+          startHour: 9,
+          endHour: 10,
+          status: 'confirmed',
+          totalPrice: 100,
+          customerName: 'Clase',
+          isClass: true,
+        },
+      ]);
+
+    expect((await bookings)[0].isClass).toBe(true);
+  });
+
+  it('treats a booking without isClass as a regular booking', async () => {
+    const bookings = repository.list({ from: '2026-10-05', to: '2026-10-11' });
+
+    server
+      .expectOne((request) => request.url === '/api/bookings')
+      .flush([
+        {
+          id: '1',
+          courtId: 'c',
+          date: '2026-10-08',
+          startHour: 9,
+          endHour: 10,
+          status: 'confirmed',
+          totalPrice: 100,
+          customerName: 'Ana',
+        },
+      ]);
+
+    expect((await bookings)[0].isClass).toBe(false);
+  });
+
   it('records a customer who did not come', () => {
     repository.changeStatus('1', 'no_show');
 

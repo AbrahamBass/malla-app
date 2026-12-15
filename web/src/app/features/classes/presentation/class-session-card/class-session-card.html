@@ -1,0 +1,55 @@
+<article class="session" [class.session--cancelled]="!isOpen()">
+  <header class="session__head">
+    <strong class="session__hours">{{ hours() }}</strong>
+    <nz-tag nzColor="blue">{{ kindLabels[session().kind] }}</nz-tag>
+    <nz-tag [nzColor]="status().color">{{ status().label }}</nz-tag>
+    <span class="session__seats">Cupos {{ taken() }}/{{ session().capacity }}</span>
+  </header>
+  <p class="session__meta">{{ session().instructorName }} · {{ session().courtName }}</p>
+  @if (session().seats.length > 0) {
+    <ul class="seats">
+      @for (seat of session().seats; track seat.id) {
+        <li class="seat">
+          <div class="seat__who">
+            <span class="seat__name">{{ seat.customerName }}</span>
+            <span class="seat__phone">{{ seat.customerPhone }}</span>
+          </div>
+          <nz-tag [nzColor]="seatAppearance[seat.status].color">
+            {{ seatAppearance[seat.status].label }}
+          </nz-tag>
+          <span class="seat__paid">
+            {{ formatPrice(seat.paid) }} de {{ formatPrice(seat.seatPrice) }}
+          </span>
+          @if (canCancel(seat)) {
+            <button
+              nz-button
+              nzSize="small"
+              nzDanger
+              type="button"
+              [attr.aria-label]="'Cancelar cupo de ' + seat.customerName"
+              [disabled]="isBusy()"
+              (click)="seatCancelled.emit({ session: session(), seat })"
+            >
+              Cancelar cupo
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="session__empty">Todavía no hay alumnos inscritos.</p>
+  }
+  @if (isOpen()) {
+    <footer class="session__foot">
+      <button
+        nz-button
+        nzDanger
+        type="button"
+        [disabled]="isBusy()"
+        (click)="sessionCancelled.emit(session())"
+      >
+        Cancelar clase
+      </button>
+    </footer>
+  }
+</article>

@@ -14,6 +14,7 @@ export function aBooking(changes: Partial<Booking> = {}): Booking {
     to: '19:00',
     status: 'confirmed',
     total: 80000,
+    isClass: false,
     ...changes,
   };
 }

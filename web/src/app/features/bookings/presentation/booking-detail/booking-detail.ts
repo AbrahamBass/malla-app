@@ -15,7 +15,7 @@ import { BookingDetailState } from '../../application/booking-detail-state';
 import { availableChanges, canFinish, StatusChange } from '../../domain/booking-actions';
 import { PaymentMethod } from '../../domain/booking-payment';
 import { canPay, maxPayable, minPayable } from '../../domain/booking-payments';
-import { courtColor, describeTimes } from '../booking-format';
+import { CLASS_LABEL, courtColor, describeTimes } from '../booking-format';
 import { formatMoneyInput, parseMoneyInput } from '../money-input';
 import { BookingStatusTag } from '../booking-status-tag/booking-status-tag';
 import { DateCard } from '../date-card/date-card';
@@ -57,6 +57,7 @@ export class BookingDetail {
   protected readonly state = inject(BookingDetailState);
   private readonly confirmation = inject(ConfirmDialog);
 
+  protected readonly classLabel = CLASS_LABEL;
   protected readonly formatPrice = formatPrice;
   protected readonly formatMoney = formatMoneyInput;
   protected readonly parseMoney = parseMoneyInput;
@@ -70,6 +71,7 @@ export class BookingDetail {
     return created?.status === 'pending' ? created : null;
   });
 
+  protected readonly isClass = computed(() => this.booking()?.isClass ?? false);
   protected readonly view = computed(() => this.detail() ?? this.booking());
   protected readonly court = computed(() =>
     this.calendar.courts.find((court) => court.id === this.view()?.courtId),
@@ -97,7 +99,7 @@ export class BookingDetail {
 
   protected readonly canPay = computed(() => {
     const detail = this.detail();
-    return detail !== null && canPay(detail);
+    return detail !== null && !this.isClass() && canPay(detail);
   });
   protected readonly maxAmount = computed(() => {
     const detail = this.detail();
@@ -142,7 +144,7 @@ export class BookingDetail {
 
   protected readonly actions = computed(() => {
     const view = this.view();
-    const changes = view ? availableChanges(view, new Date()) : [];
+    const changes = view && !this.isClass() ? availableChanges(view, new Date()) : [];
     return changes.map((status) => ({
       status,
       ...STATUS_ACTIONS[status],

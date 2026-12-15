@@ -32,6 +32,7 @@ describe('routes', () => {
     expect(shellPaths()).toEqual(
       expect.arrayContaining([
         'calendar',
+        'classes',
         'availability',
         'dynamic-rates',
         'cash-report',
@@ -42,20 +43,38 @@ describe('routes', () => {
     );
   });
 
+  it('opens the classes to administrators and receptionists after the business check', () => {
+    const classes = (shell.children ?? []).find((route) => route.path === 'classes');
+
+    expect(classes?.canActivate).toEqual([businessGuard]);
+  });
+
+  it('loads the classes page on demand', async () => {
+    const classes = (shell.children ?? []).find((route) => route.path === 'classes');
+
+    expect(classes?.component).toBeUndefined();
+    expect(classes?.loadChildren).toBeDefined();
+  });
+
   it('opens the subscription to any signed in employee', () => {
     const subscription = (shell.children ?? []).find((route) => route.path === 'subscription');
 
     expect(subscription?.canActivate).toEqual([authGuard, businessGuard]);
   });
 
-  it.each(['calendar', 'availability', 'dynamic-rates', 'cash-report', 'settings', 'subscription'])(
-    'keeps the platform owner out of %s',
-    (path) => {
-      const route = (shell.children ?? []).find((child) => child.path === path);
+  it.each([
+    'calendar',
+    'classes',
+    'availability',
+    'dynamic-rates',
+    'cash-report',
+    'settings',
+    'subscription',
+  ])('keeps the platform owner out of %s', (path) => {
+    const route = (shell.children ?? []).find((child) => child.path === path);
 
-      expect(route?.canActivate).toContain(businessGuard);
-    },
-  );
+    expect(route?.canActivate).toContain(businessGuard);
+  });
 
   it.each(['availability', 'dynamic-rates', 'settings'])(
     'keeps %s for administrators after the business check',

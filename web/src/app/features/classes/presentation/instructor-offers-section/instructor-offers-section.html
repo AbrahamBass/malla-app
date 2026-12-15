@@ -1,0 +1,87 @@
+<section class="section">
+  <h3 class="section__title">Modalidades y precios</h3>
+  @if (rows().length === 0) {
+    <p class="hint">
+      Todavía no hay modalidades. Agrega al menos una activa para poder activar al profe.
+    </p>
+  }
+  <ul class="offers">
+    @for (row of rows(); track $index; let index = $index) {
+      <li class="offer">
+        <div class="offer__fields">
+          <nz-select
+            class="offer__kind"
+            [attr.aria-label]="'Tipo de la modalidad ' + (index + 1)"
+            [ngModel]="row.offer.kind"
+            (ngModelChange)="changeKind(index, $event)"
+          >
+            @for (option of kindOptions; track option.value) {
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+            }
+          </nz-select>
+          <nz-input-number
+            class="offer__price"
+            nzPrefix="$"
+            [nzMin]="minPrice"
+            [nzMax]="maxPrice"
+            [nzStep]="1000"
+            [nzPrecision]="0"
+            [attr.aria-label]="'Precio de la modalidad ' + (index + 1)"
+            [ngModel]="row.offer.price"
+            (ngModelChange)="changePrice(index, $event)"
+          />
+          @if (row.offer.kind === 'group') {
+            <nz-input-number
+              class="offer__capacity"
+              [nzMin]="minCapacity"
+              [nzMax]="maxCapacity"
+              [nzPrecision]="0"
+              [attr.aria-label]="'Cupos de la modalidad ' + (index + 1)"
+              [ngModel]="row.offer.capacity"
+              (ngModelChange)="changeCapacity(index, $event)"
+            />
+            <span class="offer__unit">cupos</span>
+          } @else {
+            <span class="offer__unit">1 cupo</span>
+          }
+          <nz-switch
+            nzSize="small"
+            [attr.aria-label]="'Modalidad ' + (index + 1) + ' activa'"
+            [ngModel]="row.offer.isActive"
+            (ngModelChange)="changeActive(index, $event)"
+          />
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'Quitar la modalidad ' + (index + 1)"
+            (click)="remove(index)"
+          >
+            <nz-icon nzType="delete" />
+          </button>
+        </div>
+        @if (row.issue; as message) {
+          <p class="offer__issue" role="alert">{{ message }}</p>
+        }
+      </li>
+    }
+  </ul>
+  <div class="actions">
+    <button nz-button type="button" (click)="add()">
+      <nz-icon nzType="plus" />
+      Agregar modalidad
+    </button>
+    <button
+      nz-button
+      nzType="primary"
+      type="button"
+      [nzLoading]="isSaving()"
+      [disabled]="!canSave()"
+      (click)="save()"
+    >
+      Guardar modalidades
+    </button>
+  </div>
+  <app-instructor-failure section="offers" />
+</section>

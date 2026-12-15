@@ -8,6 +8,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Calendario', path: '/calendar', icon: 'nav-calendar' },
+  { label: 'Clases', path: '/classes', icon: 'nav-classes' },
   { label: 'Disponibilidad', path: '/availability', icon: 'nav-availability', adminOnly: true },
   {
     label: 'Tarifas dinámicas',

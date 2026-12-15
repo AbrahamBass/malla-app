@@ -29,9 +29,20 @@
           </div>
           <div class="info__row">
             <app-booking-status-tag [status]="current.status" />
+            @if (isClass()) {
+              <nz-tag class="class-tag">{{ classLabel }}</nz-tag>
+            }
           </div>
         </div>
       </div>
+      @if (isClass()) {
+        <nz-alert
+          class="notice"
+          nzType="info"
+          nzShowIcon
+          nzMessage="Esta reserva es una clase: gestiónala desde Clases"
+        />
+      }
       @if (failure(); as message) {
         <nz-alert
           class="notice"

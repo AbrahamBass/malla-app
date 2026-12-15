@@ -1,0 +1,36 @@
+<nz-card nzTitle="Profes" [nzExtra]="newInstructor">
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 4 }" />
+  } @else if (state.hasFailed()) {
+    <nz-alert
+      nzType="error"
+      nzShowIcon
+      nzMessage="No fue posible cargar los profes."
+      [nzAction]="retry"
+    />
+  } @else if (isEmpty()) {
+    <p class="empty">Todavía no hay profes. Crea el primero con el botón Nuevo profe.</p>
+  } @else {
+    <div nz-row [nzGutter]="[16, 16]">
+      @for (instructor of state.items(); track instructor.id) {
+        <div nz-col nzXs="24" nzLg="12">
+          <app-instructor-card [instructor]="instructor" (edited)="edit($event)" />
+        </div>
+      }
+    </div>
+  }
+</nz-card>
+
+<ng-template #newInstructor>
+  <button nz-button nzType="primary" type="button" (click)="isCreating.set(true)">
+    <nz-icon nzType="plus" />
+    Nuevo profe
+  </button>
+</ng-template>
+
+<ng-template #retry>
+  <button nz-button nzSize="small" type="button" (click)="state.load()">Reintentar</button>
+</ng-template>
+
+<app-new-instructor-dialog [(isOpen)]="isCreating" />
+<app-instructor-editor [instructorId]="editedId()" (closed)="stopEditing()" />

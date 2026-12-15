@@ -36,6 +36,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'classes',
+        canActivate: [businessGuard],
+        loadChildren: () =>
+          import('./features/classes/presentation/classes.routes').then(
+            (module) => module.classesRoutes,
+          ),
+      },
+      {
         path: 'availability',
         canActivate: [businessGuard, adminGuard],
         loadChildren: () =>

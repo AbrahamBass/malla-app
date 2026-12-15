@@ -35,6 +35,7 @@ describe('Sidebar', () => {
         provideRouter([
           { path: 'availability', component: BlankPage },
           { path: 'calendar', component: BlankPage },
+          { path: 'classes', component: BlankPage },
           { path: 'dynamic-rates', component: BlankPage },
           { path: 'cash-report', component: BlankPage },
           { path: 'settings', component: BlankPage },
@@ -51,7 +52,16 @@ describe('Sidebar', () => {
 
     await render();
 
-    expect(labels()).toEqual(['Calendario', 'Reporte de caja']);
+    expect(labels()).toEqual(['Calendario', 'Clases', 'Reporte de caja']);
+    TestBed.inject(Session).end();
+  });
+
+  it('shows the classes to an administrator', async () => {
+    TestBed.inject(Session).start(aSession('admin'));
+
+    await render();
+
+    expect(labels()).toContain('Clases');
     TestBed.inject(Session).end();
   });
 
@@ -112,6 +122,7 @@ describe('Sidebar', () => {
 
     expect(labels()).toEqual([
       'Calendario',
+      'Clases',
       'Disponibilidad',
       'Tarifas dinámicas',
       'Reporte de caja',
@@ -129,6 +140,7 @@ describe('Sidebar', () => {
 
     expect(hrefs).toEqual([
       '/calendar',
+      '/classes',
       '/availability',
       '/dynamic-rates',
       '/cash-report',
@@ -149,7 +161,7 @@ describe('Sidebar', () => {
 
     const selected = items().map((item) => item.classList.contains('ant-menu-item-selected'));
 
-    expect(selected).toEqual([false, false, false, false, true, false]);
+    expect(selected).toEqual([false, false, false, false, false, true, false]);
   });
 
   it('moves the selection when the route changes', async () => {
@@ -162,7 +174,7 @@ describe('Sidebar', () => {
     fixture.detectChanges();
 
     const selected = items().map((item) => item.classList.contains('ant-menu-item-selected'));
-    expect(selected).toEqual([false, false, true, false, false, false]);
+    expect(selected).toEqual([false, false, false, true, false, false, false]);
   });
 
   it('is reachable when open', async () => {

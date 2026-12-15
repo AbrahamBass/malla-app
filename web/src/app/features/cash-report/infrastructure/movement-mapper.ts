@@ -10,6 +10,7 @@ import { MovementDto } from './movement-dto';
 
 const CATEGORIES: Readonly<Record<string, MovementCategory>> = {
   booking: 'booking',
+  class: 'class',
   sales: 'sales',
   otherIncome: 'other_income',
   payroll: 'payroll',

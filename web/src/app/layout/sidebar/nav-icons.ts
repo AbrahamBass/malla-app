@@ -72,6 +72,17 @@ const subscriptionIcon = [
   SVG_CLOSE,
 ].join('');
 
+const classesIcon = [
+  SVG_OPEN,
+  '<g transform="rotate(35 10 12)">',
+  `<path ${SOLID} fill-rule="evenodd" d="M10 2.5a6.5 7 0 1 1 0 14a6.5 7 0 1 1 0-14zm0 2a4.5 5 0 1 0 0 10a4.5 5 0 1 0 0-10z"/>`,
+  `<ellipse ${TINT} cx="10" cy="9.5" rx="4.5" ry="5"/>`,
+  `<rect ${SOLID} x="8.8" y="16.2" width="2.4" height="5.8" rx="1.1"/>`,
+  '</g>',
+  `<circle ${SOLID} cx="19" cy="18" r="3"/>`,
+  SVG_CLOSE,
+].join('');
+
 const businessesIcon = [
   SVG_OPEN,
   `<rect ${TINT} x="4" y="9" width="16" height="12" rx="1.5"/>`,
@@ -84,6 +95,7 @@ const businessesIcon = [
 
 export const NAV_ICONS: IconDefinition[] = [
   { name: 'nav-calendar', theme: 'fill', icon: calendarIcon },
+  { name: 'nav-classes', theme: 'fill', icon: classesIcon },
   { name: 'nav-cash-report', theme: 'fill', icon: cashReportIcon },
   { name: 'nav-availability', theme: 'fill', icon: availabilityIcon },
   { name: 'nav-dynamic-rates', theme: 'fill', icon: dynamicRatesIcon },

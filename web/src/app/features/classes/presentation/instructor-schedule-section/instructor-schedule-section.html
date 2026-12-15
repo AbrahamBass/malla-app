@@ -1,0 +1,105 @@
+<section class="section">
+  <h3 class="section__title">Horario semanal</h3>
+  <ul class="days">
+    @for (row of rows(); track row.weekday) {
+      <li class="day">
+        <div class="day__head">
+          <strong class="day__name">{{ row.label }}</strong>
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'Agregar franja el ' + row.label"
+            (click)="add(row.weekday)"
+          >
+            <nz-icon nzType="plus" />
+            Agregar franja
+          </button>
+        </div>
+        @for (window of row.windows; track $index; let index = $index) {
+          <div class="window">
+            <nz-select
+              class="window__hour"
+              [attr.aria-label]="'Desde, ' + row.label + ' franja ' + (index + 1)"
+              [ngModel]="window.startHour"
+              (ngModelChange)="change(row.weekday, index, { startHour: $event })"
+            >
+              @for (option of startOptions; track option.value) {
+                <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+              }
+            </nz-select>
+            <span>a</span>
+            <nz-select
+              class="window__hour"
+              [attr.aria-label]="'Hasta, ' + row.label + ' franja ' + (index + 1)"
+              [ngModel]="window.endHour"
+              (ngModelChange)="change(row.weekday, index, { endHour: $event })"
+            >
+              @for (option of endOptions; track option.value) {
+                <nz-option [nzValue]="option.value" [nzLabel]="option.label" />
+              }
+            </nz-select>
+            <button
+              nz-button
+              nzType="text"
+              nzSize="small"
+              type="button"
+              [attr.aria-label]="'Quitar franja ' + (index + 1) + ' del ' + row.label"
+              (click)="remove(row.weekday, index)"
+            >
+              <nz-icon nzType="delete" />
+            </button>
+          </div>
+        }
+        @if (row.issue; as message) {
+          <p class="day__issue" role="alert">{{ message }}</p>
+        }
+      </li>
+    }
+  </ul>
+
+  <h4 class="subtitle">Días libres</h4>
+  <nz-date-picker
+    nzId="instructor-day-off"
+    nzFormat="dd/MM/yyyy"
+    nzPlaceHolder="Agregar un día libre"
+    [ngModel]="pickedDay()"
+    [nzAllowClear]="false"
+    [nzDisabledDate]="isPastDay"
+    (ngModelChange)="addDayOff($event)"
+  />
+  @if (dayOffLabels().length > 0) {
+    <ul class="days-off">
+      @for (day of dayOffLabels(); track day.date) {
+        <li class="day-off">
+          <span>{{ day.label }}</span>
+          <button
+            nz-button
+            nzType="text"
+            nzSize="small"
+            type="button"
+            [attr.aria-label]="'Quitar el día libre ' + day.label"
+            (click)="removeDayOff(day.date)"
+          >
+            <nz-icon nzType="delete" />
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="hint">Sin días libres.</p>
+  }
+
+  <button
+    nz-button
+    nzType="primary"
+    type="button"
+    class="save"
+    [nzLoading]="isSaving()"
+    [disabled]="!canSave()"
+    (click)="save()"
+  >
+    Guardar horario
+  </button>
+  <app-instructor-failure section="schedule" />
+</section>

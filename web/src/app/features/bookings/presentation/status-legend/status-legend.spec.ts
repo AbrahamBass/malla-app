@@ -19,6 +19,7 @@ describe('StatusLegend', () => {
       'Completada',
       'Cancelada',
       'No asistió',
+      'Clase',
     ]);
     expect(swatches).toEqual([
       'swatch--pending',
@@ -26,6 +27,7 @@ describe('StatusLegend', () => {
       'swatch--completed',
       'swatch--cancelled',
       'swatch--no_show',
+      'swatch--class',
     ]);
   });
 });

@@ -64,6 +64,7 @@ export function toBooking(dto: BookingDto): Booking {
     to: toTimeOfDay({ hours: dto.endHour, minutes: 0 }),
     status: toStatus(dto.status),
     total: dto.totalPrice,
+    isClass: dto.isClass ?? false,
   };
 }
 

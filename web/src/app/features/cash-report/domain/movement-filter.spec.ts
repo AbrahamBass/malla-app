@@ -48,6 +48,14 @@ describe('filterMovements', () => {
     expect(filterMovements(all, { ...EMPTY_FILTER, category: 'booking' })).toEqual([booking]);
   });
 
+  it('filters by the class category', () => {
+    const lesson = aBookingIncome({ id: 'movement-5', category: 'class' });
+
+    expect(filterMovements([...all, lesson], { ...EMPTY_FILTER, category: 'class' })).toEqual([
+      lesson,
+    ]);
+  });
+
   it('searches the concept ignoring case', () => {
     expect(filterMovements(all, { ...EMPTY_FILTER, search: 'BOLSAS' })).toEqual([water]);
   });
