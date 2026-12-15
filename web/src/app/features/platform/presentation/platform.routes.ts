@@ -4,9 +4,11 @@ import { BusinessesState } from '../application/businesses-state';
 import { CreateBusiness } from '../application/create-business';
 import { ExtendTrial } from '../application/extend-trial';
 import { GetBusiness } from '../application/get-business';
+import { HideListing } from '../application/hide-listing';
 import { ListBusinesses } from '../application/list-businesses';
 import { ReactivateBusiness } from '../application/reactivate-business';
 import { RegisterManualPayment } from '../application/register-manual-payment';
+import { ShowListing } from '../application/show-listing';
 import { SuspendBusiness } from '../application/suspend-business';
 import { PlatformRepository } from '../domain/platform-repository';
 import { PlatformHttpRepository } from '../infrastructure/platform-http-repository';
@@ -25,6 +27,8 @@ export const platformRoutes: Routes = [
       SuspendBusiness,
       ReactivateBusiness,
       RegisterManualPayment,
+      HideListing,
+      ShowListing,
       BusinessesState,
       BusinessDetailState,
     ],

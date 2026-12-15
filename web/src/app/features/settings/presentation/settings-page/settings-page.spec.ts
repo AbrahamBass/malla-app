@@ -28,6 +28,7 @@ describe('SettingsPage', () => {
       'Token del agente',
       'Notificaciones del agente (n8n)',
       'Factus Pay',
+      'Mi centro en la web',
     ]);
   });
 });

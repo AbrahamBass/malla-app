@@ -1,0 +1,63 @@
+.gallery {
+  &__title {
+    margin: 0 0 8px;
+    font-weight: 600;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__upload {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  &__progress,
+  &__hint {
+    color: rgba(0, 0, 0, 0.55);
+    font-size: 13px;
+  }
+
+  &__hint {
+    margin: 8px 0 0;
+  }
+
+  &__failure {
+    margin: 8px 0 0;
+    color: #cf1322;
+  }
+}
+
+.photo {
+  position: relative;
+
+  &__image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  &__cover {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin-top: 6px;
+  }
+}

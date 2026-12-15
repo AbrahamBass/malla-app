@@ -1,0 +1,73 @@
+<div class="gallery">
+  <p class="gallery__title">{{ title() }} ({{ images().length }}/{{ maxImages() }})</p>
+  <ul class="gallery__grid">
+    @for (image of images(); track image.id; let index = $index; let isLast = $last) {
+      <li class="photo">
+        <img
+          class="photo__image"
+          loading="lazy"
+          [src]="image.url400"
+          [alt]="title() + ' ' + (index + 1)"
+        />
+        @if (index === 0) {
+          <nz-tag class="photo__cover" nzColor="blue">Portada</nz-tag>
+        }
+        <div class="photo__actions">
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            aria-label="Mover antes"
+            [disabled]="index === 0 || state.isChanging()"
+            (click)="move(image, 'earlier')"
+          >
+            <nz-icon nzType="left" />
+          </button>
+          <button
+            nz-button
+            nzSize="small"
+            type="button"
+            aria-label="Mover después"
+            [disabled]="isLast || state.isChanging()"
+            (click)="move(image, 'later')"
+          >
+            <nz-icon nzType="right" />
+          </button>
+          <button
+            nz-button
+            nzSize="small"
+            nzDanger
+            type="button"
+            aria-label="Eliminar foto"
+            [disabled]="state.isChanging()"
+            (click)="remove(image)"
+          >
+            <nz-icon nzType="delete" />
+          </button>
+        </div>
+      </li>
+    }
+  </ul>
+  <input #picker hidden multiple type="file" [accept]="acceptedTypes" (change)="select(picker)" />
+  <div class="gallery__upload">
+    <button
+      nz-button
+      type="button"
+      [nzLoading]="progress() !== null"
+      [disabled]="isFull() || progress() !== null || state.isChanging()"
+      (click)="picker.click()"
+    >
+      <nz-icon nzType="upload" />
+      Subir fotos
+    </button>
+    @if (progress(); as current) {
+      <span class="gallery__progress" role="status">
+        Subiendo foto {{ current.done + 1 }} de {{ current.total }}
+      </span>
+    }
+  </div>
+  <p class="gallery__hint">JPG, PNG o WebP, máximo 5 MB cada una.</p>
+  @if (failure(); as message) {
+    <p class="gallery__failure" role="alert">{{ message }}</p>
+  }
+</div>

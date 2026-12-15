@@ -6,8 +6,10 @@ import { BusinessEvent, findReviewEvents, needsReview } from '../domain/business
 import { BusinessInvoice } from '../domain/business-invoice';
 import {
   canExtendTrial,
+  canHideListing,
   canReactivate,
   canRegisterPayment,
+  canShowListing,
   canSuspend,
 } from '../domain/business-rules';
 import { formatDaysLeft, NO_VALUE } from './business-row';
@@ -16,6 +18,7 @@ import {
   EVENT_LABELS,
   INVOICE_METHOD_LABELS,
   INVOICE_STATUS_TAGS,
+  LISTING_TAGS,
   TagLabel,
 } from './platform-labels';
 
@@ -42,6 +45,7 @@ export interface DetailView {
   readonly name: string;
   readonly ownerUsername: string;
   readonly access: TagLabel;
+  readonly listing: TagLabel;
   readonly price: string;
   readonly validUntil: string;
   readonly blockedAt: string;
@@ -50,6 +54,8 @@ export interface DetailView {
   readonly canSuspend: boolean;
   readonly canReactivate: boolean;
   readonly canRegisterPayment: boolean;
+  readonly canHideListing: boolean;
+  readonly canShowListing: boolean;
   readonly reviewCount: number;
   readonly events: readonly EventRow[];
   readonly invoices: readonly InvoiceRow[];
@@ -94,6 +100,7 @@ export function toDetailView(detail: BusinessDetail): DetailView {
     name: business.name,
     ownerUsername: business.ownerUsername ?? NO_VALUE,
     access: ACCESS_TAGS[toAccessLabel(business)],
+    listing: LISTING_TAGS[business.listing],
     price: formatPrice(business.monthlyPrice),
     validUntil: toDay(business.validUntil),
     blockedAt: toDay(business.blockedAt),
@@ -102,6 +109,8 @@ export function toDetailView(detail: BusinessDetail): DetailView {
     canSuspend: canSuspend(business),
     canReactivate: canReactivate(business),
     canRegisterPayment: canRegisterPayment(business),
+    canHideListing: canHideListing(business),
+    canShowListing: canShowListing(business),
     reviewCount: findReviewEvents(detail.events).length,
     events: newestFirst(detail.events).map(toEventRow),
     invoices: detail.invoices.map(toInvoiceRow),

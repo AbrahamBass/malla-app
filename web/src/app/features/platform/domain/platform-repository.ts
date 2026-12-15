@@ -9,5 +9,7 @@ export abstract class PlatformRepository {
   abstract extendTrial(id: string, days: number): Promise<BusinessDetail>;
   abstract suspend(id: string): Promise<BusinessDetail>;
   abstract reactivate(id: string): Promise<BusinessDetail>;
+  abstract hideListing(id: string): Promise<BusinessDetail>;
+  abstract showListing(id: string): Promise<BusinessDetail>;
   abstract registerPayment(id: string, payment: ManualPayment): Promise<BusinessDetail>;
 }

@@ -118,6 +118,7 @@ describe('BusinessListPage', () => {
       'Canchas El Golazo',
       'golazo',
       'Prueba',
+      'Sin publicar',
       '10',
       '17 de enero de 2026',
       'No',
@@ -125,11 +126,23 @@ describe('BusinessListPage', () => {
     expect(rows()).toHaveLength(5);
   });
 
+  it('shows the listing state of each business', async () => {
+    repository.businesses = [
+      aBusiness({ id: 'b1', name: 'Uno', listing: 'published' }),
+      aBusiness({ id: 'b2', name: 'Dos', listing: 'hidden' }),
+      aBusiness({ id: 'b3', name: 'Tres', listing: 'not_published' }),
+    ];
+
+    await render();
+
+    expect(rows().map((row) => row[3])).toEqual(['Publicada', 'Oculta', 'Sin publicar']);
+  });
+
   it('colors the access of each business', async () => {
     await render();
 
-    const tags = Array.from(element.querySelectorAll('nz-tag')).map((tag) =>
-      tag.textContent?.trim(),
+    const tags = Array.from(element.querySelectorAll('tbody tr td:nth-child(3) nz-tag')).map(
+      (tag) => tag.textContent?.trim(),
     );
     expect(tags).toEqual(['Prueba', 'Activo', 'En gracia', 'Bloqueado', 'Suspendido']);
     expect(element.querySelector('.ant-tag-green')?.textContent?.trim()).toBe('Activo');

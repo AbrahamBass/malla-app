@@ -53,6 +53,24 @@ describe('toDetailView', () => {
     expect([suspended.canSuspend, suspended.canReactivate]).toEqual([false, true]);
   });
 
+  it('tags the listing of the business', () => {
+    const view = toDetailView(aDetail({ business: aBusiness({ listing: 'hidden' }) }));
+
+    expect(view.listing).toEqual({ label: 'Oculta', color: 'red' });
+  });
+
+  it('allows hiding only a published listing and showing only a hidden one', () => {
+    const published = toDetailView(aDetail({ business: aBusiness({ listing: 'published' }) }));
+    const hidden = toDetailView(aDetail({ business: aBusiness({ listing: 'hidden' }) }));
+    const unpublished = toDetailView(
+      aDetail({ business: aBusiness({ listing: 'not_published' }) }),
+    );
+
+    expect([published.canHideListing, published.canShowListing]).toEqual([true, false]);
+    expect([hidden.canHideListing, hidden.canShowListing]).toEqual([false, true]);
+    expect([unpublished.canHideListing, unpublished.canShowListing]).toEqual([false, false]);
+  });
+
   it('allows registering a payment unless the business is canceled', () => {
     expect(toDetailView(aDetail()).canRegisterPayment).toBe(true);
     const canceled = aBusiness({ status: 'canceled' });

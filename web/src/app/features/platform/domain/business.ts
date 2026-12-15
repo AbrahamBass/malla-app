@@ -4,6 +4,8 @@ export type BusinessAccess = 'trial' | 'paid' | 'grace' | 'blocked';
 
 export type BusinessBlockReason = 'unpaid' | 'suspended' | 'canceled';
 
+export type BusinessListing = 'not_published' | 'published' | 'hidden';
+
 export interface Business {
   readonly id: string;
   readonly name: string;
@@ -17,4 +19,5 @@ export interface Business {
   readonly daysLeft: number;
   readonly monthlyPrice: number;
   readonly hasPaid: boolean;
+  readonly listing: BusinessListing;
 }

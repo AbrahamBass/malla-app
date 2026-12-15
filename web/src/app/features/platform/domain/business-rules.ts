@@ -19,6 +19,14 @@ export function canReactivate(business: Business): boolean {
   return business.status === 'suspended';
 }
 
+export function canHideListing(business: Business): boolean {
+  return business.listing === 'published';
+}
+
+export function canShowListing(business: Business): boolean {
+  return business.listing === 'hidden';
+}
+
 export function canRegisterPayment(business: Business): boolean {
   return business.status !== 'canceled';
 }

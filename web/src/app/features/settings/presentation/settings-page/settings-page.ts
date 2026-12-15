@@ -7,6 +7,7 @@ import { CourtCard } from '../court-card/court-card';
 import { EmployeeCard } from '../employee-card/employee-card';
 import { PaymentPolicyCard } from '../payment-policy-card/payment-policy-card';
 import { ProfileCard } from '../profile-card/profile-card';
+import { PublicProfileCard } from '../public-profile-card/public-profile-card';
 
 @Component({
   selector: 'app-settings-page',
@@ -19,6 +20,7 @@ import { ProfileCard } from '../profile-card/profile-card';
     AgentTokenCard,
     AgentWebhookCard,
     PaymentGatewayCard,
+    PublicProfileCard,
   ],
   templateUrl: './settings-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

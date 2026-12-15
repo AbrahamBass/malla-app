@@ -4,8 +4,10 @@ import { BusinessDetail } from '../domain/business-detail';
 import { ManualPayment } from '../domain/new-business';
 import { ExtendTrial } from './extend-trial';
 import { GetBusiness } from './get-business';
+import { HideListing } from './hide-listing';
 import { ReactivateBusiness } from './reactivate-business';
 import { RegisterManualPayment } from './register-manual-payment';
+import { ShowListing } from './show-listing';
 import { SuspendBusiness } from './suspend-business';
 
 @Injectable()
@@ -15,6 +17,8 @@ export class BusinessDetailState {
   private readonly suspendBusiness = inject(SuspendBusiness);
   private readonly reactivateBusiness = inject(ReactivateBusiness);
   private readonly registerPayment = inject(RegisterManualPayment);
+  private readonly hideBusinessListing = inject(HideListing);
+  private readonly showBusinessListing = inject(ShowListing);
   private readonly current = signal<BusinessDetail | null>(null);
   private readonly loading = signal(false);
   private readonly failed = signal(false);
@@ -50,6 +54,14 @@ export class BusinessDetailState {
 
   reactivate(): Promise<boolean> {
     return this.apply((id) => this.reactivateBusiness.execute(id));
+  }
+
+  hideListing(): Promise<boolean> {
+    return this.apply((id) => this.hideBusinessListing.execute(id));
+  }
+
+  showListing(): Promise<boolean> {
+    return this.apply((id) => this.showBusinessListing.execute(id));
   }
 
   recordPayment(payment: ManualPayment): Promise<boolean> {

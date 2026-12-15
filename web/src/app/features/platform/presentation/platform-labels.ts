@@ -1,4 +1,5 @@
 import { describeFailure } from '../../../shared/ui/change-failure-messages';
+import { BusinessListing } from '../domain/business';
 import { AccessLabel } from '../domain/business-access';
 import { BusinessEventType } from '../domain/business-event';
 import { BusinessInvoiceMethod, BusinessInvoiceStatus } from '../domain/business-invoice';
@@ -16,6 +17,12 @@ export const ACCESS_TAGS: Readonly<Record<AccessLabel, TagLabel>> = {
   blocked: { label: 'Bloqueado', color: 'red' },
   suspended: { label: 'Suspendido', color: 'magenta' },
   canceled: { label: 'Cancelado', color: 'default' },
+};
+
+export const LISTING_TAGS: Readonly<Record<BusinessListing, TagLabel>> = {
+  not_published: { label: 'Sin publicar', color: 'default' },
+  published: { label: 'Publicada', color: 'green' },
+  hidden: { label: 'Oculta', color: 'red' },
 };
 
 export const QUICK_FILTERS: readonly { readonly value: QuickFilter; readonly label: string }[] = [

@@ -17,6 +17,7 @@ describe('toBusinessRow', () => {
       name: 'Canchas El Golazo',
       username: 'golazo',
       access: { label: 'Prueba', color: 'blue' },
+      listing: { label: 'Sin publicar', color: 'default' },
       daysLeft: '10',
       validUntil: '17 de enero de 2026',
       hasPaid: 'No',
@@ -37,6 +38,14 @@ describe('toBusinessRow', () => {
 
   it('tags a suspended business as suspended', () => {
     expect(toBusinessRow(aSuspendedBusiness()).access.label).toBe('Suspendido');
+  });
+
+  it.each([
+    ['not_published', 'Sin publicar'],
+    ['published', 'Publicada'],
+    ['hidden', 'Oculta'],
+  ] as const)('tags a %s listing as %s', (listing, label) => {
+    expect(toBusinessRow(aBusiness({ listing })).listing.label).toBe(label);
   });
 
   it('shows a dash when there is no owner or no expiry', () => {

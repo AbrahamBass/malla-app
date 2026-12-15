@@ -1,8 +1,10 @@
 import { aBusiness, aPaidBusiness, aSuspendedBusiness } from '../testing/a-business';
 import {
   canExtendTrial,
+  canHideListing,
   canReactivate,
   canRegisterPayment,
+  canShowListing,
   canSuspend,
   isValidPaymentAmount,
   isValidTrialDays,
@@ -34,6 +36,20 @@ describe('canSuspend and canReactivate', () => {
     expect(canReactivate(aSuspendedBusiness())).toBe(true);
     expect(canReactivate(aBusiness())).toBe(false);
     expect(canReactivate(aBusiness({ status: 'canceled' }))).toBe(false);
+  });
+});
+
+describe('canHideListing and canShowListing', () => {
+  it('hides only a published listing', () => {
+    expect(canHideListing(aBusiness({ listing: 'published' }))).toBe(true);
+    expect(canHideListing(aBusiness({ listing: 'hidden' }))).toBe(false);
+    expect(canHideListing(aBusiness({ listing: 'not_published' }))).toBe(false);
+  });
+
+  it('shows only a hidden listing', () => {
+    expect(canShowListing(aBusiness({ listing: 'hidden' }))).toBe(true);
+    expect(canShowListing(aBusiness({ listing: 'published' }))).toBe(false);
+    expect(canShowListing(aBusiness({ listing: 'not_published' }))).toBe(false);
   });
 });
 

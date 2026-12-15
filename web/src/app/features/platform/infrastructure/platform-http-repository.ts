@@ -42,6 +42,14 @@ export class PlatformHttpRepository extends PlatformRepository {
     return this.change(id, 'reactivate', null);
   }
 
+  hideListing(id: string): Promise<BusinessDetail> {
+    return this.change(id, 'hide-listing', null);
+  }
+
+  showListing(id: string): Promise<BusinessDetail> {
+    return this.change(id, 'show-listing', null);
+  }
+
   async registerPayment(id: string, payment: ManualPayment): Promise<BusinessDetail> {
     const signature = { id, ...payment };
     const headers = { [IDEMPOTENCY_HEADER]: this.keys.keyFor(signature) };

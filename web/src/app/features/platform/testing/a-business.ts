@@ -18,6 +18,7 @@ export function aBusiness(overrides: Partial<Business> = {}): Business {
     daysLeft: 10,
     monthlyPrice: 129900,
     hasPaid: false,
+    listing: 'not_published',
     ...overrides,
   };
 }

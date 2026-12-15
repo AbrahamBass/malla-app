@@ -5,8 +5,10 @@ import { FakePlatformRepository } from '../testing/fake-platform-repository';
 import { BusinessDetailState } from './business-detail-state';
 import { ExtendTrial } from './extend-trial';
 import { GetBusiness } from './get-business';
+import { HideListing } from './hide-listing';
 import { ReactivateBusiness } from './reactivate-business';
 import { RegisterManualPayment } from './register-manual-payment';
+import { ShowListing } from './show-listing';
 import { SuspendBusiness } from './suspend-business';
 
 describe('BusinessDetailState', () => {
@@ -24,6 +26,8 @@ describe('BusinessDetailState', () => {
         SuspendBusiness,
         ReactivateBusiness,
         RegisterManualPayment,
+        HideListing,
+        ShowListing,
         { provide: PlatformRepository, useValue: repository },
       ],
     });
@@ -96,6 +100,36 @@ describe('BusinessDetailState', () => {
     await state.reactivate();
 
     expect(state.detail()?.business.status).toBe('active');
+  });
+
+  it('hides the listing and shows the new state', async () => {
+    await state.load('b1');
+
+    await state.hideListing();
+
+    expect(repository.hidings).toEqual(['b1']);
+    expect(state.detail()?.business.listing).toBe('hidden');
+  });
+
+  it('shows the listing again and shows the new state', async () => {
+    await state.load('b1');
+    await state.hideListing();
+
+    await state.showListing();
+
+    expect(repository.showings).toEqual(['b1']);
+    expect(state.detail()?.business.listing).toBe('published');
+  });
+
+  it('keeps the listing and reports the code when hiding is refused', async () => {
+    await state.load('b1');
+    repository.rejection = 'PLATFORM_ONLY';
+
+    const isDone = await state.hideListing();
+
+    expect(isDone).toBe(false);
+    expect(state.failure()).toBe('PLATFORM_ONLY');
+    expect(state.detail()?.business.listing).toBe('not_published');
   });
 
   it('records a manual payment and shows the new state', async () => {

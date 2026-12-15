@@ -18,6 +18,7 @@ describe('PlatformHttpRepository', () => {
     daysLeft: 3,
     monthlyPrice: 129900,
     hasPaid: true,
+    listing: 'Published',
   };
   const detailDto: BusinessDetailDto = {
     business: businessDto,
@@ -249,6 +250,64 @@ describe('PlatformHttpRepository', () => {
         .flush({ code }, { status: 409, statusText: 'Conflict' });
 
       await expect(result).rejects.toMatchObject({ code });
+    });
+  });
+
+  describe('listing', () => {
+    it.each([
+      ['NotPublished', 'not_published'],
+      ['Published', 'published'],
+      ['Hidden', 'hidden'],
+    ] as const)('maps the %s listing to %s', async (listing, expected) => {
+      const result = repository.list();
+
+      server.expectOne('/api/platform/businesses').flush([{ ...businessDto, listing }]);
+
+      expect((await result)[0].listing).toBe(expected);
+    });
+
+    it('defaults to not published when the API omits the listing', async () => {
+      const { listing: _omitted, ...withoutListing } = businessDto;
+      const result = repository.list();
+
+      server.expectOne('/api/platform/businesses').flush([withoutListing]);
+
+      expect((await result)[0].listing).toBe('not_published');
+    });
+
+    it('hides the listing without a body and maps the detail', async () => {
+      const result = repository.hideListing('b1');
+
+      const pending = server.expectOne('/api/platform/businesses/b1/hide-listing');
+      pending.flush({ ...detailDto, business: { ...businessDto, listing: 'Hidden' } });
+
+      expect(pending.request.method).toBe('POST');
+      expect(pending.request.body).toBeNull();
+      expect((await result).business.listing).toBe('hidden');
+    });
+
+    it('shows the listing without a body and maps the detail', async () => {
+      const result = repository.showListing('b1');
+
+      const pending = server.expectOne('/api/platform/businesses/b1/show-listing');
+      pending.flush(detailDto);
+
+      expect(pending.request.method).toBe('POST');
+      expect(pending.request.body).toBeNull();
+      expect((await result).business.listing).toBe('published');
+    });
+
+    it.each([
+      ['hideListing', 'hide-listing'],
+      ['showListing', 'show-listing'],
+    ] as const)('reports the code when %s fails', async (action, path) => {
+      const result = repository[action]('b1');
+
+      server
+        .expectOne(`/api/platform/businesses/b1/${path}`)
+        .flush({ code: 'PLATFORM_ONLY' }, { status: 403, statusText: 'Forbidden' });
+
+      await expect(result).rejects.toMatchObject({ code: 'PLATFORM_ONLY' });
     });
   });
 

@@ -5,9 +5,11 @@ import { FakePlatformRepository } from '../testing/fake-platform-repository';
 import { CreateBusiness } from './create-business';
 import { ExtendTrial } from './extend-trial';
 import { GetBusiness } from './get-business';
+import { HideListing } from './hide-listing';
 import { ListBusinesses } from './list-businesses';
 import { ReactivateBusiness } from './reactivate-business';
 import { RegisterManualPayment } from './register-manual-payment';
+import { ShowListing } from './show-listing';
 import { SuspendBusiness } from './suspend-business';
 
 describe('platform use cases', () => {
@@ -24,6 +26,8 @@ describe('platform use cases', () => {
         SuspendBusiness,
         ReactivateBusiness,
         RegisterManualPayment,
+        HideListing,
+        ShowListing,
         { provide: PlatformRepository, useValue: repository },
       ],
     });
@@ -80,6 +84,28 @@ describe('platform use cases', () => {
 
     expect(repository.reactivations).toEqual(['b1']);
     expect(detail.business.status).toBe('active');
+  });
+
+  it('hides the listing of a business', async () => {
+    const detail = await TestBed.inject(HideListing).execute('b1');
+
+    expect(repository.hidings).toEqual(['b1']);
+    expect(detail.business.listing).toBe('hidden');
+  });
+
+  it('shows the listing of a business', async () => {
+    const detail = await TestBed.inject(ShowListing).execute('b1');
+
+    expect(repository.showings).toEqual(['b1']);
+    expect(detail.business.listing).toBe('published');
+  });
+
+  it('fails hiding a listing the API refuses', async () => {
+    repository.rejection = 'PLATFORM_ONLY';
+
+    await expect(TestBed.inject(HideListing).execute('b1')).rejects.toMatchObject({
+      code: 'PLATFORM_ONLY',
+    });
   });
 
   it('registers a manual payment', async () => {

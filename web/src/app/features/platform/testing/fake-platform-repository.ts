@@ -17,6 +17,8 @@ export class FakePlatformRepository extends PlatformRepository {
   readonly extensions: { id: string; days: number }[] = [];
   readonly suspensions: string[] = [];
   readonly reactivations: string[] = [];
+  readonly hidings: string[] = [];
+  readonly showings: string[] = [];
   readonly payments: { id: string; payment: ManualPayment }[] = [];
 
   async list(): Promise<readonly Business[]> {
@@ -57,6 +59,20 @@ export class FakePlatformRepository extends PlatformRepository {
     this.ensureAccepted();
     this.reactivations.push(id);
     return this.replace(id, { status: 'active', access: 'trial', blockReason: null });
+  }
+
+  async hideListing(id: string): Promise<BusinessDetail> {
+    this.ensureUp();
+    this.ensureAccepted();
+    this.hidings.push(id);
+    return this.replace(id, { listing: 'hidden' });
+  }
+
+  async showListing(id: string): Promise<BusinessDetail> {
+    this.ensureUp();
+    this.ensureAccepted();
+    this.showings.push(id);
+    return this.replace(id, { listing: 'published' });
   }
 
   async registerPayment(id: string, payment: ManualPayment): Promise<BusinessDetail> {

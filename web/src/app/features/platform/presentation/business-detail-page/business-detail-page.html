@@ -31,6 +31,9 @@
   <nz-card [nzTitle]="current.name" [nzExtra]="headerExtra">
     <ng-template #headerExtra>
       <nz-tag class="state" [nzColor]="current.access.color">{{ current.access.label }}</nz-tag>
+      <nz-tag class="listing" [nzColor]="current.listing.color">
+        Web: {{ current.listing.label }}
+      </nz-tag>
       <span class="price">{{ current.price }} al mes</span>
     </ng-template>
     <p class="owner">Usuario administrador: {{ current.ownerUsername }}</p>
@@ -52,6 +55,22 @@
       @if (current.canRegisterPayment) {
         <button nz-button type="button" (click)="isRecordingPayment.set(true)">
           Registrar pago manual
+        </button>
+      }
+      @if (current.canHideListing) {
+        <button
+          nz-button
+          nzDanger
+          type="button"
+          [disabled]="state.isWorking()"
+          (click)="hideListing()"
+        >
+          Ocultar de la web
+        </button>
+      }
+      @if (current.canShowListing) {
+        <button nz-button type="button" [disabled]="state.isWorking()" (click)="showListing()">
+          Mostrar en la web
         </button>
       }
       @if (current.canSuspend) {

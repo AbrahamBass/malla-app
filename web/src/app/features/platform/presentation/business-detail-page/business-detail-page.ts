@@ -70,6 +70,29 @@ export class BusinessDetailPage {
     }
   }
 
+  protected async hideListing(): Promise<void> {
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: '¿Ocultar este centro de la web?',
+      message: 'El centro dejará de aparecer en la web pública y no podrá volver a mostrarse solo.',
+      confirmLabel: 'Ocultar',
+      tone: 'danger',
+    });
+    if (isConfirmed) {
+      await this.change(() => this.state.hideListing());
+    }
+  }
+
+  protected async showListing(): Promise<void> {
+    const isConfirmed = await this.confirmDialog.confirm({
+      title: '¿Mostrar este centro en la web?',
+      message: 'El centro volverá a aparecer en la web pública si cumple los requisitos.',
+      confirmLabel: 'Mostrar',
+    });
+    if (isConfirmed) {
+      await this.change(() => this.state.showListing());
+    }
+  }
+
   protected async reactivate(): Promise<void> {
     const isConfirmed = await this.confirmDialog.confirm({
       title: '¿Reactivar este negocio?',

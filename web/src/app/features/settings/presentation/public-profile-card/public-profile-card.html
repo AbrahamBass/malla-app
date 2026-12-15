@@ -1,0 +1,166 @@
+<nz-card nzTitle="Mi centro en la web">
+  @if (state.isLoading()) {
+    <nz-skeleton [nzActive]="true" [nzTitle]="false" [nzParagraph]="{ rows: 8 }" />
+  } @else if (state.profile(); as profile) {
+    <p>
+      Publica una página de tu centro para que los jugadores te encuentren, vean tus canchas y te
+      escriban por WhatsApp.
+    </p>
+    @if (profile.hiddenByPlatform) {
+      <nz-alert
+        class="notice"
+        nzType="info"
+        nzShowIcon
+        nzMessage="Tu centro fue ocultado por la plataforma. Escríbenos para revisarlo."
+      />
+    }
+    @if (profile.publicUrl && !profile.hiddenByPlatform) {
+      <div class="link" id="public-profile-link">
+        <span class="link__label">Tu página pública</span>
+        <a [href]="profile.publicUrl" target="_blank" rel="noopener">{{ profile.publicUrl }}</a>
+        <button nz-button nzSize="small" type="button" (click)="copyLink(profile.publicUrl)">
+          <nz-icon nzType="copy" />
+          {{ copyLabel() }}
+        </button>
+      </div>
+    }
+    <form nz-form nzLayout="vertical" [formGroup]="form" (ngSubmit)="save()">
+      <nz-form-item>
+        <nz-form-label nzFor="public-profile-city">Ciudad</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            id="public-profile-city"
+            formControlName="city"
+            autocomplete="off"
+            [maxLength]="maxCity"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="public-profile-address">Dirección</nz-form-label>
+        <nz-form-control>
+          <input
+            nz-input
+            id="public-profile-address"
+            formControlName="address"
+            autocomplete="off"
+            [maxLength]="maxAddress"
+          />
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="public-profile-description">Descripción</nz-form-label>
+        <nz-form-control
+          nzExtra="Cuéntales a los jugadores cómo es tu centro (mínimo 20 caracteres)."
+        >
+          <textarea
+            nz-input
+            id="public-profile-description"
+            formControlName="description"
+            rows="4"
+            [maxLength]="maxDescription"
+          ></textarea>
+          <span class="counter" id="public-profile-description-counter">
+            {{ form.controls.description.value.length }}/{{ maxDescription }}
+          </span>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label nzFor="public-profile-whatsapp">WhatsApp del agente</nz-form-label>
+        <nz-form-control
+          nzExtra="Escribe el número con el código de país, solo dígitos y sin espacios (por ejemplo 573001234567). Los jugadores te escribirán a este número para reservar."
+          [nzErrorTip]="'Usa de 10 a 15 dígitos, con código de país.'"
+        >
+          <input
+            nz-input
+            id="public-profile-whatsapp"
+            formControlName="whatsapp"
+            inputmode="numeric"
+            placeholder="573001234567"
+            autocomplete="off"
+          />
+        </nz-form-control>
+      </nz-form-item>
+
+      <div class="listing">
+        <nz-switch
+          nzId="public-profile-published"
+          nzControl
+          [ngModel]="isPublished()"
+          [ngModelOptions]="{ standalone: true }"
+          [nzDisabled]="!canToggleListing()"
+          (click)="toggleListing()"
+        />
+        <label class="listing__label" for="public-profile-published"
+          >Mostrar mi centro en la web</label
+        >
+      </div>
+      @if (!canToggleListing() && !profile.hiddenByPlatform) {
+        <p class="hint">Completa lo que falta para poder publicar tu centro.</p>
+      }
+      @if (profile.missing.length > 0) {
+        <div class="missing" id="public-profile-missing">
+          <p>Para publicar te falta:</p>
+          <ul>
+            @for (item of profile.missing; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      }
+      @if (failure(); as message) {
+        <p class="failure" role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button
+          nz-button
+          nzType="primary"
+          type="submit"
+          [disabled]="form.invalid"
+          [nzLoading]="state.isSaving()"
+        >
+          Guardar
+        </button>
+      </div>
+    </form>
+
+    <h4 class="section-title">Fotos del centro</h4>
+    <p class="hint">La primera foto es la portada que verán los jugadores.</p>
+    <app-image-gallery title="Fotos del centro" [owner]="centerOwner" />
+
+    <h4 class="section-title">Canchas en la web</h4>
+    <p class="hint">
+      Elige qué canchas mostrar. Cada cancha necesita al menos una foto (máximo 5) para poder
+      mostrarse.
+    </p>
+    @for (court of profile.courts; track court.courtId) {
+      <section class="court" [attr.aria-label]="court.name">
+        <div class="court__header">
+          <strong>{{ court.name }}</strong>
+          <nz-tag>{{ court.category }}</nz-tag>
+        </div>
+        <div class="listing">
+          <nz-switch
+            nzControl
+            [nzId]="'court-switch-' + court.courtId"
+            [ngModel]="court.showOnLanding"
+            [nzDisabled]="!canShowCourt(court) || state.isChanging()"
+            (click)="toggleCourt(court)"
+          />
+          <label class="listing__label" [for]="'court-switch-' + court.courtId">
+            Mostrar en la web
+          </label>
+        </div>
+        @if (!canShowCourt(court)) {
+          <p class="hint">Agrega al menos una foto para poder mostrarla.</p>
+        }
+        <app-image-gallery [title]="'Fotos de ' + court.name" [owner]="courtOwner(court.courtId)" />
+      </section>
+    } @empty {
+      <p class="hint">Todavía no tienes canchas. Créalas en la tarjeta Canchas.</p>
+    }
+  } @else if (failure(); as message) {
+    <p class="failure" role="alert">{{ message }}</p>
+  }
+</nz-card>

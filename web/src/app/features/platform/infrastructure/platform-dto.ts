@@ -13,6 +13,7 @@ export interface BusinessDto {
   readonly daysLeft: number;
   readonly monthlyPrice: number;
   readonly hasPaid: boolean;
+  readonly listing?: 'NotPublished' | 'Published' | 'Hidden';
 }
 
 export interface BusinessEventDto {

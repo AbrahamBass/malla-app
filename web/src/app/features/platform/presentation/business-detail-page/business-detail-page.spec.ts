@@ -400,6 +400,90 @@ describe('BusinessDetailPage', () => {
     });
   });
 
+  describe('web listing', () => {
+    it('shows the listing tag next to the access tag', async () => {
+      await render(aDetail({ business: aBusiness({ listing: 'published' }) }));
+
+      expect(element.querySelector('.ant-card-extra')?.textContent).toContain('Web: Publicada');
+    });
+
+    it('offers neither action while the business has no listing', async () => {
+      await render();
+
+      expect(element.querySelector('.ant-card-extra')?.textContent).toContain('Web: Sin publicar');
+      expect(buttonNamed('Ocultar de la web')).toBeUndefined();
+      expect(buttonNamed('Mostrar en la web')).toBeUndefined();
+    });
+
+    it('asks for confirmation before hiding', async () => {
+      await render(aDetail({ business: aBusiness({ listing: 'published' }) }));
+
+      buttonNamed('Ocultar de la web')?.click();
+      await settle();
+
+      expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+        '¿Ocultar este centro de la web?',
+      );
+      expect(repository.hidings).toEqual([]);
+    });
+
+    it('hides the listing once confirmed and offers to show it again', async () => {
+      await render(aDetail({ business: aBusiness({ listing: 'published' }) }));
+
+      buttonNamed('Ocultar de la web')?.click();
+      await settle();
+      confirmDialogConfirmButton().click();
+      await settle();
+
+      expect(repository.hidings).toEqual(['b1']);
+      expect(element.querySelector('.ant-card-extra')?.textContent).toContain('Web: Oculta');
+      expect(buttonNamed('Ocultar de la web')).toBeUndefined();
+      expect(buttonNamed('Mostrar en la web')).toBeDefined();
+    });
+
+    it('keeps the listing when hiding is cancelled', async () => {
+      await render(aDetail({ business: aBusiness({ listing: 'published' }) }));
+
+      buttonNamed('Ocultar de la web')?.click();
+      await settle();
+      confirmDialogCancelButton().click();
+      await settle();
+
+      expect(repository.hidings).toEqual([]);
+      expect(buttonNamed('Ocultar de la web')).toBeDefined();
+    });
+
+    it('shows the listing once confirmed', async () => {
+      await render(aDetail({ business: aBusiness({ listing: 'hidden' }) }));
+
+      buttonNamed('Mostrar en la web')?.click();
+      await settle();
+      expect(document.body.querySelector('.ant-modal')?.textContent).toContain(
+        '¿Mostrar este centro en la web?',
+      );
+      confirmDialogConfirmButton().click();
+      await settle();
+
+      expect(repository.showings).toEqual(['b1']);
+      expect(element.querySelector('.ant-card-extra')?.textContent).toContain('Web: Publicada');
+      expect(buttonNamed('Ocultar de la web')).toBeDefined();
+    });
+
+    it('explains when the listing cannot be changed', async () => {
+      repository.rejection = 'UNKNOWN';
+      await render(aDetail({ business: aBusiness({ listing: 'published' }) }));
+
+      buttonNamed('Ocultar de la web')?.click();
+      await settle();
+      confirmDialogConfirmButton().click();
+      await settle();
+
+      expect(element.querySelector('[role="alert"]')?.textContent).toContain(
+        'No fue posible completar la acción',
+      );
+    });
+  });
+
   describe('invoices', () => {
     it('lists the invoices of the business', async () => {
       await render(aDetail({ invoices: [anInvoice({ method: 'manual' })] }));

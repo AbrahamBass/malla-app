@@ -1,4 +1,10 @@
-import { Business, BusinessAccess, BusinessBlockReason, BusinessStatus } from '../domain/business';
+import {
+  Business,
+  BusinessAccess,
+  BusinessBlockReason,
+  BusinessListing,
+  BusinessStatus,
+} from '../domain/business';
 import { BusinessDetail } from '../domain/business-detail';
 import { BusinessInvoice, BusinessInvoiceStatus } from '../domain/business-invoice';
 import { BusinessDetailDto, BusinessDto, BusinessInvoiceDto } from './platform-dto';
@@ -23,6 +29,14 @@ const BLOCK_REASON: Readonly<Record<NonNullable<BusinessDto['blockReason']>, Bus
     Canceled: 'canceled',
   };
 
+const LISTING: Readonly<Record<NonNullable<BusinessDto['listing']>, BusinessListing>> = {
+  NotPublished: 'not_published',
+  Published: 'published',
+  Hidden: 'hidden',
+};
+
+const DEFAULT_LISTING: BusinessListing = 'not_published';
+
 const INVOICE_STATUS: Readonly<Record<BusinessInvoiceDto['status'], BusinessInvoiceStatus>> = {
   Pending: 'pending',
   Paid: 'paid',
@@ -35,6 +49,7 @@ export function toBusiness(dto: BusinessDto): Business {
     status: STATUS[dto.status],
     access: ACCESS[dto.access],
     blockReason: dto.blockReason === null ? null : BLOCK_REASON[dto.blockReason],
+    listing: dto.listing ? LISTING[dto.listing] : DEFAULT_LISTING,
   };
 }
 

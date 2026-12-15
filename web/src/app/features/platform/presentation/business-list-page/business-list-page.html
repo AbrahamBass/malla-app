@@ -41,6 +41,7 @@
             <th>Negocio</th>
             <th>Usuario</th>
             <th>Acceso</th>
+            <th>Web</th>
             <th>Días restantes</th>
             <th>Vence</th>
             <th>Pagó alguna vez</th>
@@ -57,6 +58,9 @@
               <td>{{ row.username }}</td>
               <td>
                 <nz-tag [nzColor]="row.access.color">{{ row.access.label }}</nz-tag>
+              </td>
+              <td>
+                <nz-tag [nzColor]="row.listing.color">{{ row.listing.label }}</nz-tag>
               </td>
               <td>{{ row.daysLeft }}</td>
               <td>{{ row.validUntil }}</td>
